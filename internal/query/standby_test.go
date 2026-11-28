@@ -158,11 +158,14 @@ type standbyChildOwnership struct {
 }
 
 type standbySupervisorResult struct {
-	output        string
-	err           error
-	timedOut      bool
-	slotName      string
-	invalidMarker string
+	output               string
+	err                  error
+	timedOut             bool
+	slotName             string
+	invalidMarker        string
+	preCleanupObserved   bool
+	preCleanupPauseState string
+	preCleanupSlotExists bool
 }
 
 func parseStandbyChildOwnership(output string, ownership *standbyChildOwnership) {
@@ -182,6 +185,25 @@ func parseStandbyChildOwnership(output string, ownership *standbyChildOwnership)
 		}
 		ownership.slotName = slotName
 	}
+}
+
+func observeStandbyChildBeforeCleanup(t *testing.T, ownership *standbyChildOwnership) (string, bool) {
+	t.Helper()
+
+	conn, err := postgres.NewTestConnectStandby()
+	require.NoError(t, err)
+	defer conn.Close()
+	var pauseState string
+	var slotExists bool
+	withStandbyMutationLock(t, conn, func() {
+		require.NoError(t, conn.QueryRow("SELECT pause_state FROM pg_stat_recovery").Scan(&pauseState))
+		if ownership.slotName != "" {
+			require.NoError(t, conn.QueryRow(
+				"SELECT EXISTS (SELECT 1 FROM pg_replication_slots WHERE slot_name = $1)", ownership.slotName,
+			).Scan(&slotExists))
+		}
+	})
+	return pauseState, slotExists
 }
 
 func cleanupStandbyChild(t *testing.T, ownership *standbyChildOwnership) {
@@ -226,7 +248,7 @@ func standbySupervisedEnv(mode, collision string) []string {
 	return env
 }
 
-func superviseStandbyChild(t *testing.T, testName, mode, collision string, timeout time.Duration) standbySupervisorResult {
+func superviseStandbyChild(t *testing.T, testName, mode, collision string, timeout time.Duration, observeOrdinary bool) standbySupervisorResult {
 	t.Helper()
 
 	ownership := &standbyChildOwnership{}
@@ -238,20 +260,26 @@ func superviseStandbyChild(t *testing.T, testName, mode, collision string, timeo
 	output, err := cmd.CombinedOutput()
 	text := string(output)
 	parseStandbyChildOwnership(text, ownership)
-	cleanupStandbyChild(t, ownership)
-	return standbySupervisorResult{
+	timedOut := ctx.Err() == context.DeadlineExceeded
+	result := standbySupervisorResult{
 		output:        text,
 		err:           err,
-		timedOut:      ctx.Err() == context.DeadlineExceeded,
+		timedOut:      timedOut,
 		slotName:      ownership.slotName,
 		invalidMarker: ownership.invalidMarker,
 	}
+	if observeOrdinary && !timedOut {
+		result.preCleanupPauseState, result.preCleanupSlotExists = observeStandbyChildBeforeCleanup(t, ownership)
+		result.preCleanupObserved = true
+	}
+	cleanupStandbyChild(t, ownership)
+	return result
 }
 
 func runStandbyExpectedFailure(t *testing.T, testName, mode, collision, marker string) standbySupervisorResult {
 	t.Helper()
 
-	result := superviseStandbyChild(t, testName, mode, collision, standbySupervisorTimeout)
+	result := superviseStandbyChild(t, testName, mode, collision, standbySupervisorTimeout, true)
 	require.Empty(t, result.invalidMarker, "child emitted an invalid or ambiguous ownership marker")
 	require.False(t, result.timedOut, "ordinary expected-failure control must not hit its watchdog: %s", result.output)
 	require.Error(t, result.err, "standby control subprocess must fail after the forced condition: %s", result.output)
@@ -264,7 +292,7 @@ func runStandbyExpectedFailure(t *testing.T, testName, mode, collision, marker s
 func runStandbyWatchdog(t *testing.T, testName, mode string, markers ...string) standbySupervisorResult {
 	t.Helper()
 
-	result := superviseStandbyChild(t, testName, mode, "", standbyWatchdogTimeout)
+	result := superviseStandbyChild(t, testName, mode, "", standbyWatchdogTimeout, false)
 	require.Empty(t, result.invalidMarker, "stalled child emitted an invalid or ambiguous ownership marker")
 	require.True(t, result.timedOut, "stall control must be terminated by its watchdog: %s", result.output)
 	require.Error(t, result.err, "watchdog must terminate the stalled child: %s", result.output)
@@ -342,8 +370,11 @@ func TestPgStatRecoveryStandby(t *testing.T) {
 	conn := connectStandbyFixture(t)
 	runStandbyWatchdog(t, "TestPgStatRecoveryStandby", standbyPauseStallMode, standbyPauseAttemptMarker, standbyPauseStallMarker)
 	require.NoError(t, waitStandbyPauseState(conn, "not paused"), "watchdog recovery must resume only the marked child pause")
-	runStandbyExpectedFailure(t, "TestPgStatRecoveryStandby", standbyPauseFailureMode, "", standbyPauseFailureMarker)
-	require.NoError(t, waitStandbyPauseState(conn, "not paused"), "failure-path pause cleanup must resume the standby")
+	ordinary := runStandbyExpectedFailure(t, "TestPgStatRecoveryStandby", standbyPauseFailureMode, "", standbyPauseFailureMarker)
+	require.True(t, ordinary.preCleanupObserved)
+	require.Equal(t, "not paused", ordinary.preCleanupPauseState, "ordinary child cleanup must finish not paused before supervisor recovery")
+	t.Logf("ordinary child pre-cleanup pause_state=%q", ordinary.preCleanupPauseState)
+	require.NoError(t, waitStandbyPauseState(conn, "not paused"), "supervisor recovery must leave the standby not paused")
 	testPgStatRecoveryStandby(t, "")
 }
 
@@ -431,7 +462,10 @@ func TestReplicationSlotsStandby(t *testing.T) {
 	require.False(t, standbySlotExists(t, conn, watchdog.slotName), "watchdog recovery must drop the marked child-owned slot")
 	failure := runStandbyExpectedFailure(t, "TestReplicationSlotsStandby", standbySlotFailureMode, "", standbySlotFailureMarker)
 	require.NotEmpty(t, failure.slotName)
-	require.False(t, standbySlotExists(t, conn, failure.slotName), "failure-path cleanup must drop the created slot")
+	require.True(t, failure.preCleanupObserved)
+	require.False(t, failure.preCleanupSlotExists, "ordinary child cleanup must remove the marked slot before supervisor recovery")
+	t.Logf("ordinary child pre-cleanup marked slot %s exists=%t", failure.slotName, failure.preCleanupSlotExists)
+	require.False(t, standbySlotExists(t, conn, failure.slotName), "supervisor recovery must leave the marked slot absent")
 
 	sentinel := fmt.Sprintf("pgcenter_019_standby_sentinel_%d", time.Now().UnixNano())
 	sentinelOwned := false
