@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -50,6 +51,49 @@ func Test_app_setupPG19AutovacuumScoresExclusion(t *testing.T) {
 	assert.Contains(t, output, "INFO: autovacuum_scores is not recordable (live TUI only), skip recording it")
 	assert.NotContains(t, output, "not supported by the current version")
 	assert.NotNil(t, app.recorder)
+}
+
+func Test_app_recordPG19SubscriptionExclusion(t *testing.T) {
+	conn, err := postgres.NewTestConnectVersion(query.PostgresV19)
+	if err != nil {
+		t.Skipf("skip: PostgreSQL 19 is not available: %v", err)
+	}
+	conn.Close()
+
+	dbconfig, err := postgres.NewConfig("127.0.0.1", 21919, "postgres", "pgcenter_fixtures")
+	require.NoError(t, err)
+	archive := filepath.Join(t.TempDir(), "record.tar")
+	app := newApp(Config{Count: 1, Interval: time.Second, OutputFile: archive}, dbconfig)
+	output := captureStdout(t, func() {
+		require.NoError(t, app.setup())
+	})
+	assert.NotContains(t, app.views, "subscription")
+	assert.Contains(t, app.views, "replslots")
+	assert.Contains(t, output, "INFO: subscription is not recordable (live TUI only), skip recording it")
+
+	require.NoError(t, app.record(make(chan os.Signal, 1)))
+	file, err := os.Open(filepath.Clean(archive))
+	require.NoError(t, err)
+	defer file.Close()
+
+	var replslotsEntries int
+	var subscriptionEntries int
+	reader := tar.NewReader(file)
+	for {
+		header, err := reader.Next()
+		if err == io.EOF {
+			break
+		}
+		require.NoError(t, err)
+		if strings.HasPrefix(header.Name, "replslots.") {
+			replslotsEntries++
+		}
+		if strings.HasPrefix(header.Name, "subscription.") {
+			subscriptionEntries++
+		}
+	}
+	assert.Equal(t, 1, replslotsEntries)
+	assert.Zero(t, subscriptionEntries)
 }
 
 func Test_app_record(t *testing.T) {
@@ -161,6 +205,34 @@ func Test_filterViews(t *testing.T) {
 		assert.Equal(t, tc.wantArchiver, gotArchiver, "archiver kept? version=%d pgss=%q", tc.version, tc.pgssSchema)
 		_, gotAutovacuum := v["autovacuum_scores"]
 		assert.False(t, gotAutovacuum, "autovacuum_scores must always be excluded by name; version=%d pgss=%q", tc.version, tc.pgssSchema)
+		_, gotSubscription := v["subscription"]
+		assert.False(t, gotSubscription, "subscription must always be excluded by name; version=%d pgss=%q", tc.version, tc.pgssSchema)
+		_, gotReplslots := v["replslots"]
+		assert.Equal(t, tc.version >= query.PostgresV14, gotReplslots, "replslots recordability; version=%d pgss=%q", tc.version, tc.pgssSchema)
+	}
+}
+
+func TestFilterViews_SubscriptionLiveOnly(t *testing.T) {
+	for _, tc := range []struct {
+		version int
+		wantN   int
+	}{
+		{version: query.PostgresV14, wantN: 3},
+		{version: query.PostgresV19, wantN: 0},
+	} {
+		var (
+			n        int
+			filtered view.Views
+		)
+		output := captureStdout(t, func() {
+			n, filtered = filterViews(tc.version, "public", view.New())
+		})
+
+		assert.Equal(t, tc.wantN, n)
+		assert.NotContains(t, filtered, "subscription")
+		assert.Contains(t, filtered, "replslots")
+		assert.Equal(t, "INFO: autovacuum_scores is not recordable (live TUI only), skip recording it\n"+
+			"INFO: subscription is not recordable (live TUI only), skip recording it\n", output)
 	}
 }
 
