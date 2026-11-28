@@ -55,6 +55,15 @@ func NewTestConnectVersion(version int) (*DB, error) {
 	return Connect(config)
 }
 
+// NewTestConnectStandby connects to the PostgreSQL 19 standby fixture.
+func NewTestConnectStandby() (*DB, error) {
+	config, err := NewConfig("127.0.0.1", 22919, "postgres", "pgcenter_fixtures")
+	if err != nil {
+		return nil, err
+	}
+	return Connect(config)
+}
+
 // SetupTestRole ensures a test role exists on the connected cluster and switches the session to it.
 // Creation is idempotent (DO block guarded on pg_roles): the role is created NOLOGIN and
 // non-superuser when missing, and granted pg_monitor when pgMonitor is true. The caller is
