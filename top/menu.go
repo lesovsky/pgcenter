@@ -182,7 +182,7 @@ func menuSelect(app *app) func(g *gocui.Gui, v *gocui.View) error {
 	return menuSelectWithCmdline(app, printCmdline)
 }
 
-func menuSelectWithCmdline(app *app, print cmdlinePrinter) func(g *gocui.Gui, v *gocui.View) error {
+func menuSelectWithCmdline(app *app, printMessage cmdlinePrinter) func(g *gocui.Gui, v *gocui.View) error {
 	return func(g *gocui.Gui, v *gocui.View) error {
 		// 'cy' points to an index of the selected menu item, use it to switch to a context.
 		_, cy := v.Cursor()
@@ -197,7 +197,7 @@ func menuSelectWithCmdline(app *app, print cmdlinePrinter) func(g *gocui.Gui, v 
 			default:
 				viewSwitchHandler(app.config, "databases_general")
 			}
-			print(app.ui, "%s", app.config.view.Msg)
+			printMessage(app.ui, "%s", app.config.view.Msg)
 		case menuPgss:
 			switch cy {
 			case 0:
@@ -217,7 +217,7 @@ func menuSelectWithCmdline(app *app, print cmdlinePrinter) func(g *gocui.Gui, v 
 			default:
 				viewSwitchHandler(app.config, "statements_timings")
 			}
-			print(app.ui, "%s", app.config.view.Msg)
+			printMessage(app.ui, "%s", app.config.view.Msg)
 		case menuProgress:
 			switch cy {
 			case 0:
@@ -235,7 +235,7 @@ func menuSelectWithCmdline(app *app, print cmdlinePrinter) func(g *gocui.Gui, v 
 			default:
 				viewSwitchHandler(app.config, "progress_vacuum")
 			}
-			print(app.ui, "%s", app.config.view.Msg)
+			printMessage(app.ui, "%s", app.config.view.Msg)
 		case menuStatIO:
 			switch cy {
 			case 0:
@@ -245,7 +245,7 @@ func menuSelectWithCmdline(app *app, print cmdlinePrinter) func(g *gocui.Gui, v 
 			default:
 				viewSwitchHandler(app.config, "stat_io")
 			}
-			print(app.ui, "%s", app.config.view.Msg)
+			printMessage(app.ui, "%s", app.config.view.Msg)
 		case menuWAL:
 			switch cy {
 			case 0:
@@ -255,45 +255,45 @@ func menuSelectWithCmdline(app *app, print cmdlinePrinter) func(g *gocui.Gui, v 
 			default:
 				viewSwitchHandler(app.config, "wal")
 			}
-			print(app.ui, "%s", app.config.view.Msg)
+			printMessage(app.ui, "%s", app.config.view.Msg)
 		case menuTables:
 			switch cy {
 			case 0:
 				viewSwitchHandler(app.config, "tables")
-				print(app.ui, "%s", app.config.view.Msg)
+				printMessage(app.ui, "%s", app.config.view.Msg)
 			case 1:
 				if app.postgresProps.VersionNum >= query.PostgresV19 {
 					viewSwitchHandler(app.config, "autovacuum_scores")
-					print(app.ui, "%s", app.config.view.Msg)
+					printMessage(app.ui, "%s", app.config.view.Msg)
 				} else {
-					print(app.ui, "NOTICE: pg_stat_autovacuum_scores requires PostgreSQL 19")
+					printMessage(app.ui, "NOTICE: pg_stat_autovacuum_scores requires PostgreSQL 19")
 				}
 			default:
 				viewSwitchHandler(app.config, "tables")
-				print(app.ui, "%s", app.config.view.Msg)
+				printMessage(app.ui, "%s", app.config.view.Msg)
 			}
 		case menuReplication:
 			switch cy {
 			case 0:
 				viewSwitchHandler(app.config, "replslots")
-				print(app.ui, "%s", app.config.view.Msg)
+				printMessage(app.ui, "%s", app.config.view.Msg)
 			case 1:
 				if app.postgresProps.VersionNum >= query.PostgresV15 {
 					viewSwitchHandler(app.config, "subscription")
-					print(app.ui, "%s", app.config.view.Msg)
+					printMessage(app.ui, "%s", app.config.view.Msg)
 				} else {
-					print(app.ui, "NOTICE: pg_stat_subscription_stats requires PostgreSQL 15")
+					printMessage(app.ui, "NOTICE: pg_stat_subscription_stats requires PostgreSQL 15")
 				}
 			case 2:
 				if app.postgresProps.VersionNum >= query.PostgresV19 {
 					viewSwitchHandler(app.config, "recovery")
-					print(app.ui, "%s", app.config.view.Msg)
+					printMessage(app.ui, "%s", app.config.view.Msg)
 				} else {
-					print(app.ui, "NOTICE: pg_stat_recovery requires PostgreSQL 19")
+					printMessage(app.ui, "NOTICE: pg_stat_recovery requires PostgreSQL 19")
 				}
 			default:
 				viewSwitchHandler(app.config, "replslots")
-				print(app.ui, "%s", app.config.view.Msg)
+				printMessage(app.ui, "%s", app.config.view.Msg)
 			}
 		case menuConf:
 			switch cy {

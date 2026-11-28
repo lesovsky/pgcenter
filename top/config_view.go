@@ -235,11 +235,11 @@ func switchViewTo(app *app, c string) func(g *gocui.Gui, _ *gocui.View) error {
 	return switchViewToWithCmdline(app, c, printCmdline)
 }
 
-func switchViewToWithCmdline(app *app, c string, print cmdlinePrinter) func(g *gocui.Gui, _ *gocui.View) error {
+func switchViewToWithCmdline(app *app, c string, printMessage cmdlinePrinter) func(g *gocui.Gui, _ *gocui.View) error {
 	return func(g *gocui.Gui, _ *gocui.View) error {
 		// in case of switching to pg_stat_statements and it isn't available - keep current view
 		if app.postgresProps.ExtPGSSSchema == "" && c == "statements" {
-			print(g, "NOTICE: pg_stat_statements is not available in this database")
+			printMessage(g, "NOTICE: pg_stat_statements is not available in this database")
 			return nil
 		}
 
@@ -273,7 +273,7 @@ func switchViewToWithCmdline(app *app, c string, print cmdlinePrinter) func(g *g
 			viewSwitchHandler(app.config, c)
 		}
 
-		print(g, "%s", app.config.view.Msg)
+		printMessage(g, "%s", app.config.view.Msg)
 		return nil
 	}
 }
