@@ -1,0 +1,105 @@
+{
+  "reviewer": "dev-security-auditor",
+  "round": 3,
+  "status": "approved",
+  "summary": "Final strong, inherited-model security re-audit finds no remaining in-scope security findings or new contradictions. The replay contract now enforces Ncols == len(Cols), exact ordered 15/19 layouts, and new-19 only with PG19+ metadata before baseline, diff, alignment, or report rows; PG14/PG18 new-19 fixtures with changing indices 14/15 provide discriminating controlled-rejection coverage. Earlier controls remain adequate: opt-in secondary subname sorting covers equal deltas with unequal cumulative bases, slot_name=NONE makes subscription cleanup publisher-independent, digest-pinned test images and same-run production Docker smoke bind release evidence, and loopback-only standby fixtures use serialized, initial-state-checked, owned pause/slot cleanup. Approval is for the final technical contract; live PostgreSQL evidence, maintainer-approved registry digest publication, and non-skipped CI/Docker gates remain mandatory implementation completion criteria rather than verified results of this planning review.",
+  "findings": [],
+  "resolved_findings": [
+    {
+      "title": "Archive-controlled Ncols could reach diff/alignment out of bounds",
+      "status": "resolved",
+      "evidence": "Tech spec lines 46, 110-116, 240, 258, and 344 require declared Ncols to equal len(Cols), exact supported ordered lists, rejection before every consumer, and inflated/understated-Ncols controlled-error fixtures."
+    },
+    {
+      "title": "PG14–18 metadata with the new 19-column layout could silently use legacy deltas",
+      "status": "resolved",
+      "evidence": "Tech spec lines 46, 50, 110-114, 240, 258, 262, 298, 316, 325, and 344 restrict new-19 to d.meta.version >= 190000, reject PG14–18/new-19 before baseline/diff/alignment/report rows, and require PG14/PG18 fixtures changing indices 14/15 plus mutation coverage for the version guard."
+    },
+    {
+      "title": "Mutable test-image tag and incomplete Docker smoke gate",
+      "status": "resolved",
+      "evidence": "Tech spec lines 35, 142-148, 287, 300, and 347 require both test containers to use 0.0.12@sha256:<maintainer-approved-digest>, a full run after the pin is committed, host docker build --tag pgcenter:ci-smoke ., docker run --rm pgcenter:ci-smoke pgcenter --version, and release dependencies on both jobs. The production Dockerfile supplies /bin/pgcenter and CMD [\"pgcenter\"], while cmd/pgcenter.go registers Cobra version output, so the corrected command has a valid executable and flag."
+    },
+    {
+      "title": "Standby network exposure and unowned pause/slot cleanup",
+      "status": "resolved",
+      "evidence": "Tech spec lines 134 and 138 require loopback-only listener/HBA smoke checks, advisory serialization without t.Parallel, initial not-paused refusal, pause-attempt ownership, RESET ROLE cleanup, per-run collision-failing slots created and dropped only by the current test, no unowned pre-drop, and independent final checks."
+    },
+    {
+      "title": "Subscription cleanup could require a publisher connection",
+      "status": "resolved",
+      "evidence": "Tech spec lines 237 and 294 require WITH (connect=false, slot_name=NONE), removing remote-slot/publisher access from normal DROP SUBSCRIPTION cleanup."
+    },
+    {
+      "title": "SQL-only ordering did not guarantee subname ASC for equal deltas",
+      "status": "resolved",
+      "evidence": "Tech spec lines 29-30, 42, 78-86, 168, 254, and 329 define an opt-in secondary subname ASC comparator after primary equality, raw SQL ordering for the no-previous frame, unequal-cumulative-base/equal-delta alpha-zeta fixtures, and unchanged secondary-disabled behavior for all existing views."
+    }
+  ],
+  "accepted_residual_risks": [
+    {
+      "title": "General malformed archives and resource budgets remain debt [020]",
+      "scope": "out_of_scope",
+      "location": "tech spec:54,114,150-156,316,364; docs/tech-debt.md:292-316; internal/stat/postgres.go:518-572",
+      "risk": "Other report types and arbitrary unsupported metadata/layouts remain outside the narrow replslots validator. The 256 MiB per-entry cap is not a total-archive or decoded-memory budget, and archive authenticity is not established. No general malformed-archive safety claim is made."
+    },
+    {
+      "title": "Terminal control characters and late-width truncation remain inherited debts",
+      "scope": "out_of_scope",
+      "location": "tech spec:150-156,335,365; docs/tech-debt.md:28-47,102-124; top/stat.go:1222-1238; report/report.go:616-643",
+      "risk": "Crafted subscription names or recorded strings can reach existing raw terminal sinks, and late-arriving reason/age values can be truncated on an open screen. The feature records the enlarged [029]/[035] surface but deliberately does not claim shared sanitization or dynamic-width fixes."
+    },
+    {
+      "title": "Controlled report errors can still exit with status zero under debt [034]",
+      "scope": "out_of_scope",
+      "location": "report/report.go:118-152; cmd/pgcenter.go:66-70; docs/tech-debt.md:10-26",
+      "risk": "The new controlled replay errors can be printed without a nonzero process exit under existing shared report behavior. The 019 acceptance contract requires no panic/hang and no report rows for invalid input; automation requiring trustworthy failure exit statuses remains dependent on resolving [034]."
+    },
+    {
+      "title": "Primary fixture trust networking and repository-wide CI hardening remain separate",
+      "scope": "out_of_scope",
+      "location": "testing/prepare-test-environment.sh:18-44; .github/workflows/default.yml; .github/workflows/release.yml; tech spec:355,367",
+      "risk": "Publishing existing primary fixture ports exposes unauthenticated disposable test superusers, and workflows retain pre-existing token/action/tool-pinning hardening opportunities. These do not weaken the new loopback-only standby or approved testing-image digest pin, but remain follow-up risks."
+    },
+    {
+      "title": "Advisory serialization governs cooperating tests only",
+      "scope": "out_of_scope",
+      "location": "tech spec:128-138,332",
+      "risk": "An external superuser or unrelated process that ignores the feature advisory lock can still change shared standby pause/slot state concurrently. This is accepted for the dedicated disposable CI fixture and is not a production-safe pause/slot management protocol."
+    },
+    {
+      "title": "Delta-only monitoring and uninduced faults limit coverage",
+      "scope": "out_of_scope",
+      "location": "tech spec:83-96,274-304,357-367",
+      "risk": "One-shot events may disappear on the next refresh, and zero/synthetic fixtures do not prove real conflicts, memory pressure, slot-sync failures, or promotion. These remain explicit product and verification limitations, not hidden claims of live fault coverage."
+    },
+    {
+      "title": "External implementation evidence is still pending at planning time",
+      "scope": "out_of_scope",
+      "location": "tech spec:76,148,228,264-304,340-349",
+      "risk": "Ordinary-role live queries, real standby behavior, stable package installation, maintainer publication and digest, four named non-skipped standby tests, and full CI/Docker evidence are not yet execution results. Skips, local images, mutable tags, or absent artifacts must not be treated as satisfying these completion gates."
+    }
+  ],
+  "verified_controls": [
+    "No hardcoded credential or subscription secret was found in the supplied planning artifacts. The connect=false subscription uses no-secret loopback conninfo, remains live-only, and exposes no subconninfo through the new query or archives.",
+    "Static catalog SQL, code-controlled WAL function templates, fixed or safe per-run resource identifiers, and SetupTestRole's anchored role-name validation preserve the existing SQL-injection defenses.",
+    "Recovery visibility remains enforced by PostgreSQL pg_read_all_stats/pg_monitor. NOLOGIN roles are prepared before basebackup, and standby privilege checks use SET/RESET ROLE rather than read-only standby DDL.",
+    "The final replay matrix closes both the archive-declared dimension panic path and the PG14–18/new-19 silent forensic-misreporting path before any consumer or output rows.",
+    "Maintainer-only publication is preserved, tag-only acceptance is forbidden, and the production Docker build/version smoke now has a valid concrete command and release dependency.",
+    "Publisher-independent subscription cleanup and opt-in secondary sorting resolve their correctness defects without adding record/report surfaces, secrets, or behavior changes to secondary-disabled views."
+  ],
+  "verification": [
+    {
+      "command": "go test ./report -count=1",
+      "result": "PASS (0.884s); current pre-implementation report regression suite remains green."
+    },
+    {
+      "command": "go test ./internal/stat -run '^(Test_NewPGresultFile_sizeCap|TestPGresult_validate|Test_sort_keyOutOfRange)$' -count=1",
+      "result": "PASS (0.006s); existing allocation, basic shape, and sort-key guards remain green."
+    },
+    {
+      "command": "source inspection of final tech spec, report/report.go, internal/query/replication_slots.go, internal/stat/postgres.go, Dockerfile, and cmd/pgcenter.go",
+      "result": "Confirmed the version/layout rejection matrix, discriminating fixtures, all prior remediations, and corrected Docker smoke semantics. No live PostgreSQL, registry, or Docker operation was performed."
+    }
+  ]
+}

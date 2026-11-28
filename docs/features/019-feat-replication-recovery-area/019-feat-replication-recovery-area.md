@@ -114,7 +114,7 @@ interface: [tui, cli]
 
 Все счётчики показываются как дельты за интервал. Накопленные итоги отдельно не дублируются. `stats_age` вычисляется как `date_trunc('seconds', now() - stats_reset)` и остаётся пустым при NULL.
 
-| # | PG 15/16 | PG 17/18 | PG 19 |
+| # | PG 15–17 | PG 18 | PG 19 |
 |---:|---|---|---|
 | 0 | `subname` | `subname` | `subname` |
 | 1 | `subid` | `subid` | `subid` |
@@ -220,7 +220,7 @@ interface: [tui, cli]
 
 ### `subscription`
 
-- [ ] **AC-6:** На PG 15/16, 17/18 и 19 используются соответственно 5-, 12- и 14-колоночные раскладки из таблицы; PG 14 экран не поддерживается.
+- [ ] **AC-6:** На PG 15–17, 18 и 19 используются соответственно 5-, 12- и 14-колоночные раскладки из таблицы; PG 14 экран не поддерживается.
 - [ ] **AC-7:** Все документированные для соответствующей версии apply/sync/conflict счётчики присутствуют; на PG 19 есть `sync_seq_errors` и `update_deleted`, источник последнего — `confl_update_deleted`.
 - [ ] **AC-8:** `sync_table_errors` сохраняет одно display-имя на всех версиях, хотя источник PG 15–18 называется `sync_error_count`, а PG 19 — `sync_table_error_count`.
 - [ ] **AC-9:** На каждой версии дельтами являются все доступные apply/sync/conflict счётчики и только они; `stats_age` последняя, не диффуется и пуста при NULL.
@@ -287,7 +287,7 @@ interface: [tui, cli]
 
 - **Old-only PG 19 replay:** расширение diff interval без legacy handling приводит к out-of-range indexing на валидном архиве. **Митигация:** точное legacy-layout распознавание и AC-26–AC-29.
 - **NULL внутри diff:** physical slots или nullable counters могут прервать весь sample. **Митигация:** `coalesce(...,0)` только для числовых diff-полей; timestamp/reason/LSN вне diff.
-- **Три subscription схемы:** проверка только PG 15 и PG 19 пропустит появление конфликтов в PG 17. **Митигация:** точные ordered field tests на каждой версии PG 15–19.
+- **Три subscription схемы:** проверка только PG 15 и PG 19 пропустит появление конфликтов в PG 18. **Митигация:** точные ordered field tests на каждой версии PG 15–19.
 - **Зелёный SKIP:** unavailable standby создаст видимость покрытия. **Митигация:** fixture preparation fail на невалидном standby, named PASS evidence в CI, strict AC-34.
 - **Общий standby остаётся paused или слот удерживает WAL:** последующие тесты получают изменённое состояние. **Митигация:** cleanup resume/drop при любом исходе и проверка восстановления состояния.
 - **Образ собран, но не опубликован/не подключён в workflows:** CI продолжает проверять старое окружение. **Митигация:** один новый tag в обоих workflows, deployment docs и наблюдаемые named PASS.
@@ -308,7 +308,7 @@ interface: [tui, cli]
 Для tech-spec и реализации, без превращения этих идентификаторов в отдельный пользовательский контракт:
 
 - `replslots`: PG 14–18 `(Ncols=15, DiffIntvl={6,13})`, PG 19 `(Ncols=19, DiffIntvl={6,15})`;
-- `subscription`: PG 15/16 `DiffIntvl={2,3}`, PG 17/18 `{2,10}`, PG 19 `{2,12}`; `UniqueKey=1` (`subid`), `OrderKey=2` (`apply_errors`), DESC;
+- `subscription`: PG 15–17 `DiffIntvl={2,3}`, PG 18 `{2,10}`, PG 19 `{2,12}`; `UniqueKey=1` (`subid`), `OrderKey=2` (`apply_errors`), DESC;
 - `recovery`: `DiffIntvl={0,0}`; оба новых экрана получают `NotRecordable: true` и соответствующие `MinRequiredVersion`;
 - статическая recovery-подпись использует существующий `View.Msg`, а не новый renderer.
 
