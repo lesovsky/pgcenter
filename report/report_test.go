@@ -1647,6 +1647,7 @@ type replayTick struct {
 	version int
 	cols    []string
 	rows    [][]string
+	ncols   int
 }
 
 // replayTarBase is the timestamp of the first tick written by buildReplayTar.
@@ -1697,8 +1698,12 @@ func buildReplayTar(t *testing.T, screen string, ticks []replayTick) *bytes.Buff
 				values[r][c] = sql.NullString{String: v, Valid: true}
 			}
 		}
+		ncols := tick.ncols
+		if ncols == 0 {
+			ncols = len(tick.cols)
+		}
 		statBytes, err := json.Marshal(stat.PGresult{
-			Valid: true, Ncols: len(tick.cols), Nrows: len(tick.rows),
+			Valid: true, Ncols: ncols, Nrows: len(tick.rows),
 			Cols: tick.cols, Values: values,
 		})
 		require.NoError(t, err)
