@@ -105,3 +105,13 @@ One entry per task or significant phase. Record outcomes and deviations, not cha
 **Tech debt:** None added; [006], [010] and [017] remain open pending external evidence. Supervisor recovery intentionally does not guess ownership without markers, and parent-process crashes are outside its cleanup guarantee.
 **Proposed follow-ups:** None beyond approved publication/CI work.
 **Verification:** Candidate Docker build, exact four-test race runs, full make test (74.2% integrated), build/vet, listener/HBA/primary/cleanup inspections passed. Review rounds 1–3 drove test-only hardening; after the owner authorized a third fix, pre-supervisor observations made both ordinary cleanup-disabling mutations red while preserving watchdog recovery and final cleanup. Round-4 code and security reviews approved with zero findings. Integrated race suite, exact standby tests, lint/gosec, govulncheck and fresh build passed.
+
+---
+
+## Phase: Harness re-freeze approval required after wave-4-r1
+
+**Summary:** Eligible SC-2 passed, while eligible SC-1/SC-3 and informational SC-7 share a verified harness topology defect: published host loopback cannot reach a container-loopback-only standby. Primary product checks passed and no implementation, environment or contract defect was established. Product code and listener/HBA must remain unchanged.
+**Deviations:** None approved. The frozen common runner needs one owner-approved harness-only batch re-freeze from per-port bridge publishing to host networking on the isolated acceptance host, followed by manifest regeneration and complete base/feature revalidation.
+**Tech debt:** None added. This is the feature's only permitted batch re-freeze; a second comparable harness failure requires manual owner review.
+**Proposed follow-ups:** None.
+**Verification:** `acceptance/runs/wave-4-r1/result.json` and `019-feat-replication-recovery-area-acceptance-triage-r2.json`. SC-2/SC-5/SC-6/SC-8/SC-10 passed; SC-8 is base-mode regression only and not publication/CI feature evidence. Task 06 host-network candidate positive control passed four named tests without SKIP.

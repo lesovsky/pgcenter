@@ -1,0 +1,35 @@
+go_test_evidence=pass tests=Test_StatReplicationSlotsQueries
+ACC_OBSERVATION name=existing_replslots_control sha256=8900aa472b85791c78f96371add35ba873495e40c8ecb81566370475259d25c6
+go test evidence rejected: SKIP evidence is forbidden for this acceptance run
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestReplicationSlotsStandby
+ACC_DIAGNOSTIC name=go-test text=    standby_test.go:459: PostgreSQL 19 standby not available in test environment: failed to connect to `user=postgres database=pgcenter_fixtures`:
+ACC_DIAGNOSTIC name=go-test text=        	127.0.0.1:22919 (127.0.0.1): tls error: read tcp 127.0.0.1:60758->127.0.0.1:22919: read: connection reset by peer
+ACC_DIAGNOSTIC name=go-test text=        	127.0.0.1:22919 (127.0.0.1): failed to receive message: read tcp 127.0.0.1:60764->127.0.0.1:22919: read: connection reset by peer
+ACC_DIAGNOSTIC name=go-test text=--- SKIP: TestReplicationSlotsStandby (0.00s)
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestAcceptanceReplicationSlots
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestAcceptanceReplicationSlots/legacy_two_samples
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestAcceptanceReplicationSlots/pg19_two_samples
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestAcceptanceReplicationSlots/primary/140000
+ACC_DIAGNOSTIC name=go-test text=    replication_slots_acceptance_test.go:158: PG140000 replslots columns=[slot_name slot_type active wal_status retained,KiB safe,KiB spill_txns spill_count spill,KiB stream_txns stream_count stream,KiB total_txns total,KiB stats_age] zero_delta_counters=8 retained_KiB=9165>0 snapshots=NULL
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestAcceptanceReplicationSlots/primary/150000
+ACC_DIAGNOSTIC name=go-test text=    replication_slots_acceptance_test.go:158: PG150000 replslots columns=[slot_name slot_type active wal_status retained,KiB safe,KiB spill_txns spill_count spill,KiB stream_txns stream_count stream,KiB total_txns total,KiB stats_age] zero_delta_counters=8 retained_KiB=11203>0 snapshots=NULL
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestAcceptanceReplicationSlots/primary/160000
+ACC_DIAGNOSTIC name=go-test text=    replication_slots_acceptance_test.go:158: PG160000 replslots columns=[slot_name slot_type active wal_status retained,KiB safe,KiB spill_txns spill_count spill,KiB stream_txns stream_count stream,KiB total_txns total,KiB stats_age] zero_delta_counters=8 retained_KiB=11293>0 snapshots=NULL
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestAcceptanceReplicationSlots/primary/170000
+ACC_DIAGNOSTIC name=go-test text=    replication_slots_acceptance_test.go:158: PG170000 replslots columns=[slot_name slot_type active wal_status retained,KiB safe,KiB spill_txns spill_count spill,KiB stream_txns stream_count stream,KiB total_txns total,KiB stats_age] zero_delta_counters=8 retained_KiB=11305>0 snapshots=NULL
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestAcceptanceReplicationSlots/primary/180000
+ACC_DIAGNOSTIC name=go-test text=    replication_slots_acceptance_test.go:158: PG180000 replslots columns=[slot_name slot_type active wal_status retained,KiB safe,KiB spill_txns spill_count spill,KiB stream_txns stream_count stream,KiB total_txns total,KiB stats_age] zero_delta_counters=8 retained_KiB=25180>0 snapshots=NULL
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestAcceptanceReplicationSlots/primary/190000
+ACC_DIAGNOSTIC name=go-test text=    replication_slots_acceptance_test.go:158: PG190000 replslots columns=[slot_name slot_type active wal_status retained,KiB safe,KiB spill_txns spill_count spill,KiB stream_txns stream_count stream,KiB total_txns total,KiB mem_exceeded slotsync_skips skip_age skip_reason stats_age] zero_delta_counters=10 retained_KiB=32768>0 snapshots=NULL
+ACC_DIAGNOSTIC name=go-test text=--- PASS: TestAcceptanceReplicationSlots (2.52s)
+ACC_DIAGNOSTIC name=go-test text=    --- PASS: TestAcceptanceReplicationSlots/legacy_two_samples (0.00s)
+ACC_DIAGNOSTIC name=go-test text=    --- PASS: TestAcceptanceReplicationSlots/pg19_two_samples (0.00s)
+ACC_DIAGNOSTIC name=go-test text=    --- PASS: TestAcceptanceReplicationSlots/primary/140000 (1.27s)
+ACC_DIAGNOSTIC name=go-test text=    --- PASS: TestAcceptanceReplicationSlots/primary/150000 (0.24s)
+ACC_DIAGNOSTIC name=go-test text=    --- PASS: TestAcceptanceReplicationSlots/primary/160000 (0.31s)
+ACC_DIAGNOSTIC name=go-test text=    --- PASS: TestAcceptanceReplicationSlots/primary/170000 (0.30s)
+ACC_DIAGNOSTIC name=go-test text=    --- PASS: TestAcceptanceReplicationSlots/primary/180000 (0.25s)
+ACC_DIAGNOSTIC name=go-test text=    --- PASS: TestAcceptanceReplicationSlots/primary/190000 (0.15s)
+ACC_DIAGNOSTIC name=go-test text=PASS
+ACC_DIAGNOSTIC name=go-test text=ok  	github.com/lesovsky/pgcenter/internal/query	3.545s
+ACC_RESULT origin=expectation checkpoint=replslots_acceptance_contract_violation
