@@ -1,6 +1,6 @@
 ---
 created: 2026-11-28
-status: draft
+status: approved
 type: feature
 size: L
 interface: [tui, cli]
@@ -29,7 +29,7 @@ interface: [tui, cli]
 - **US-2:** Как DBA синхронизированного standby, я хочу видеть дельту `slotsync_skips`, `skip_age` и `skip_reason`, чтобы понять, что синхронизация слота не выполняется и по какой причине.
 - **US-3:** Как DBA логической репликации, я хочу видеть apply/sync errors и конфликты каждой подписки за интервал, чтобы определить подписку и тип происходящей проблемы.
 - **US-4:** Как DBA standby на PG 19, я хочу видеть replay LSN/TI, возрасты последней транзакции и текущего chunk, а также `pause_state`, чтобы оценить состояние восстановления.
-- **US-5:** Как DBA, разбирающий инцидент постфактум, я хочу открыть любой поддерживаемый `replslots`-архив после обновления pgcenter, чтобы не потерять старые доказательства и не получить cross-layout дельты.
+- **US-5:** Как DBA, разбирающий инцидент постфактум, я хочу, чтобы существующий `report -L` после добавления PG 19-раскладки продолжал открывать старые, новые и смешанные `replslots`-архивы, чтобы не потерять старые доказательства и не получить cross-layout дельты.
 - **US-6:** Как пользователь PG 14–18, я хочу, чтобы клавиша `o` сохраняла привычное поведение и не приводила меня на неподдерживаемые экраны, а меню явно объясняло требования новых экранов.
 
 ### Пользовательские сценарии
@@ -80,7 +80,7 @@ interface: [tui, cli]
 
 #### Экран `replslots`
 
-На PG 14–18 запрос, 15 колонок, их порядок и `DiffIntvl {6,13}` не меняются. На PG 19 экран имеет 19 колонок:
+На PG 14–18 запрос, 15 колонок, их порядок и дельты восьми существующих счётчиков не меняются. На PG 19 экран имеет 19 колонок:
 
 | # | Колонка | Источник и отображение |
 |---:|---|---|
@@ -104,7 +104,7 @@ interface: [tui, cli]
 | 17 | `skip_reason` | `pg_replication_slots.slotsync_skip_reason`; NULL пусто |
 | 18 | `stats_age` | существующее значение, последняя колонка; NULL пусто |
 
-`DiffIntvl` на PG 19 — `{6,15}`. Оба новых счётчика оборачиваются `coalesce(...,0)`, как существующие восемь: физические слоты отсутствуют в `pg_stat_replication_slots`, а NULL внутри diff-диапазона не должен прерывать sample. `skip_age` и `skip_reason` находятся вне диапазона. Источник причины — именно `pg_replication_slots`, а не stats-представление.
+Дельтами на PG 19 являются десять счётчиков с `spill_txns` по `slotsync_skips`; `skip_age`, `skip_reason` и `stats_age` остаются snapshot-полями. Оба новых счётчика оборачиваются `coalesce(...,0)`, как существующие восемь: физические слоты отсутствуют в `pg_stat_replication_slots`, а NULL внутри diff-диапазона не должен прерывать sample. Источник причины — именно `pg_replication_slots`, а не stats-представление.
 
 Существующая сортировка по `retained,KiB` убыванием, фильтры, горизонтальная прокрутка и standby-aware retained WAL сохраняются.
 
@@ -137,12 +137,11 @@ interface: [tui, cli]
 - `sync_table_errors` ← `sync_error_count` на PG 15–18 и `sync_table_error_count` на PG 19;
 - `sync_seq_errors` ← `sync_seq_error_count` на PG 19;
 - конфликты выводятся без префикса `confl_`: например, `update_deleted` ← `confl_update_deleted`;
-- `DiffIntvl`: PG 15/16 `{2,3}`, PG 17/18 `{2,10}`, PG 19 `{2,12}`;
-- `UniqueKey` указывает на `subid` (колонка 1), `OrderKey` — на `apply_errors` (колонка 2), DESC.
+- дельтами являются все счётчики от `apply_errors` до последнего доступного конфликта; `subname`, `subid` и `stats_age` остаются snapshot-полями.
 
 #### Экран `recovery`
 
-Одностроковый live-only snapshot на PG 19, ничего не диффует (`DiffIntvl {0,0}`). Сырое представление возвращает не более одной строки.
+Одностроковый live-only snapshot на PG 19, все поля показываются как текущий снимок без вычисления дельт. Сырое представление возвращает не более одной строки.
 
 | # | Колонка | Источник и отображение |
 |---:|---|---|
@@ -157,7 +156,7 @@ interface: [tui, cli]
 | 8 | `last_xact_age` | секундный возраст `recovery_last_xact_time`; NULL пусто |
 | 9 | `chunk_age` | секундный возраст `current_chunk_start_time`; NULL пусто |
 
-На primary и под ролью без `pg_read_all_stats` представление возвращает ноль строк без SQL-ошибки. Экран остаётся доступным по версии и показывает пустую таблицу. При каждом входе статический `View.Msg` объясняет: `Show recovery statistics (visible in recovery with pg_read_all_stats)`. Это существующее двухсекундное поведение подписи `archiver`/`pg_stat_io`, а не новый persistent empty-state renderer. `pg_monitor` наследует необходимое право.
+На primary и под ролью без `pg_read_all_stats` представление возвращает ноль строк без SQL-ошибки. Экран остаётся доступным по версии и показывает пустую таблицу. При каждом входе двухсекундная статическая подпись объясняет: `Show recovery statistics (visible in recovery with pg_read_all_stats)`. Это существующее поведение подписи `archiver`/`pg_stat_io`, а не новый persistent empty-state renderer. `pg_monitor` наследует необходимое право.
 
 #### Навигация `o` / `O`
 
@@ -178,10 +177,10 @@ interface: [tui, cli]
 `report -L` обязан различать три ситуации:
 
 1. прежняя 15-колоночная раскладка PG 14–18 — существующее поведение;
-2. legacy PG 19 с точным pre-feature списком из 15 колонок — использовать legacy `Ncols=15` и `DiffIntvl {6,13}`, несмотря на записанную версию 19;
-3. новая PG 19-раскладка из 19 колонок — использовать `Ncols=19` и `DiffIntvl {6,15}`.
+2. legacy PG 19 с точным pre-feature списком из 15 колонок — использовать прежние заголовки и дельты только восьми существующих счётчиков, несмотря на записанную версию 19;
+3. новая PG 19-раскладка из 19 колонок — использовать новые заголовки и дельты всех десяти счётчиков.
 
-Для смешанного same-version архива смена точного списка колонок является replay boundary: первый sample новой раскладки только задаёт baseline и переустанавливает заголовки, ширины и sort state; второй sample той же раскладки даёт дельты. Работают оба направления old→new и new→old. Если запрошенная `-o` колонка появляется, она разрешается против новой раскладки; если исчезает, сортировка возвращается к seed `retained,KiB` DESC.
+Для смешанного same-version архива смена точного списка колонок является replay boundary: первый sample новой раскладки только задаёт baseline и переустанавливает заголовки, ширины и sort state; второй sample той же раскладки даёт дельты. Работают оба направления old→new и new→old. На **каждой** границе любая запрошенная `-o` колонка разрешается заново по имени, включая сохранившуюся `stats_age`, чей индекс меняется с 14 на 18. Seed `retained,KiB` DESC применяется только если запрошенного имени в новой раскладке нет. Для проверки порядка после границы нужны минимум два samples новой раскладки.
 
 `report -d -L` описывает новые колонки и то, что `mem_exceeded`/`slotsync_skips` являются дельтами, а `skip_age`/`skip_reason` — абсолютными snapshot-полями. Как и существующие describe-описания, текст не версионно-зависим.
 
@@ -213,9 +212,9 @@ interface: [tui, cli]
 
 ### `replslots`
 
-- [ ] **AC-1:** На PG 14–18 `replslots` сохраняет прежние 15 колонок, порядок, запрос и `DiffIntvl {6,13}`.
+- [ ] **AC-1:** На PG 14–18 `replslots` сохраняет прежние 15 колонок, порядок, запрос и дельты только восьми существующих счётчиков.
 - [ ] **AC-2:** На PG 19 `replslots` показывает ровно 19 колонок в порядке из таблицы, с `mem_exceeded` и `slotsync_skips` на позициях 14/15 и `stats_age` последней.
-- [ ] **AC-3:** PG 19 использует `DiffIntvl {6,15}`; обе новые числовые колонки являются дельтами и zero-filled для physical slots.
+- [ ] **AC-3:** На PG 19 дельтами являются десять счётчиков с `spill_txns` по `slotsync_skips`; обе новые числовые колонки zero-filled для physical slots, а три trailing snapshot-поля не диффуются.
 - [ ] **AC-4:** `skip_age` имеет секундную точность, `skip_reason` берётся из `pg_replication_slots`; оба поля вне diff и пусты при NULL.
 - [ ] **AC-5:** Default sort остаётся `retained,KiB` DESC, а standby retained WAL исполняется на реальном PG 19 standby.
 
@@ -224,15 +223,15 @@ interface: [tui, cli]
 - [ ] **AC-6:** На PG 15/16, 17/18 и 19 используются соответственно 5-, 12- и 14-колоночные раскладки из таблицы; PG 14 экран не поддерживается.
 - [ ] **AC-7:** Все документированные для соответствующей версии apply/sync/conflict счётчики присутствуют; на PG 19 есть `sync_seq_errors` и `update_deleted`, источник последнего — `confl_update_deleted`.
 - [ ] **AC-8:** `sync_table_errors` сохраняет одно display-имя на всех версиях, хотя источник PG 15–18 называется `sync_error_count`, а PG 19 — `sync_table_error_count`.
-- [ ] **AC-9:** Счётчики показываются как дельты с `DiffIntvl {2,3}`, `{2,10}` и `{2,12}` соответственно; `stats_age` последняя, вне diff и пуста при NULL.
-- [ ] **AC-10:** Показываются все строки подписок, включая нулевые; default sort — `apply_errors` DESC с детерминированными ничьими по `subname`.
+- [ ] **AC-9:** На каждой версии дельтами являются все доступные apply/sync/conflict счётчики и только они; `stats_age` последняя, не диффуется и пуста при NULL.
+- [ ] **AC-10:** Показываются все строки подписок, включая нулевые; default sort — `apply_errors` DESC с детерминированными ничьими по `subname`; штатный фильтр `/` по `subname` оставляет только совпавшие подписки.
 - [ ] **AC-11:** Строки сопоставляются по `subid`, а не `subname`: после `ALTER SUBSCRIPTION ... RENAME` следующий sample сохраняет корректную identity и вычисление дельт.
 - [ ] **AC-12:** Обычная роль без `pg_monitor` может выполнить запрос `subscription`; права проверены live, а не предположены по документации.
 
 ### `recovery`
 
 - [ ] **AC-13:** На PG 19 standby с `pg_monitor` экран возвращает одну строку из 10 display-колонок в указанном порядке; ни одна колонка не диффуется.
-- [ ] **AC-14:** `pause_state`, boolean и все nullable LSN/TI/age отображаются по контракту; NULL остаётся пустым.
+- [ ] **AC-14:** Live standby подтверждает реальные catalog/pause значения, а deterministic PGresult/render fixtures отдельно покрывают NULL для каждого nullable LSN/TI/age и оба boolean-состояния: NULL пусто, boolean отображается `true`/`false`.
 - [ ] **AC-15:** На PG 19 primary и на standby под ролью без `pg_read_all_stats` запрос возвращает ноль строк без SQL-ошибки.
 - [ ] **AC-16:** При каждом входе на `recovery` через `o` и через `O` caption с условиями `recovery` и `pg_read_all_stats` печатается ровно один раз; нового persistent renderer нет.
 - [ ] **AC-17:** На реальном standby `pg_wal_replay_pause()` меняет отображение на `paused`, а `pg_wal_replay_resume()` возвращает `not paused`; standby остаётся resumed после теста.
@@ -247,13 +246,13 @@ interface: [tui, cli]
 
 ### Record/report и совместимость
 
-- [ ] **AC-23:** `subscription` и `recovery` имеют `NotRecordable: true`; `pgcenter record` исключает их до version filtering и печатает sorted named `not recordable (live TUI only)` INFO, не приписывая исключение неподдерживаемой версии.
+- [ ] **AC-23:** `subscription` и `recovery` deliberately live-only; `pgcenter record` исключает их до version filtering и печатает sorted named `not recordable (live TUI only)` INFO, не приписывая исключение неподдерживаемой версии и не пытаясь выполнить их запросы.
 - [ ] **AC-24:** В tar отсутствуют entries `subscription` и `recovery`, а `replslots` продолжает записываться; новых report flags нет.
 - [ ] **AC-25:** Старые архивы PG 14–18 воспроизводятся `report -L` без изменений.
 - [ ] **AC-26:** Old-only pre-feature PG 19-архив с точным legacy списком 15 колонок воспроизводится с legacy layout/diff interval, без panic, out-of-range indexing или попытки вычислить новые дельты.
 - [ ] **AC-27:** New-only PG 19-архив использует 19-колоночную раскладку и корректные дельты всех десяти счётчиков.
 - [ ] **AC-28:** Same-version old→new и new→old архивы имеют replay boundary: первый sample новой раскладки не диффуется, второй даёт корректные дельты; заголовки, ширины и sort state соответствуют текущей раскладке.
-- [ ] **AC-29:** Для mixed replay проверены запрошенные `-o mem_exceeded`, `-o skip_reason` и исчезающая при new→old колонка: появившаяся разрешается заново, исчезнувшая возвращает seed `retained,KiB` DESC; stale index не используется.
+- [ ] **AC-29:** Для mixed replay проверены `-o mem_exceeded`, `-o skip_reason` и `-o stats_age` в обоих направлениях. Появившееся имя разрешается заново, исчезнувшее возвращает seed `retained,KiB` DESC, а сохранившаяся `stats_age` продолжает сортировать по `stats_age`, а не по колонке на её прежнем индексе. После каждой границы проверяется фактический порядок минимум двух samples; stale index не используется.
 - [ ] **AC-30:** `report -d -L` содержит описания четырёх новых полей и их delta/snapshot семантики.
 
 ### Standby, образ и регрессии
@@ -261,9 +260,9 @@ interface: [tui, cli]
 - [ ] **AC-31:** Тестовый образ создаёт PG 19 standby на отдельном порту, не меняет шесть существующих primary endpoints; readiness доказывает `pg_is_in_recovery()=true` и non-NULL `pg_last_wal_receive_lsn()`.
 - [ ] **AC-32:** На standby физический слот с non-NULL `restart_lsn` создаётся, `replslots` с recovery-aware options исполняется и сканируется, слот удаляется в cleanup.
 - [ ] **AC-33:** `OverviewReplicationLag` и `OverviewReplicationSlots` исполняются на standby с recovery-aware options; пустой aggregate допустим, SQL/scan ошибки — нет.
-- [ ] **AC-34:** В CI логе named tests AC-31–AC-33 и AC-17 наблюдаются как PASS, не SKIP; только после этого tech debt [006] и [010] перемещается в Resolved с доказательствами.
-- [ ] **AC-35:** Новый опубликованный `lesovsky/pgcenter-testing` образ устанавливает PG 19 из stable channel; beta source удалён, debt [017] закрыт, оба workflow используют один новый tag.
-- [ ] **AC-36:** Полный gate зелёный в новом образе: race-enabled `make test` на PG 14–19, `make lint`, `make vuln`, build, существующий `testing/e2e.sh`, targeted standby tests и Docker build/smoke.
+- [ ] **AC-34:** Отдельный CI step выполняет `go test -race -v ./internal/query -run '^(TestStandbyFixtureReady|TestPgStatRecoveryStandby|TestReplicationSlotsStandby|TestOverviewReplicationStandby)$' -count=1`. Сохранённый CI run URL/log artifact содержит `=== RUN` и `--- PASS` для каждого из четырёх имён и не содержит их `--- SKIP`; пустой filter, отсутствие FAIL или общий зелёный статус доказательством не считаются. Только после этого tech debt [006] и [010] перемещается в Resolved.
+- [ ] **AC-35:** Maintainer (владелец проекта) публикует `lesovsky/pgcenter-testing:0.0.12` после отдельного подтверждения и предоставляет registry tag/digest. Публикация подтверждается registry digest, install log или `apt-cache policy` для PG 19 из stable, отсутствием beta source в образе и одинаковым tag в обоих workflows; debt [017] закрыт ссылкой на эти артефакты. Локально собранный или предполагаемый опубликованным образ не засчитывается.
+- [ ] **AC-36:** CI run URL подтверждает полный зелёный gate именно на опубликованном tag/digest: race-enabled `make test` на PG 14–19, `make lint`, `make vuln`, build, существующий `testing/e2e.sh`, verbose targeted standby step и Docker build/smoke.
 
 ### Документация и известные ограничения
 
@@ -274,7 +273,7 @@ interface: [tui, cli]
 
 ## Ограничения
 
-- Поддерживаемые версии — PG 14–19. `subscription` имеет `MinRequiredVersion=PG15`, `recovery` — `PG19`; старые code paths не удаляются.
+- Поддерживаемые версии — PG 14–19. `subscription` доступен начиная с PG 15, `recovery` — с PG 19; старые code paths не удаляются.
 - Новые экраны deliberately live-only до retrofit в 0.13.0. Существующий `replslots` recordable и не попадает под это исключение.
 - Подписки показывают только дельты: прошлый накопленный итог ошибок на экране отсутствует. Это сознательный выбор в пользу текущей активности и согласованности с `replslots`.
 - `recovery` не получает нового capability probing или persistent empty-state. Пустой результат может означать primary либо отсутствие `pg_read_all_stats`.
@@ -282,7 +281,7 @@ interface: [tui, cli]
 - Для `connect=false` subscription fixture проверяются catalog row, версии, identity и diff-семантика, а не работа publisher/subscriber workers.
 - Общие debt [020] (malformed archive dimensions), [029], [035] и [037] не исправляются. Legacy handling AC-26 касается только точного валидного pre-feature PG 19 `replslots` layout и не объявляется общей валидацией архивов.
 - Новых Go-зависимостей, конфигурационных параметров и миграций базы нет.
-- Публикация тестового образа — обязательный инфраструктурный gate, а не фоновое пожелание. До публикации локальные SKIP не считаются полной приёмкой.
+- Публикация `lesovsky/pgcenter-testing:0.0.12` maintainer-ом после отдельного подтверждения — обязательный инфраструктурный gate, а не фоновое пожелание. До предоставления registry tag/digest и CI evidence локальные SKIP не считаются полной приёмкой.
 
 ## Риски
 
@@ -304,15 +303,22 @@ interface: [tui, cli]
 - Цикл `o` и меню `O` version-aware по образцу [018]; недоступные пункты видимы, а не скрыты.
 - Добавляем один PG 19 standby вместо шести primary/standby пар: этого достаточно для PG 19 recovery и обоих standby debt paths.
 - Переводим PG 19 на stable packages во время обязательной пересборки, поскольку GA уже выпущен; сохранение beta source отвергнуто.
-- `subscription` и `recovery` остаются `NotRecordable`; их формат не замораживаем до 0.13.0.
+- `subscription` и `recovery` остаются live-only; их записанный формат не замораживаем до 0.13.0.
+
+Для tech-spec и реализации, без превращения этих идентификаторов в отдельный пользовательский контракт:
+
+- `replslots`: PG 14–18 `(Ncols=15, DiffIntvl={6,13})`, PG 19 `(Ncols=19, DiffIntvl={6,15})`;
+- `subscription`: PG 15/16 `DiffIntvl={2,3}`, PG 17/18 `{2,10}`, PG 19 `{2,12}`; `UniqueKey=1` (`subid`), `OrderKey=2` (`apply_errors`), DESC;
+- `recovery`: `DiffIntvl={0,0}`; оба новых экрана получают `NotRecordable: true` и соответствующие `MinRequiredVersion`;
+- статическая recovery-подпись использует существующий `View.Msg`, а не новый renderer.
 
 ## Тестирование
 
-**Unit-тесты:** точные selector layouts/ordered columns/DiffIntvl/UniqueKey для PG 14–19; navigation cycle/menu/keybindings/help; synthetic diff samples с ненулевыми значениями; old-only/new-only/mixed replay и sort re-resolution; recording exclusion membership/output. Тесты, защищающие legacy и version gates, должны падать при удалении соответствующей ветки, а не только проверять counts.
+**Unit-тесты:** точные selector layouts/ordered columns/DiffIntvl/UniqueKey для PG 14–19; navigation cycle/menu/keybindings/help; synthetic diff/sort samples с ненулевыми значениями; deterministic recovery render со всеми NULL и обоими boolean; old-only/new-only/mixed replay и sort re-resolution, включая `stats_age` в обоих направлениях; recording exclusion membership/output. Тесты, защищающие legacy и version gates, должны падать при удалении соответствующей ветки, а не только проверять counts.
 
-**Интеграционные тесты:** реальные PG 14–19 primaries; physical/logical slots; `connect=false` subscriptions на PG 15–19, включая rename; обычная роль для subscription; PG 19 primary/standby recovery visibility, `pg_monitor` и роль без права; pause/resume; standby physical slot и обе verbose overview queries. Standby roles, требующие CREATE/GRANT, подготавливаются на primary до base backup; на standby используется только SET/RESET ROLE.
+**Интеграционные тесты:** реальные PG 14–19 primaries; physical/logical slots; минимум две `connect=false` subscriptions с разными именами на PG 15–19, включая rename и проверку ничьих по `subname`; обычная роль для subscription; PG 19 primary/standby recovery visibility, `pg_monitor` и роль без права; pause/resume; standby physical slot и обе verbose overview queries. Standby roles, требующие CREATE/GRANT, подготавливаются на primary до base backup; на standby используется только SET/RESET ROLE.
 
-**E2E-тесты:** существующий `testing/e2e.sh` остаётся обязательным regression gate и не объявляется покрытием новых TUI/standby путей. Для них выполняются targeted black-box сценарии и deterministic tmux-проверки на свежем `make build`. Полный gate завершается только в опубликованном GA-based образе.
+**E2E-тесты:** существующий `testing/e2e.sh` остаётся обязательным regression gate и не объявляется покрытием новых TUI/standby путей. Для них выполняются targeted black-box сценарии и deterministic tmux-проверки на свежем `make build`. Отдельный CI step запускает четыре обязательных standby-теста с `-race -v` и непустым `-run` filter из AC-34; run URL/log сохраняется как evidence. Полный gate завершается только после публикации maintainer-ом `lesovsky/pgcenter-testing:0.0.12` и подтверждения registry digest.
 
 ## Как проверить
 
@@ -321,17 +327,19 @@ interface: [tui, cli]
 | ID | AC | Тип | Дано | Делаю | Ожидаю |
 |----|----|-----|------|-------|--------|
 | SC-1 | AC-1–AC-5 | new | PG 14–19 primaries, physical/logical slots | Выполняю replslots selectors и два samples, сравниваю ordered fields и дельты | Прежняя раскладка до PG 18, 19 колонок на PG 19, zero-fill physical, корректные snapshot NULL и retained sort |
-| SC-2 | AC-6–AC-12 | new | PG 15–19, `connect=false` подписка, обычная роль | Запрашиваю subscription на каждой версии, переименовываю подписку, повторяю sample | Три точные раскладки, все строки, subid identity, корректные дельты и доступ без pg_monitor |
-| SC-3 | AC-13–AC-17 | new | PG 19 primary/standby, pg_monitor и роль без права | Сравниваю recovery на primary/standby/roles; выполняю pause/resume | Одна строка только у привилегированного standby, пустые primary/unprivileged без ошибки, paused→not paused и cleanup |
-| SC-4 | AC-18–AC-22 | new | Свежий binary, tmux, PG 14/15/18/19 | Вхожу на экраны через `o`/`O`, выбираю disabled items, открываю help | Version-aware циклы, явные suffixes, отказ без switch, один caption на путь, help совпадает с bindings |
-| SC-5 | AC-23–AC-24 | new | PG 19 и новый binary | Запускаю record, проверяю stdout и tar entries | Sorted named live-only INFO для новых экранов, нет их entries, replslots записан |
-| SC-6 | AC-25–AC-30 | new/regression | Старые PG 14/19, new PG 19 и mixed old↔new synthetic archives | Запускаю `report -L`, `-d -L`, разные `-o` | Нет panic/cross-layout delta/stale sort; legacy и new layouts корректны, describe обновлён |
-| SC-7 | AC-31–AC-34 | new | Новый GA-based test image, PG 19 primary/standby | Проверяю readiness, standby slot, replslots и обе overview queries; читаю named test results | Standby доказан, все запросы PASS не SKIP, cleanup выполнен, debt 006/010 закрыт по evidence |
-| SC-8 | AC-35–AC-36 | regression | Опубликованный новый image tag в обоих workflows | Запускаю полный проектный gate и Docker build/smoke | PG 19 из stable, все проверки зелёные, прежние primary/E2E не регрессировали |
+| SC-2 | AC-6–AC-12 | new | PG 15–19, две `connect=false` подписки с разными именами, обычная роль | Запрашиваю subscription на каждой версии, проверяю `/` по `subname`, переименовываю подписку, повторяю sample; ненулевые значения задаю только в synthetic diff/sort fixtures | Три точные раскладки, все строки и фильтрация, subid identity, apply DESC/subname tie order, корректные дельты и доступ без pg_monitor |
+| SC-3 | AC-13–AC-15, AC-17 | new | PG 19 primary/standby, pg_monitor и роль без права | Сравниваю recovery на primary/standby/roles; выполняю pause/resume | Одна строка только у привилегированного standby, пустые primary/unprivileged без ошибки, paused→not paused и cleanup |
+| SC-4 | AC-16, AC-18–AC-22 | new | Свежий binary, tmux, PG 14/15/18/19 | Вхожу на экраны через `o`/`O`, выбираю disabled items, открываю help | Version-aware циклы, явные suffixes, отказ без switch, один recovery caption с условиями видимости и один caption каждого экрана на путь, help совпадает с bindings |
+| SC-5 | AC-23–AC-24 | new | PG 14 и PG 19, новый binary | Запускаю record на обеих версиях, проверяю stdout, unsupported count, query attempts и tar entries | На обеих версиях sorted named live-only INFO без unsupported attribution или query attempts; нет новых entries, replslots записан |
+| SC-6 | AC-25–AC-30 | new/regression | Старые PG 14/19, new PG 19 и mixed old↔new synthetic archives, минимум два samples после каждой границы | Запускаю `report -L`, `-d -L`, `-o mem_exceeded`, `-o skip_reason`, `-o stats_age` в обоих направлениях | Нет panic/cross-layout delta/stale sort; `stats_age` сохраняет сортировку по имени после смены индекса, фактический порядок строк корректен, describe обновлён |
+| SC-7 | AC-5, AC-31–AC-34 | new | Новый GA-based test image, PG 19 primary/standby | Запускаю verbose targeted step с четырьмя точными `-run` именами из AC-34; проверяю readiness, standby retained WAL, slot, replslots и обе overview queries | CI run URL/log содержит RUN/PASS каждого обязательного имени и нет SKIP; standby retained WAL доказан, cleanup выполнен, debt 006/010 закрыт |
+| SC-8 | AC-35–AC-36 | regression | Maintainer публикует `0.0.12` и предоставляет registry tag/digest | Проверяю registry digest, stable install evidence, отсутствие beta source, workflow tags; запускаю полный gate на этом digest | Публикация доказана, CI run URL зелёный именно на опубликованном digest, прежние primary/E2E не регрессировали, debt 017 закрыт |
 | SC-9 | AC-37–AC-40 | new | Финальная документация и tech-debt register | Сверяю документы с наблюдаемым поведением и сохранёнными test artifacts | Нет stale GA/version/recordability утверждений; ограничения и долги отражены честно |
+| SC-10 | AC-14 | new | Deterministic recovery PGresult с NULL в каждом nullable поле и варианты `promote_triggered=true/false` | Рендерю recovery rows и сравниваю ячейки | Каждый NULL пуст, boolean всегда текст `true`/`false`; live standby не подменяет эту проверку естественным состоянием |
 
 ### Пользователь проверяет
 
+- Как maintainer, после отдельного подтверждения опубликовать подготовленный `lesovsky/pgcenter-testing:0.0.12` и предоставить registry tag/digest для SC-8. Агент до подтверждения готовит изменения, локальные проверки и команды, но не выполняет push.
 - На собственном кластере с реальной логической репликацией оценить, достаточно ли delta-only представления для рабочего разбора: накопленные итоги намеренно не показаны, а одноразовое событие видно только в своём интервале.
 - На реальном synchronized standby при естественном slot-sync skip сверить `skip_reason` с PostgreSQL logs/`psql`; общая приёмка такое событие не создаёт.
 

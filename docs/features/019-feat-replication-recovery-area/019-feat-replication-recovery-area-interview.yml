@@ -6,7 +6,7 @@ meta:
   work_type: "feature"
   size: "L"
   interface: "TUI, CLI (existing report -L)"
-  status: "in_progress"
+  status: "completed"
   started: "2026-11-28"
   last_updated: "2026-11-28"
 
@@ -19,7 +19,7 @@ topics:
   constraints: {required: true, notes: "Active PG14-19; three subscription layouts; recovery at most one row and hidden without pg_read_all_stats; replslots recorded compatibility is mandatory; new screens NotRecordable."}
   testing_strategy: {required: true, notes: "PG14-19 primary matrix plus one real PG19 standby. Recovery pause/resume is real. Nonzero subscription conflicts/errors, mem_exceeded and slotsync events are excluded. Required tests must be observed PASS, not SKIP."}
   user_stories: {required: true, notes: "Draft stories: ongoing decoding memory pressure; slot-sync skip attribution; current subscription errors/conflicts; recovery replay/pause state; safe replslots postmortem."}
-  acceptance_criteria: {required: true, notes: "Research SC-1 through SC-8 form the skeleton; exact observable ACs to be confirmed after interface and edge-case batches."}
+  acceptance_criteria: {required: true, notes: "Draft has AC-1 through AC-40 and SC-1 through SC-10. Review round 1 added stats_age re-resolution/order checks, exact verbose standby test names and CI evidence, maintainer publication artifacts, two-subscription sort/filter coverage, PG14 recording exclusion, corrected SC mappings and deterministic recovery NULL/boolean rendering."}
   edge_cases: {required: true, notes: "Physical slots zero-fill diffed counters; nullable ages/reasons blank; primary/unprivileged recovery empty with hint; subscription rename keeps subid identity; counter reset behavior unchanged."}
   error_scenarios: {required: true, notes: "No special query-error recovery beyond existing table error path. Empty recovery is not an SQL error. Disabled menu items refuse without switching or unsupported-version error."}
   verification_strategy: {required: true, notes: "Unit/integration/replay tests, real standby checks, deterministic tmux TUI checks and full quality gate in newly published GA-based image. Nonzero optional event depth rejected."}
@@ -44,6 +44,12 @@ qa_log:
   - batch: 4
     asked: "Code check found View.Msg is a two-second entry message, not persistent text; choose static entry caption versus new persistent empty-state renderer."
     decided: "Chose existing static View.Msg behavior at every recovery entry, following archiver and pg_stat_io. No new empty-state renderer. Persistent-hint wording narrowed explicitly."
+  - batch: 5
+    asked: "Independent review round 1 returned changes_required: stats_age mixed-replay gap, unexecutable non-SKIP evidence and unowned image publication; also asked who publishes the image and supplies tag/digest."
+    decided: "Maintainer (user) owns publication of lesovsky/pgcenter-testing:0.0.12 after separate confirmation and supplies registry tag/digest. Agent prepares and verifies but never pushes before confirmation. Spec fixes all review findings: stats_age both-direction ordering, four exact verbose test names with CI run/log evidence, publication artifacts, two subscriptions and filter/sort, PG14 record exclusion, corrected SC mappings, deterministic recovery render. Internal identifiers moved out of observable AC into implementation notes."
+  - batch: 6
+    asked: "User challenged whether US-5 accidentally requires the 0.13 record/report retrofit. Verified current replslots record/report -L support and explained the distinct legacy-PG19 compatibility work. Then requested final approval."
+    decided: "US-5 wording clarified to name existing report -L explicitly; no behavioral change and no new record/report scope for subscription/recovery. Independent review round 2 verdict approved with zero findings. User explicitly approved the specification on 2026-11-28."
 # - batch: 1
 #   asked: "Decisions requested from the user"
 #   decided: "Decisions, rationale, and rejected alternatives"

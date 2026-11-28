@@ -1,0 +1,26 @@
+{
+  "reviewer": "dev-userspec-reviewer",
+  "status": "approved",
+  "summary": "Все восемь замечаний round 1 закрыты в фактическом тексте спецификации. Повторная проверка подтверждает согласованность каталожных раскладок PG15/16, PG17/18 и PG19, recovery visibility и двухсекундного static Msg, old-only и mixed replay, version-aware навигации и record exclusions с кодом и исследованием. AC-1–AC-40 полностью покрыты SC-1–SC-10; strict standby/CI evidence и maintainer-owned публикация образа имеют исполнимые критерии и проверяемые артефакты. Новых противоречий, скрытых блокеров или непредставленных решений interview не обнаружено. Публикация образа и зелёный CI остаются обязательными completion gates реализации, но больше не являются неопределённостями пользовательской спецификации.",
+  "findings": [],
+  "interview_coverage": {
+    "covered": [
+      "Единый replication/recovery pass и целевые DBA incident questions",
+      "Delta-семантика новых replslots counters и всех subscription counters",
+      "Три точные subscription layout и стабильные display names",
+      "Second-precision ages, пустые NULL cells и deterministic recovery boolean/NULL rendering",
+      "Old-only, new-only и оба направления mixed PG19 replslots replay, включая stats_age sort re-resolution",
+      "Version-aware o/O, visible disabled items и сохранение PG14 поведения",
+      "Recovery empty visibility на primary/unprivileged и static entry Msg вместо persistent renderer",
+      "Live-only subscription/recovery, PG14/PG19 record exclusion и сохранение replslots record/report",
+      "Две subscriptions для identity/filter/sort coverage и отдельные synthetic nonzero diff/sort fixtures",
+      "Один реальный PG19 standby, pause/resume, retained WAL, overview queries и cleanup без promotion",
+      "Исключение ненулевых subscription/mem_exceeded/slotsync live-событий из общей приёмки",
+      "Четыре точных verbose standby tests с RUN/PASS/no-SKIP CI evidence",
+      "Maintainer-owned публикация lesovsky/pgcenter-testing:0.0.12 с registry/stable/beta/workflow/CI artifacts",
+      "Rejected alternatives: cumulative/doubled counters, reduced subscription scope, raw/duplicated timestamps, six standby pairs, capability gating и deferred infrastructure gate"
+    ],
+    "missing": []
+  },
+  "questions": []
+}
