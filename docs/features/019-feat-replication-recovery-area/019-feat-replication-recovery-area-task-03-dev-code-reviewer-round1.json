@@ -1,0 +1,98 @@
+{
+  "reviewer": "dev-code-reviewer",
+  "mode": "task",
+  "round": 1,
+  "status": "approved",
+  "verdict": "approved",
+  "selection_mode": "inherited-model",
+  "requested_tier": "standard",
+  "dynamic_routing_claim": false,
+  "summary": "Task 03 implements the exact ten-field PG19 recovery snapshot with no diffing, NULL/boolean-preserving real-renderer coverage, empty primary visibility, correct registry/caption/NotRecordable configuration, and truthful live-only recording exclusions on PG14 and PG19. Meaningful live, deterministic, registry, recording, mutation, vet, and build checks passed; no substantive findings remain.",
+  "reviewed_commit": "245d56bc251042bfbc5a42d20977df2b636d7008",
+  "reviewed_range": "c9157e1129056f9452a15047e45db20d3452a56e...245d56bc251042bfbc5a42d20977df2b636d7008",
+  "reviewed_worktree": "/home/lesovsky/Git/github.com/lesovsky/pgcenter/.worktrees/019-task-03",
+  "finding_counts": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0,
+    "total": 0
+  },
+  "blocking_themes": [],
+  "findings": [],
+  "verification": {
+    "commands": [
+      {
+        "command": "go test -race -v ./internal/query -run '^(Test_SelectStatRecoveryQuery|TestAcceptanceRecoveryQuery)$' -count=1",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Both exact top-level tests emitted RUN/PASS with no SKIP. TestAcceptanceRecoveryQuery ran pg19_primary_is_empty_without_error and no_diff_preserves_nullable_fields against the configured screen; the real PG19 primary returned the ten ordered columns and zero rows without error."
+      },
+      {
+        "command": "python3 docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/recovery_render.py validate --fixture docs/features/019-feat-replication-recovery-area/acceptance/scenarios/fixtures/recovery-render.json",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "The frozen fixture validator reported recovery_fixture=valid rows=9 individual_nulls=7 all_null=true booleans=true,false pause_states=3. The absolute main-repo fixture path was used for the actual command; no fixture or harness file was changed."
+      },
+      {
+        "command": "ACC019_RECOVERY_FIXTURE=/home/lesovsky/Git/github.com/lesovsky/pgcenter/docs/features/019-feat-replication-recovery-area/acceptance/scenarios/fixtures/recovery-render.json go test -race -v ./top -run '^TestAcceptanceRecoveryRender$' -count=1",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "The exact acceptance test emitted RUN/PASS without SKIP and logged rows=9 individual_nulls=7 all_null=true booleans=true,false pause_states=3. It passed the frozen PGresult through Compare and the real renderDbstat/printStatData path, comparing complete rendered data rows rather than mock wiring."
+      },
+      {
+        "command": "go test -race ./internal/view ./record -count=1",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Both complete packages passed. The focused verbose run additionally showed Test_app_recordLiveOnlyExclusions/PG14 and /PG19 passing, with sorted autovacuum_scores/recovery/subscription INFO, no live-only tar entries, and one retained replslots entry. Registry total 31, version availability, exact caption, non-nil maps, configuration, and NotRecordable assertions passed."
+      },
+      {
+        "command": "go test -race ./top -count=1",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "The complete top package passed. The environment-dependent recovery acceptance renderer was separately executed non-skipped with the frozen fixture as documented above."
+      },
+      {
+        "command": "go test -overlay <temporary-overlay> -race -v ./internal/query -run '^TestAcceptanceRecoveryQuery/no_diff_preserves_nullable_fields$' -count=1",
+        "result": "EXPECTED_FAIL; mutation discrimination PASS",
+        "verified": true,
+        "evidence": "An overlay-only selector mutation changed DiffIntvl from {0,0} to {3,9} without editing the worktree. The compiling test run exited 1 and the intended subtest failed at recovery_acceptance_test.go:50 with diff failed: convert '' to int failed, proving the NULL-preservation assertion reddens. The temporary overlay directory was removed by trap."
+      },
+      {
+        "command": "go vet ./internal/query ./internal/view ./record ./top && go build ./...",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Vet on every affected package and a full package build completed successfully without creating a repository binary or other scratch artifact."
+      },
+      {
+        "command": "gofmt -d <seven changed Go files> && git diff --check c9157e1129056f9452a15047e45db20d3452a56e...245d56bc251042bfbc5a42d20977df2b636d7008 && git status --short",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "No gofmt diff, whitespace error, or worktree status entry was produced. The shared pgcenter-feature-019 container remained Up; review checks used read-only queries and test-owned temporary recording archives."
+      }
+    ],
+    "limitations": [
+      "The coder-reported full make test/build/lint/vuln gate was not independently rerun. This review independently ran the required live/deterministic tests, complete affected packages, vet, full package build, formatting/diff checks, and the required discriminating mutation; no unexecuted lint, vulnerability, or umbrella make result is claimed here.",
+      "Privileged/plain-role standby behavior and pause/resume cleanup are deliberately assigned to the later standby task. Navigation hotkey/menu caption emission is likewise outside Task 03; this review verified the exact View.Msg registry caption only."
+    ]
+  },
+  "coverage": {
+    "changed_files": [
+      "internal/query/recovery.go",
+      "internal/query/recovery_acceptance_test.go",
+      "internal/query/recovery_test.go",
+      "internal/view/view.go",
+      "internal/view/view_test.go",
+      "record/record_test.go",
+      "top/recovery_acceptance_test.go"
+    ],
+    "decision_4_query_and_visibility": "PASS: source, pause_state, promote_triggered, replayed_read, replayed_end, replayed_tli, replay_end, replay_end_tli, last_xact_age, and chunk_age are emitted in the exact order. promote_triggered is cast to text, both ages are second-truncated text, nullable LSN/TI/age fields are not coalesced, and the query reads pg_stat_recovery without a capability probe. Real PG19 primary execution returns zero rows without SQL error.",
+    "no_diff_and_null_boolean_rendering": "PASS: selector and registry use Ncols=10 and DiffIntvl={0,0}. The frozen nine-row fixture covers each nullable field independently and all together, both boolean values, and all three pause strings through the actual writer renderer. The independent nonzero-diff overlay reddened the intended NULL assertion.",
+    "registry_configuration": "PASS: recovery is keyed/named recovery, gated to PG19, configured through SelectStatRecoveryQuery, seeded at column 0, given non-nil ColsWidth/Filters, marked NotRecordable, and assigned the exact required caption. Final total is 31 and PG19 availability is 31.",
+    "decision_7_recording_exclusions": "PASS: real PG14 and PG19 one-sample recordings exclude both subscription and recovery before version filtering, print exactly sorted named live-only INFO lines, do not attribute them to unsupported versions, retain replslots, and create no subscription.* or recovery.* tar entries. No recorder/report production surface was added.",
+    "sc_3": "PASS for Task 03's primary half: frozen SC-3 invokes TestAcceptanceRecoveryQuery by its exact name and rejects missing/failed acceptance evidence; that test executed non-skipped on the real PG19 primary. The SC-3 standby/pause half remains planned cross-task work.",
+    "sc_5": "PASS for Task 03: the real PG14/PG19 recording tests exercise setup, filtering, collection, tar writing, output, and archive membership, matching the frozen scenario's observable contract.",
+    "sc_10": "PASS: the frozen fixture is reachable by absolute path, independently validates, and the exact TestAcceptanceRecoveryRender runs non-skipped through the real renderer with the complete NULL/boolean matrix.",
+    "fixture_reachability_and_cleanup": "PASS: live tests close connections, recording tests use t.TempDir archives, renderer tests are read-only, and the mutation used a removed temporary overlay rather than product edits. No persistent fixture state, standby role, pause state, or promotion was introduced by this task or review.",
+    "worktree_cleanliness": "PASS: the task worktree remained clean at HEAD 245d56bc251042bfbc5a42d20977df2b636d7008. No product, harness, task, status, decisions, telemetry, or shared-container configuration was modified; only this requested review report was written."
+  }
+}

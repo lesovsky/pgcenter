@@ -1,0 +1,140 @@
+{
+  "reviewer": "dev-security-auditor",
+  "status": "approved",
+  "verdict": "approved",
+  "summary": "Task 04 implements Decision 6/SC-6's narrow replay trust-boundary checks without a confirmed in-scope security defect. Exact ordered layouts, declared dimensions, and PG19+ metadata are validated before baseline, diff, alignment, sorting, or row output. Required rejection fixtures are meaningful and mutation-sensitive. Accepted debts [020] and [034] remain out of scope and non-blocking for this task.",
+  "selection_metadata": {
+    "selection": "inherited-model",
+    "requested_tier": "strong",
+    "routing_claim": false,
+    "review_round": 1,
+    "review_date": "2026-11-28"
+  },
+  "reviewed_range": {
+    "base": "c9157e1129056f9452a15047e45db20d3452a56e",
+    "head": "0c67f345a903c6540f327f9defec70675f9f59f4",
+    "head_subject": "Preserve replslots replay across PG19 layouts",
+    "worktree": "/home/lesovsky/Git/github.com/lesovsky/pgcenter/.worktrees/019-task-04",
+    "planning_artifacts": [
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-04.md",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-tech-spec.md#decision-6",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-tech-spec.md#sc-6"
+    ],
+    "changed_files_reviewed": [
+      "report/describe.go",
+      "report/report.go",
+      "report/report_record_replslots_pg19_test.go",
+      "report/report_record_replslots_test.go",
+      "report/report_test.go",
+      "report/testdata/report_record_replslots_pg19_mixed_new-to-old_mem_exceeded.golden",
+      "report/testdata/report_record_replslots_pg19_mixed_new-to-old_skip_reason.golden",
+      "report/testdata/report_record_replslots_pg19_mixed_new-to-old_stats_age.golden",
+      "report/testdata/report_record_replslots_pg19_mixed_old-to-new_mem_exceeded.golden",
+      "report/testdata/report_record_replslots_pg19_mixed_old-to-new_skip_reason.golden",
+      "report/testdata/report_record_replslots_pg19_mixed_old-to-new_stats_age.golden",
+      "report/testdata/report_record_replslots_pg19_new.golden",
+      "report/testdata/report_record_replslots_pg19_old.golden"
+    ]
+  },
+  "findings": [],
+  "finding_counts": {
+    "total": 0,
+    "critical": 0,
+    "major": 0,
+    "minor": 0,
+    "in_scope": 0,
+    "out_of_scope": 0
+  },
+  "blocking_risks": [],
+  "accepted_residual_risks": [
+    {
+      "id": "[020]",
+      "scope": "out_of_scope",
+      "category": "archive validation",
+      "title": "General malformed-archive dimension validation remains separate debt",
+      "description": "The new guard deliberately applies only to replslots. A crafted archive for another report type with an inconsistent declared Ncols can still reach shared diff behavior. Task 04 does not claim general malformed-archive safety or modify the shared diff engine.",
+      "attack_vector": "An attacker supplies a malformed non-replslots recording whose declared dimensions disagree with its decoded column/row data, exercising the pre-existing shared replay weakness.",
+      "location": "report/report.go:260-263; internal/stat/postgres.go:615-669 (context only, unchanged by this range)",
+      "verification": "Source-inspected and explicitly bounded by Decision 6/Decision 10; not reclassified as a Task 04 regression.",
+      "recommendation": "Resolve [020] in its dedicated change by validating common archive dimensions before shared Compare/diff consumers. Do not expand Task 04 into a general validator."
+    },
+    {
+      "id": "[034]",
+      "scope": "out_of_scope",
+      "category": "error propagation / auditability",
+      "title": "Controlled replay errors can retain the existing successful process exit status",
+      "description": "processData returns the new controlled rejection error, but the pre-existing app.doReport error path prints it, drains the reader, and returns nil. Thus an invalid archive produces no report rows and no hang, while CLI automation may still observe exit success. The Task 04 tests correctly assert the processData error rather than claiming an exit-code fix.",
+      "attack_vector": "An attacker supplies an invalid replay archive to an automated workflow that treats pgcenter's existing zero exit status as proof of successful forensic processing, despite the printed rejection.",
+      "location": "report/report.go:122-165 (pre-existing context); report/report_record_replslots_pg19_test.go:249-282",
+      "verification": "Source-inspected. The real doReport error-drain path is covered by Test_app_doReport_errorPathDoesNotHang and passed in the race-enabled report suite. No exit-code correction is claimed.",
+      "recommendation": "Resolve [034] separately by propagating processing/reader errors after completing the channel drain, and update CLI/error-output assertions without weakening the no-hang behavior."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "go test -race ./report ./cmd/report -count=1",
+        "result": "PASS: report and cmd/report both succeeded with the race detector.",
+        "evidence": "ok github.com/lesovsky/pgcenter/report; ok github.com/lesovsky/pgcenter/cmd/report"
+      },
+      {
+        "command": "go test -race ./report -run '^(Test_app_doReport_ReplSlotsPG19SameLayout|Test_app_doReport_ReplSlotsPG19MixedSorts|Test_processData_ReplSlotsRejectsUnsupportedLayouts|Test_describeReplslotsPG19Fields)$' -count=10",
+        "result": "PASS: old-only/new-only replay, both mixed directions with all three requested sorts, all six rejection classes, and describe contracts passed repeatedly.",
+        "evidence": "ok github.com/lesovsky/pgcenter/report"
+      },
+      {
+        "command": "git diff --check c9157e1129056f9452a15047e45db20d3452a56e...0c67f345a903c6540f327f9defec70675f9f59f4",
+        "result": "PASS: no whitespace errors."
+      },
+      {
+        "command": "Disposable 'git archive HEAD' copy; compile and run six single-purpose production mutations, restoring report/report.go between cases; remove the temporary copy.",
+        "result": "PASS: every mutation produced the intended red behavioral test; no reviewed file was edited.",
+        "evidence": "Dimension-guard removal reddened ncols-inflated with an index-out-of-range panic. Version-guard removal reddened pg14-new at the required-error assertion. Exact-list-guard removal reddened near-miss-name at the required-error assertion. Legacy-override removal reddened SameLayout/old. Layout-reset removal reddened old-to-new/stats_age. Sort re-resolution removal reddened old-to-new/stats_age, including its row-order assertion."
+      },
+      {
+        "command": "git status --porcelain=v1 --untracked-files=all && git diff --exit-code && git diff --cached --exit-code",
+        "result": "PASS: the task worktree remained unchanged throughout review."
+      }
+    ],
+    "source_checks": [
+      {
+        "area": "Validation ordering and trust boundary",
+        "result": "validateReplayLayout is called at report/report.go:298-301 before first/changed-sample baseline assignment, Views.Configure, sort resolution, countDiff, formatStatSample, header output, or report-row output for the incoming sample. An invalid first sample cannot become a baseline."
+      },
+      {
+        "area": "Archive-controlled Ncols and unsafe allocation/indexing",
+        "result": "report/report.go:264-276 requires Ncols == len(Cols), then accepts only exact 15- or 19-name layouts. Consequently diff's archive-controlled row allocation/index loop is bounded to 15 or 19 columns for accepted replslots samples. NewPGresultFile independently validates every decoded row width against len(Cols) and Nrows against len(Values) before processData receives the sample. Tar-entry preallocation remains capped by the existing MaxResultFileSize guard."
+      },
+      {
+        "area": "Near-miss names and ordering",
+        "result": "slices.Equal performs case-sensitive exact ordered comparison. The near-miss-name, near-miss-order, inflated-Ncols, and understated-Ncols fixtures all return controlled errors with no timestamped report rows or fixture identities in output."
+      },
+      {
+        "area": "PG14/PG18 new-19 metadata bypass",
+        "result": "The exact 19-name layout requires recorded version >= PostgresV19 at report/report.go:270-274. PG14-new and PG18-new controls reject before legacy Configure/diff semantics can expose the two new counters as cumulative values."
+      },
+      {
+        "area": "Legacy and cross-layout forensic semantics",
+        "result": "The PG19+ exact legacy-list override restores Ncols=15 and DiffIntvl{6,13} on first and changed samples. Version or exact-column-list changes consume a fresh baseline and suppress cross-layout deltas. New-layout replay uses {6,15}; fixture assertions cover ten distinct nonzero deltas and snapshot fields outside the interval."
+      },
+      {
+        "area": "Rendering and sort state",
+        "result": "Every layout/version boundary clears alignment/header state, restores retained,KiB DESC, and re-resolves the requested name on the next sample. Tests cover both directions for mem_exceeded, skip_reason, and stats_age with two samples per layout, actual row-order assertions, width/header goldens, missing-name seed fallback, and stats_age index 14-to-18/18-to-14 movement."
+      },
+      {
+        "area": "Panic and hang behavior",
+        "result": "All six invalid first-sample classes returned errors without panic in the reviewed implementation. The direct rejection harness has a bounded reader-completion assertion; the pre-existing real app.doReport drain test also passed. Removing the dimension guard in the disposable copy reproduced an out-of-range panic, confirming that the rejection test protects a reachable unsafe path."
+      },
+      {
+        "area": "Sensitive data and other OWASP surfaces",
+        "result": "No hardcoded credentials, authentication material, connection strings, private keys, tokens, or other sensitive values were found in the changed code, tests, or golden fixtures. The change introduces no network entry point, deserialization format, command execution, SQL construction, CORS/header configuration, cryptographic handling, logging of archive values on rejection, or dependency change. Rejection errors contain only numeric dimensions/version and static layout text."
+      }
+    ],
+    "coverage_notes": [
+      "The rejection table includes near-miss-name, near-miss-order, ncols-inflated, ncols-understated, pg14-new, and pg18-new; both ticks are invalid so the assertions specifically prove rejection before initial baseline and before any report rows.",
+      "Validation on every subsequent incoming sample was confirmed by source inspection. Earlier valid rows already emitted before a later invalid sample cannot be retracted; the invalid sample itself is rejected before consumers.",
+      "The frozen end-to-end SC-6 acceptance harness remains acceptance-owned and was not run or modified. This review executed the task's deterministic unit/replay tests and targeted mutations instead.",
+      "No live PostgreSQL instance was required for these synthetic archive paths, and no test skip was used as passing security evidence."
+    ]
+  }
+}
