@@ -1,0 +1,13 @@
+{
+  "run": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base/result.json",
+  "sha": "3051d1e8d8fc225a844279baede902a8c120f48f",
+  "manifest": {
+    "path": "docs/features/019-feat-replication-recovery-area/acceptance/scenario-manifest.sha256",
+    "sha256": "977f9f667b8c109f57527edef64f37ed4318da6a406dd5e7a4802731b58a16ef"
+  },
+  "readiness": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base/readiness.json",
+  "recorded_baselines": [],
+  "reviewer_report": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-acceptance-freeze-review.json",
+  "verdict": "ready",
+  "created": "2026-11-28T12:38:56Z"
+}

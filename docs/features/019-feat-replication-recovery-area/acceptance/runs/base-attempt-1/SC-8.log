@@ -1,0 +1,20 @@
+go version go1.26.10 linux/amd64
+ACC_OBSERVATION name=install-golangci-lint sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ACC_OBSERVATION name=install-gosec sha256=aad900dbfa71e6dab061dc4bd59a6356bc26c5e9f48e3dbd004395727b64b44b
+ACC_OBSERVATION name=install-govulncheck sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ACC_OBSERVATION name=make-test sha256=d3285457ce4194f53873c5281097c6e3123f9280f6ff9a8e3edc367a8bd185ca
+ACC_OBSERVATION name=make-lint sha256=c62abd85f6b64b33ba7a67bc39e59844b5bf922ea13356f81571f7611c60cce6
+ACC_OBSERVATION name=make-vuln sha256=d6e71e2394472b14bf7643d85060606c80f75e28142ed1f76d9b8ca35c18006e
+ACC_DIAGNOSTIC name=make-build text=go mod download
+ACC_DIAGNOSTIC name=make-build text=fatal: не найден git репозиторий (или один из его каталогов вплоть до точки монтирования /)
+ACC_DIAGNOSTIC name=make-build text=Останавливаю поиск на границе файловой системы (так как GIT_DISCOVERY_ACROSS_FILESYSTEM не установлен).
+ACC_DIAGNOSTIC name=make-build text=fatal: не найден git репозиторий (или один из его каталогов вплоть до точки монтирования /)
+ACC_DIAGNOSTIC name=make-build text=Останавливаю поиск на границе файловой системы (так как GIT_DISCOVERY_ACROSS_FILESYSTEM не установлен).
+ACC_DIAGNOSTIC name=make-build text=fatal: не найден git репозиторий (или один из его каталогов вплоть до точки монтирования /)
+ACC_DIAGNOSTIC name=make-build text=Останавливаю поиск на границе файловой системы (так как GIT_DISCOVERY_ACROSS_FILESYSTEM не установлен).
+ACC_DIAGNOSTIC name=make-build text=mkdir -p ./bin
+ACC_DIAGNOSTIC name=make-build text=CGO_ENABLED=0 GOOS=linux GOARCH= go build -ldflags "-X github.com/lesovsky/pgcenter/internal/version.gitTag= -X github.com/lesovsky/pgcenter/internal/version.gitCommit= -X github.com/lesovsky/pgcenter/internal/version.gitBranch=" -o bin/pgcenter ./cmd
+ACC_DIAGNOSTIC name=make-build text=error obtaining VCS status: exit status 128
+ACC_DIAGNOSTIC name=make-build text=	Use -buildvcs=false to disable VCS stamping.
+ACC_DIAGNOSTIC name=make-build text=make: *** [Makefile:40: build] Ошибка 1
+ACC_RESULT origin=environment checkpoint=make-build_failed
