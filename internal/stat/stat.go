@@ -437,7 +437,11 @@ func (c *Collector) Update(db *postgres.DB, view view.View, refresh time.Duratio
 	s.Pgstat.Overview = overview
 
 	// Compare previous and current Postgres stats snapshots and calculate delta.
-	diff, err := calculateDelta(c.currPgStat.Result, c.prevPgStat.Result, itv, view.DiffIntvl, view.OrderKey, view.OrderDesc, view.UniqueKey)
+	diff, err := calculateDelta(c.currPgStat.Result, c.prevPgStat.Result, itv, view.DiffIntvl, view.OrderKey, view.OrderDesc, view.UniqueKey, secondarySort{
+		enabled: view.OrderSecondaryEnabled,
+		key:     view.OrderSecondaryKey,
+		desc:    view.OrderSecondaryDesc,
+	})
 	if err != nil {
 		return s, err
 	}

@@ -577,10 +577,19 @@ func Compare(curr, prev PGresult, itv int, interval [2]int, skey int, desc bool,
 	return calculateDelta(curr, prev, itv, interval, skey, desc, ukey)
 }
 
+type secondarySort struct {
+	enabled bool
+	key     int
+	desc    bool
+}
+
 // calculateDelta compares two PGresult structs and returns ordered delta PGresult.
-func calculateDelta(curr, prev PGresult, itv int, interval [2]int, skey int, desc bool, ukey int) (PGresult, error) {
+func calculateDelta(curr, prev PGresult, itv int, interval [2]int, skey int, desc bool, ukey int, secondary ...secondarySort) (PGresult, error) {
 	// Make prev snapshot using current snap, at startup or at context switching
 	if !prev.Valid {
+		if len(secondary) > 0 && secondary[0].enabled {
+			curr.sort(skey, desc, secondary[0])
+		}
 		return curr, nil
 	}
 
@@ -597,7 +606,7 @@ func calculateDelta(curr, prev PGresult, itv int, interval [2]int, skey int, des
 		delta = curr
 	}
 
-	delta.sort(skey, desc)
+	delta.sort(skey, desc, secondary...)
 
 	return delta, nil
 }
@@ -676,7 +685,7 @@ func diff(curr PGresult, prev PGresult, itv int, interval [2]int, ukey int) (PGr
 //
 // The comparator mode is chosen from the first non-empty cell of the column, because an
 // empty first row would otherwise drop a numeric column into the string comparator.
-func (r *PGresult) sort(key int, desc bool) {
+func (r *PGresult) sort(key int, desc bool, secondary ...secondarySort) {
 	if r.Nrows == 0 {
 		return /* nothing to sort */
 	}
@@ -738,12 +747,38 @@ func (r *PGresult) sort(key int, desc bool) {
 	sort.SliceStable(r.Values, func(i, j int) bool {
 		a, b := r.Values[i][key].String, r.Values[j][key].String
 		if a == "" || b == "" {
-			// Empty goes after non-empty; two empties are equal and their mutual
-			// order is left to the stability of the sort.
-			return a != ""
+			if a != b {
+				return a != ""
+			}
+		} else {
+			if less(a, b) {
+				return true
+			}
+			if less(b, a) {
+				return false
+			}
 		}
-		return less(a, b)
+
+		if len(secondary) > 0 && secondary[0].enabled {
+			return secondaryLess(r.Values[i], r.Values[j], secondary[0])
+		}
+		return false
 	})
+}
+
+func secondaryLess(a, b []sql.NullString, secondary secondarySort) bool {
+	if secondary.key < 0 || secondary.key >= len(a) || secondary.key >= len(b) {
+		return false
+	}
+
+	av, bv := a[secondary.key].String, b[secondary.key].String
+	if av == "" || bv == "" {
+		return av != ""
+	}
+	if secondary.desc {
+		return av > bv
+	}
+	return av < bv
 }
 
 // parseDuration parses a PostgreSQL interval string into total seconds.

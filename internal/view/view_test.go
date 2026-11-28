@@ -4,12 +4,70 @@ import (
 	"fmt"
 	"github.com/lesovsky/pgcenter/internal/query"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"testing"
 )
 
 func TestNew(t *testing.T) {
 	v := New()
-	assert.Equal(t, 29, len(v)) // 29 is the total number of views have to be returned
+	assert.Equal(t, 30, len(v)) // 30 is the total number of views have to be returned
+}
+
+func TestNew_SubscriptionView(t *testing.T) {
+	views := New()
+	subscription, ok := views["subscription"]
+	assert.True(t, ok)
+	assert.Equal(t, "subscription", subscription.Name)
+	assert.Equal(t, query.PostgresV15, subscription.MinRequiredVersion)
+	assert.Equal(t, query.PgStatSubscriptionStatsPG15, subscription.QueryTmpl)
+	assert.Equal(t, 5, subscription.Ncols)
+	assert.Equal(t, [2]int{2, 3}, subscription.DiffIntvl)
+	assert.Equal(t, 1, subscription.UniqueKey)
+	assert.Equal(t, 2, subscription.OrderKey)
+	assert.True(t, subscription.OrderDesc)
+	assert.True(t, subscription.OrderSecondaryEnabled)
+	assert.Equal(t, 0, subscription.OrderSecondaryKey)
+	assert.False(t, subscription.OrderSecondaryDesc)
+	assert.Equal(t, "Show subscription statistics", subscription.Msg)
+	assert.True(t, subscription.NotRecordable)
+	assert.NotNil(t, subscription.ColsWidth)
+	assert.NotNil(t, subscription.Filters)
+	assert.False(t, subscription.VersionOK(query.PostgresV14))
+	assert.True(t, subscription.VersionOK(query.PostgresV15))
+
+	for name, configured := range views {
+		if name != "subscription" {
+			assert.False(t, configured.OrderSecondaryEnabled, "secondary sort must remain opt-in for %s", name)
+		}
+	}
+}
+
+func TestViews_ConfigureSubscription(t *testing.T) {
+	testcases := []struct {
+		version int
+		query   string
+		ncols   int
+		diff    [2]int
+	}{
+		{version: query.PostgresV15, query: query.PgStatSubscriptionStatsPG15, ncols: 5, diff: [2]int{2, 3}},
+		{version: query.PostgresV16, query: query.PgStatSubscriptionStatsPG15, ncols: 5, diff: [2]int{2, 3}},
+		{version: query.PostgresV17, query: query.PgStatSubscriptionStatsPG15, ncols: 5, diff: [2]int{2, 3}},
+		{version: query.PostgresV18, query: query.PgStatSubscriptionStatsPG18, ncols: 12, diff: [2]int{2, 10}},
+		{version: query.PostgresV19, query: query.PgStatSubscriptionStatsPG19, ncols: 14, diff: [2]int{2, 12}},
+	}
+
+	for _, tc := range testcases {
+		t.Run(fmt.Sprintf("PG%d", tc.version/10000), func(t *testing.T) {
+			views := New()
+			require.NoError(t, views.Configure(query.NewOptions(tc.version, "f", "off", 256, "public")))
+			subscription := views["subscription"]
+			assert.Equal(t, tc.query, subscription.QueryTmpl)
+			assert.Equal(t, tc.ncols, subscription.Ncols)
+			assert.Equal(t, tc.diff, subscription.DiffIntvl)
+			assert.Equal(t, 1, subscription.UniqueKey)
+			assert.NotEmpty(t, subscription.Query)
+		})
+	}
 }
 
 func TestNew_AutovacuumScoresView(t *testing.T) {
@@ -395,8 +453,9 @@ func TestView_VersionOK(t *testing.T) {
 		version int
 		total   int
 	}{
-		{version: 190000, total: 29},
-		{version: 160000, total: 28},
+		{version: 190000, total: 30},
+		{version: 160000, total: 29},
+		{version: 150000, total: 27},
 		{version: 140000, total: 25},
 		{version: 130000, total: 19},
 		{version: 120000, total: 16},
