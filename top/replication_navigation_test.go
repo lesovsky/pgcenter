@@ -72,9 +72,9 @@ func Test_switchViewToReplicationCaption(t *testing.T) {
 			app.config.view = app.config.views[tc.current]
 			app.postgresProps.VersionNum = tc.version
 			var messages []string
-			print := recordCmdline(&messages)
+			printMessage := recordCmdline(&messages)
 
-			require.NoError(t, switchViewToWithCmdline(app, "replslots", print)(nil, nil))
+			require.NoError(t, switchViewToWithCmdline(app, "replslots", printMessage)(nil, nil))
 
 			select {
 			case got := <-app.config.viewCh:
