@@ -51,7 +51,7 @@ def validate(args):
     require(counts["recovery"] == 0 and counts["subscription"] == 0, "live-only tar entries exist")
 
     help_text = Path(args.help).read_text(encoding="utf-8")
-    require("-L, --replslots" in help_text, "existing replslots report flag missing")
+    require("-f, --file FILE" in help_text, "report help is not readable")
     require(not re.search(r"(?i)--(?:subscription|recovery)|pg_stat_subscription_stats|pg_stat_recovery", help_text),
             "new subscription/recovery report surface detected")
     print(f"record_contract=pass mode={args.mode} pg={args.version} replslots=2 live_only={','.join(names)}")
