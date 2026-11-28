@@ -1,0 +1,164 @@
+{
+  "reviewer": "dev-security-auditor",
+  "status": "changes_required",
+  "verdict": "changes_required",
+  "summary": "Round-2 review confirms that the normal supervised re-exec path exercises pause failure cleanup, owned-slot failure cleanup, and collision preservation without a shell, with parameterized slot names and independent final state checks. The observed normal run passed all four tests with no SKIP, and a read-only final query found the standby not paused with no owned physical or sentinel slots. However, the collision environment variable doubles as the child-mode selector: an ambient non-empty value naming an unused slot bypasses every new supervised slot control and can still produce PASS. The watchdog also has an ownership-aware cleanup gap if it kills a mutated child. The ambient-control bypass blocks reliance on the four-test result as proof of the new safety controls.",
+  "selection_metadata": {
+    "selection": "inherited-model",
+    "requested_tier": "strong",
+    "routing_claim": false,
+    "review_round": 2,
+    "review_date": "2026-11-28"
+  },
+  "reviewed_range": {
+    "base": "c66c2b4cbe201095a265a80ad2a1f4752a40d7f3",
+    "round1_head": "ec98222eabeb16ba52ea0626625264d7a01b4501",
+    "head": "a4c02b6bd8f28fc73fb9794c07168a3b30741a45",
+    "head_subject": "test(query): cover standby failure cleanup",
+    "range": "c66c2b4cbe201095a265a80ad2a1f4752a40d7f3...a4c02b6bd8f28fc73fb9794c07168a3b30741a45",
+    "test_only_fix": "ec98222eabeb16ba52ea0626625264d7a01b4501...a4c02b6bd8f28fc73fb9794c07168a3b30741a45",
+    "main_repo": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "worktree": "/home/lesovsky/Git/github.com/lesovsky/pgcenter/.worktrees/019-task-06",
+    "changed_files_reviewed": [
+      "internal/postgres/testing.go",
+      "internal/query/standby_test.go",
+      "testing/Dockerfile",
+      "testing/prepare-test-environment.sh"
+    ],
+    "round2_delta_files": [
+      "internal/query/standby_test.go"
+    ],
+    "planning_artifacts": [
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-06.md",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-tech-spec.md#decision-8",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-tech-spec.md#decision-9",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-06-dev-code-reviewer-round1.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-06-dev-security-auditor-round1.json"
+    ]
+  },
+  "findings": [
+    {
+      "severity": "major",
+      "scope": "in_scope",
+      "category": "test-control integrity / environment trust boundary",
+      "title": "Ambient collision variable can silently bypass all supervised slot safety controls",
+      "description": "TestReplicationSlotsStandby treats any non-empty PGCENTER_019_TEST_SLOT_COLLISION as proof that it is the supervised collision child and returns after testReplicationSlotsStandby. There is no independent child-marker check. If a developer or CI job already has that variable set to a valid but unused slot name, the top-level test takes this branch, successfully creates and drops that slot, and reports PASS without running the forced post-creation failure, owned-slot catalog check, owned sentinel collision, sentinel preservation check, or final ordinary helper run. This bypass emits no SKIP and preserves the four-name PASS facade while removing exactly the regression controls added by this fix.",
+      "location": "internal/query/standby_test.go:243-290, especially 248-251 versus 253-290",
+      "verified": true,
+      "evidence": "Source control-flow inspection: os.Getenv(standbySlotCollisionEnv) != \"\" enters the early-return branch before conn creation and both runStandbyExpectedFailure calls. In that branch collision becomes slotName; when the supplied name is absent, the precheck succeeds, creation succeeds, and the normal explicit drop path can pass. No crafted live bypass run was performed.",
+      "attack_vector": "Set PGCENTER_019_TEST_SLOT_COLLISION to an unused syntactically valid slot name in the test environment, then run the required four-test filter. TestReplicationSlotsStandby can report PASS while neither failure cleanup nor real collision preservation executes, allowing a later cleanup/pre-drop regression to remain undetected in acceptance evidence.",
+      "recommendation": "Separate supervisor-only child mode from control data. runStandbyExpectedFailure should set a dedicated child token/mode, and every forced branch should require that token; collision mode should additionally require and strictly validate its sentinel value. Parent mode must reject or ignore unexpected ambient control variables rather than returning before the supervised controls, and child environments should have conflicting control variables removed or overridden. Add a control showing that collision data without the supervisor token cannot suppress the expected-failure and sentinel checks."
+    },
+    {
+      "severity": "minor",
+      "scope": "in_scope",
+      "category": "process supervision / failure cleanup",
+      "title": "Watchdog termination can strand child-owned pause or slot state",
+      "description": "exec.CommandContext kills the direct test child at the 30-second supervision deadline. runStandbyExpectedFailure then calls require.NoError(ctx.Err()) before returning output or allowing either parent's independent state verification to run. The parent has no cleanup registered for child-owned pause/slot state. If the child is killed after pausing replay or creating its slot, its t.Cleanup cannot execute; the parent aborts before resume/catalog verification, and the slot marker is not returned for ownership-validated cleanup. Normal expected-failure cleanup is sound, but the supervisor's own timeout path can leave the shared fixture paused or retaining WAL.",
+      "location": "internal/query/standby_test.go:112-126,179-188,243-262",
+      "verified": true,
+      "evidence": "Source inspection of CommandContext, the immediate ctx.Err assertion, and parent cleanup registration. No forced watchdog-timeout experiment was run. The ordinary child path completed successfully in the observed live run, so this concerns the unexercised timeout path rather than a normal-run failure.",
+      "attack_vector": "Stall a database call or child cleanup after the child has paused replay or created its physical slot until the 30-second context expires. CommandContext terminates the child, require.NoError aborts the parent, and subsequent tests inherit the owned paused state or orphaned slot.",
+      "recommendation": "Arm parent-side, ownership-aware recovery before spawning. On every supervisor exit, including timeout, inspect validated output markers and use a fresh fixture connection to resume only a proven child pause attempt and drop only a validated child-created slot, followed by independent final checks. Emit a pause-attempt marker immediately after the pause call so timeout cleanup need not resume an externally paused state. Perform cleanup before asserting the expected child error/timeout, and retain the current strict slot-name validation and no-unowned-pre-drop rule."
+    }
+  ],
+  "finding_counts": {
+    "total": 2,
+    "critical": 0,
+    "major": 1,
+    "minor": 1,
+    "in_scope": 2,
+    "out_of_scope": 0
+  },
+  "blocking_risks": [
+    "An ambient unused PGCENTER_019_TEST_SLOT_COLLISION value can bypass all new slot failure/collision controls while the required top-level test reports PASS."
+  ],
+  "residual_risks": [
+    {
+      "title": "Parent sentinel mutations are outside the advisory-lock critical section",
+      "scope": "in_scope",
+      "category": "test serialization",
+      "verified": true,
+      "description": "The child helpers acquire lock ID 19006, but the parent creates, reads, checks, and drops its sentinel on conn without holding that lock. Unique per-run names and created/owned flags prevent a direct unowned drop in the reviewed flow, so this is a low-impact cross-process isolation limitation rather than a demonstrated collision-preservation failure.",
+      "attack_vector": "A second cooperating test process acquires the feature lock and changes standby pause/slot activity while the unlocked parent performs sentinel setup or restart_lsn comparisons, causing unsynchronized shared-state observations or flaky cleanup evidence.",
+      "location": "internal/query/standby_test.go:253-290; child locking at 293-295",
+      "recommendation": "If cross-process concurrent package runs are supported, use explicit bounded lock/unlock sections for parent sentinel setup and final verification/drop, releasing the lock before spawning a child that must acquire it. Do not simply hold the parent's session lock across re-exec, which would deadlock the child."
+    },
+    {
+      "title": "Trust networking and non-cooperating actors remain fixture-only accepted risks",
+      "scope": "out_of_scope",
+      "category": "test-fixture access control",
+      "verified": true,
+      "description": "The new standby remains loopback-only, but local/same-namespace processes can use trust authentication and can ignore advisory serialization. Existing primary trust networking is likewise unchanged. These configurations are suitable only for isolated disposable testing.",
+      "attack_vector": "A local actor connects as a powerful fixture role and changes recovery or slot state without taking the feature advisory lock; separately publishing primary trust ports would expose unauthenticated disposable clusters to network peers.",
+      "location": "testing/prepare-test-environment.sh:18-44,98-107",
+      "recommendation": "Keep all trust fixtures isolated and unpublished to untrusted networks. Production authentication hardening and primary-fixture network hardening remain separately approved follow-ups."
+    },
+    {
+      "title": "Artifact and publication boundaries are unchanged",
+      "scope": "out_of_scope",
+      "category": "artifact provenance",
+      "verified": true,
+      "description": "The test-only fix does not change stable package configuration, image metadata, workflows, dependencies, registry publication, or digest claims. Local four-test evidence is not maintainer publication or later CI/release acceptance.",
+      "attack_vector": "Treating a local candidate or passing tests as an approved registry artifact could allow a mutable, unreviewed image to satisfy a later release gate.",
+      "location": "testing/Dockerfile; Decision 9 subsequent-task boundary",
+      "recommendation": "Retain maintainer-confirmed tag@sha256 publication, matching workflow pins, stable apt evidence, and full same-run CI/Docker gates for the later task."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "git diff --stat c66c2b4cbe201095a265a80ad2a1f4752a40d7f3...a4c02b6bd8f28fc73fb9794c07168a3b30741a45 && git diff --check c66c2b4cbe201095a265a80ad2a1f4752a40d7f3...a4c02b6bd8f28fc73fb9794c07168a3b30741a45",
+        "result": "PASS: the full range still contains only the four declared Task 06 files; the round-2 delta changes only internal/query/standby_test.go. No whitespace errors."
+      },
+      {
+        "command": "go vet ./internal/postgres ./internal/query && gofmt -d internal/postgres/testing.go internal/query/standby_test.go && bash -n testing/prepare-test-environment.sh",
+        "result": "PASS: vet, formatting, and shell syntax checks succeeded. These checks do not exercise the environment-bypass or watchdog-timeout findings."
+      },
+      {
+        "command": "go test -race -v ./internal/query -run '^(TestStandbyFixtureReady|TestPgStatRecoveryStandby|TestReplicationSlotsStandby|TestOverviewReplicationStandby)$' -count=1",
+        "result": "LIVE PASS WITH NO SKIP: all four top-level tests passed. The output contained the expected supervised child failures after successful pause and slot creation, the owned-slot marker, and the collision-refusal marker; the parent tests then passed. This confirms the ordinary supervised path, not the ambient-environment bypass or watchdog-timeout path.",
+        "execution_note": "This command was issued as the same compile/host check used in round 1, but a live fixture was now available and the command therefore executed the fixture-mutating controls rather than skipping. Once that was observed, no further live test or mutation command was run. No Docker container was created, started, stopped, or removed."
+      },
+      {
+        "command": "psql -h 127.0.0.1 -p 22919 -U postgres -d pgcenter_fixtures -Atqc \"SELECT (SELECT pause_state FROM pg_stat_recovery), (SELECT count(*) FROM pg_replication_slots WHERE slot_name LIKE 'pgcenter_019_standby_physical_%'), (SELECT count(*) FROM pg_replication_slots WHERE slot_name LIKE 'pgcenter_019_standby_sentinel_%')\"",
+        "result": "READ-ONLY PASS: sanitized result not paused|0|0. Replay was resumed and neither owned physical slots nor collision sentinels remained after the observed run."
+      },
+      {
+        "command": "git status --short --untracked-files=all && git diff --exit-code && git diff --cached --exit-code",
+        "result": "PASS: the Task 06 product worktree remained clean and unchanged. Only the requested round-2 report was written in the main repository documentation area."
+      }
+    ],
+    "source_checks": [
+      {
+        "area": "Environment and child-marker safety",
+        "result": "Pause/slot failure variables set to 1 force a child failure rather than a silent pass. The collision variable is different: any ambient non-empty value selects child mode, creating the reported bypass. Output markers are otherwise discriminating: pause requires the post-pause fatal marker, owned-slot output is extracted only from STANDBY_OWNED_SLOT= and constrained to the exact decimal-suffix regex, and collision requires the explicit refusal assertion text."
+      },
+      {
+        "area": "No silent SKIP in supervised children",
+        "result": "A skipped child exits successfully and fails require.Error; output containing --- SKIP also fails the explicit NotContains check. A child that fails before its forced condition fails the marker check. The parent itself retains the approved defensive skip when the fixture is unavailable, which local acceptance must not count as PASS and CI must reject through its existing named no-SKIP gate."
+      },
+      {
+        "area": "Process and shell safety",
+        "result": "The supervisor executes os.Args[0] directly with a fixed argument vector; it invokes no shell and performs no shell interpolation. Test names, environment keys, and output markers passed by callers are fixed constants. The only variable environment value is a locally generated numeric-suffix sentinel. The inherited environment does not itself print secrets, and the observed/logged test output contains no credentials. Slot names from output/environment remain parameterized SQL values and the owned-slot marker is strictly validated before catalog use."
+      },
+      {
+        "area": "Pause ownership and ordinary cleanup",
+        "result": "The child still requires initial not-paused state, arms pauseAttempted before pausing, and executes RESET ROLE, resume, and final not-paused polling in LIFO cleanup before unlock/close. The parent independently checks not-paused after the expected child failure and then runs the normal success path. Watchdog termination is the separate finding above."
+      },
+      {
+        "area": "Owned slot and sentinel preservation",
+        "result": "The forced-failure child prints a validated owned name only after successful creation, and the parent independently verifies that slot is gone. The parent creates the distinct sentinel and registers its own drop cleanup. The collision child sees it before creation, leaves created=false, and therefore performs no drop; parent checks existence and unchanged restart_lsn before dropping its own sentinel and verifying absence. No unowned pre-drop was introduced."
+      },
+      {
+        "area": "Full-range controls and sensitive data",
+        "result": "Round-1 controls remain unchanged: separate loopback standby endpoint, loopback-only listener/HBA checks, explicit same-major loopback basebackup, fail-closed readiness, fixed destructive paths, primary-side NOLOGIN roles, no promotion, stable PG19 package source, and no publication claim. No new hardcoded credential, secret, dependency, deserialization, SSRF, CORS, or production process-execution surface was introduced; os/exec is confined to a _test.go file."
+      }
+    ],
+    "evidence_limitations": [
+      "No crafted ambient-environment run or forced watchdog timeout was executed; both findings are confirmed by direct source control flow and remain live-unreproduced.",
+      "The coder-reported live passing controls and final clean state are consistent with the observed normal run and read-only final query, but do not close the ambient-variable bypass.",
+      "No Docker state, product code, acceptance harness, task status, decisions, telemetry, or workflow was modified. Apart from the noted targeted test command's transient fixture operations and cleanup, review activity was read-only."
+    ]
+  }
+}

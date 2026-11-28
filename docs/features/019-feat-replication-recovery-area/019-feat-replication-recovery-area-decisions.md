@@ -75,3 +75,13 @@ One entry per task or significant phase. Record outcomes and deviations, not cha
 **Tech debt:** None added. Invalid CLI controls still exit 0 under existing [034]; tests assert controlled diagnostics and absence of rows rather than reclassifying that debt.
 **Proposed follow-ups:** None beyond approved feature work.
 **Verification:** Required race-enabled report/cmd-report suite passed; full make test passed with 73.5% coverage; make build passed. Real CLI old/new/mixed and six invalid archive checks completed without panic or hangs. Compiling override, dimension/version guard, layout-reset and name-re-resolution mutations reddened their intended assertions; production was restored and final tests passed. Independent code and security reviews approved with zero findings in the Task 04 round-1 reports; integrated affected suites and lint passed.
+
+---
+
+## Phase: Feature execution paused in wave 3
+
+**Summary:** Task 05 passed independent code review. Task 06 implemented the stable local 0.0.12 candidate and real PG19 standby, but its failure-cleanup regression controls remain blocked after two fix rounds: round-3 mutation evidence proved that common supervisor recovery repairs ordinary-child state before assertions, masking removed child pause/slot cleanup. Execution stopped for owner review as required after two unsuccessful fixes for the same root cause.
+**Deviations:** No product contract deviation is approved. Task 06 remains `in_progress`; its branch is not integrated. Task 05 is review-approved but remains unintegrated while the wave is paused. The test-only PG19 `track_commit_timestamp`, log-directory ownership and HBA-comment changes remain confined to the unintegrated Task 06 branch.
+**Tech debt:** No new accepted debt. The current supervised test design must not be treated as proof of ordinary-child cleanup until pre-supervisor state is asserted or supervisor recovery is deferred until after those assertions.
+**Proposed follow-ups:** Owner may authorize one narrowly scoped third fix that captures ordinary-child pause/slot state before supervisor recovery and proves both disabling mutations redden, or request a different recovery/test design. No publication, push or CI action is authorized by this pause.
+**Verification:** `019-feat-replication-recovery-area-task-06-dev-code-reviewer-round3.json` contains live compiling-overlay proof that both cleanup-disabling mutations incorrectly pass. The same report confirms real watchdog cleanup, ambient-mode rejection, sentinel serialization, four non-skipped top-level tests, clean final fixture state and loopback-only networking. Security round 3 approved with zero findings. Task 05 round 1 approved with zero findings.

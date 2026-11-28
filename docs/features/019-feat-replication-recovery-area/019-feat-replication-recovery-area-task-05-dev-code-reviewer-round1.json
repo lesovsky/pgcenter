@@ -1,0 +1,109 @@
+{
+  "reviewer": "dev-code-reviewer",
+  "mode": "task",
+  "round": 1,
+  "status": "approved",
+  "verdict": "approved",
+  "selection_mode": "inherited-model",
+  "requested_tier": "standard",
+  "dynamic_routing_claim": false,
+  "summary": "Task 05 implements Decision 5 and the Task 05 portions of AC-16 and AC-18 through AC-22. The o cycle has the correct PG14/PG15-18/PG19 matrix, the dispatch group remains replslots, O always exposes the three required entries with accurate disabled suffixes, disabled selection sends nothing and preserves both the current view and pause, and each successful hotkey/menu path emits exactly one registered View.Msg including the exact recovery visibility caption. Actual o/O bindings and help agree, and the generic renderer filter retains zero-activity subscription rows while filtering by subname. No substantive findings remain.",
+  "reviewed_commit": "7dad1ee0b397f88c63c94722c9aa9e1d96c208c3",
+  "reviewed_range": "c66c2b4cbe201095a265a80ad2a1f4752a40d7f3...7dad1ee0b397f88c63c94722c9aa9e1d96c208c3",
+  "project_root": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+  "reviewed_worktree": "/home/lesovsky/Git/github.com/lesovsky/pgcenter/.worktrees/019-task-05",
+  "finding_counts": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0,
+    "total": 0
+  },
+  "blocking_themes": [],
+  "findings": [],
+  "coverage": {
+    "changed_files": [
+      "top/config_view.go",
+      "top/help.go",
+      "top/help_test.go",
+      "top/keybindings.go",
+      "top/menu.go",
+      "top/menu_test.go",
+      "top/replication_navigation_test.go",
+      "top/stat_test.go"
+    ],
+    "requirements": [
+      "AC-16",
+      "AC-18",
+      "AC-19",
+      "AC-20",
+      "AC-21",
+      "AC-22",
+      "Task 05 built-in-help portion of AC-37",
+      "Task 05 product portions of SC-2 and SC-4"
+    ],
+    "technical_contracts": [
+      "Tech-spec Decision 5",
+      "Project Knowledge patterns.md one-cmdline-write and mutation-discrimination guidance",
+      "Project Knowledge patterns.md keybindingsList behavioral-binding guidance",
+      "Project Knowledge architecture.md display-pause switch/refusal contract"
+    ],
+    "version_matrix_and_group": "PASS: replslotsNextView defaults unrelated screens to replslots, keeps PG14 on replslots, alternates replslots/subscription on PG15-18, and adds recovery on PG19. Both dispatch and successful menu selection use the existing replslots/subscription/recovery registry keys; the replslots report/tar group name was not renamed. Navigation reads app.postgresProps.VersionNum, while menu labels read the synchronized config.queryOptions.Version.",
+    "menu_and_disabled_refusal": "PASS: O contains pg_replication_slots / pg_stat_replication_slots, pg_stat_subscription_stats, and pg_stat_recovery. PG14 adds both required suffixes, PG15-18 adds only the PG19 recovery suffix, and PG19 has no disabled suffix. Disabled branches print only the specific NOTICE, do not call viewSwitchHandler, send no view, retain the original view, and leave pause set; successful branches send once and lift pause through the shared switch handler.",
+    "captions": "PASS: the hotkey wrapper and menu selector each have one cmdline write per branch. Tests drive those production closures with a recording printer and assert one exact message plus one send for replslots, subscription, and recovery. Recovery uses the registered exact text 'Show recovery statistics (visible in recovery with pg_read_all_stats)' on both o and O paths, with no generic unsupported-statistics error or new renderer.",
+    "bindings_help_and_filter": "PASS: actual gocui registration proves o/O are registered exactly once, and behavioral table-handler tests prove O opens/draws menuReplication and o cycles subscription to recovery on PG19. Help names both keys and no longer lists o as a single-purpose slots binding. The filter test uses the real setFilter/isFilterRequired/printStatData path: two all-zero subscription rows render before filtering, and ^alpha$ leaves alpha while excluding zeta.",
+    "test_quality": "The tests assert observable view/channel/pause/message/window/rendered-row state rather than implementation strings or mock wiring. The version pure-function matrix covers PG14-19 and above-PG19 behavior; the channel assertions distinguish disabled refusal from enabled selection, and message-slice lengths discriminate duplicate captions. Existing menu/help/switch/filter/keybinding tests were also run to cover the shared cmdline-printer wrapper refactor.",
+    "acceptance_boundary": "Implementation prerequisites for SC-2 filtering and SC-4 navigation are present and unit-tested. Final scripted SC-2 and fresh-binary manual SC-4 verdicts remain acceptance-owned and were not claimed by this review."
+  },
+  "verification": {
+    "commands": [
+      {
+        "command": "go test -race -v ./top -run '^(Test_replslotsNextView|Test_switchViewToReplicationCaption|Test_menuReplicationVersionLabels|Test_menuSelectReplication|Test_keybindingsReplication|Test_keybindingsReplicationOpensMenu|Test_keybindingsReplicationCycles|Test_helpTemplate_replicationNavigationEntry|Test_printStatData_subscriptionFilter|Test_selectMenuStyle)$' -count=1",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Every named top-level test emitted RUN/PASS. This included 22 cycle cases, all six menu-label versions, enabled/disabled menu selection with channel/pause/message assertions, both actual key registrations, behavioral o/O handlers, help, and real rendered subscription filtering. Package result: ok github.com/lesovsky/pgcenter/top 1.034s."
+      },
+      {
+        "command": "go test -race ./top -run '^(Test_menu|Test_keybindings|Test_helpTemplate|Test_switchViewTo|Test_viewSwitchHandler|Test_printStatData|Test_setFilter|Test_clearFilters)' -count=1",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "The broader impacted non-DB top regression selection passed: ok github.com/lesovsky/pgcenter/top 1.038s."
+      },
+      {
+        "command": "go test -race -v ./record -run '^(Test_filterViews|TestFilterViews_LiveOnly|TestFilterViews_NotRecordable|TestFilterViews_dropsExplicitNotRecordable|TestFilterViews_NotRecordableInfoIsNamedAndSorted|TestFilterViews_Recordable)$' -count=1",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "All six named non-DB registry consumer/filter tests emitted RUN/PASS, confirming that the unchanged replslots group and existing live-only subscription/recovery registry consumers remain coherent. Package result: ok github.com/lesovsky/pgcenter/record 1.020s."
+      },
+      {
+        "command": "go test -race ./internal/view ./record -count=1",
+        "result": "PARTIAL_ENVIRONMENT_RED",
+        "verified": true,
+        "evidence": "internal/view passed (ok 1.077s). record reached PostgreSQL-backed Test_app_setup/Test_tarRecorder and failed because 127.0.0.1:21917 refused connections; the nil fixture subsequently panicked in pre-existing test setup. The non-DB record filter selection above passed separately. No Docker environment was started or stopped."
+      },
+      {
+        "command": "go test -race ./top -count=1",
+        "result": "ENVIRONMENT_RED",
+        "verified": true,
+        "evidence": "The package reached PostgreSQL-backed Test_getQueryReport and failed to connect to 127.0.0.1:21917, then panicked through the nil test DB. This is the expected no-PostgreSQL environment limitation, not counted as a Task 05 product failure; targeted and broader non-DB selections passed."
+      },
+      {
+        "command": "go vet ./top && go build ./...",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Vet completed without diagnostics and every package compiled successfully. These commands were run independently (both succeeded); no repository binary was produced."
+      },
+      {
+        "command": "gofmt -d top/config_view.go top/help.go top/help_test.go top/keybindings.go top/menu.go top/menu_test.go top/replication_navigation_test.go top/stat_test.go && git diff --check c66c2b4cbe201095a265a80ad2a1f4752a40d7f3...7dad1ee0b397f88c63c94722c9aa9e1d96c208c3",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "No gofmt output or whitespace errors. The task worktree remained clean at reviewed HEAD 7dad1ee0b397f88c63c94722c9aa9e1d96c208c3."
+      }
+    ],
+    "limitations": [
+      "The exact full top suite and complete record package are not green in this host environment because PostgreSQL fixtures are absent. This review does not claim an integrated full-suite pass; the lead's planned integrated rerun remains necessary.",
+      "Final SC-2/SC-4 execution was not run, no Docker container was started or stopped, and no fresh-binary tmux acceptance verdict is claimed.",
+      "The coder-reported disabled-send and duplicate-caption compiling mutations were inspected but not independently rerun. The corresponding tests directly assert channel emptiness/send count and exact one-element message slices, so the named mutations have discriminating assertions; coder mutation results were not used as a substitute for the independent green checks above."
+    ]
+  },
+  "worktree_cleanliness": "No product, harness, task, status, decisions, telemetry, or fixture files were modified. Only this requested review report was written in the main repository."
+}

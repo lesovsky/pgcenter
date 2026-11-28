@@ -1,0 +1,9 @@
+ACC_OBSERVATION name=subscription_fixture_21915 rows=2 ordinary_role=pass oid_stable=true
+ACC_OBSERVATION name=subscription_fixture_21916 rows=2 ordinary_role=pass oid_stable=true
+ACC_OBSERVATION name=subscription_fixture_21917 rows=2 ordinary_role=pass oid_stable=true
+ACC_OBSERVATION name=subscription_fixture_21918 rows=2 ordinary_role=pass oid_stable=true
+ACC_OBSERVATION name=subscription_fixture_21919 rows=2 ordinary_role=pass oid_stable=true
+go_test_evidence=pass tests=TestAcceptanceSubscriptionStats
+go_test_evidence=pass tests=TestAcceptanceSubscriptionSortFilter
+ACC_OBSERVATION name=subscription_fixture_21919 rows=2 ordinary_role=pass oid_stable=true
+ACC_RESULT origin=expectation checkpoint=subscription_screen_rows_not_observed

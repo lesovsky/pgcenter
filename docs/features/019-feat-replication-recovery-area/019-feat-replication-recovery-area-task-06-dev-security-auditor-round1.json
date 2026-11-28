@@ -1,0 +1,178 @@
+{
+  "reviewer": "dev-security-auditor",
+  "status": "approved",
+  "verdict": "approved",
+  "summary": "Round-1 strong security review of Task 06 found no confirmed in-scope security defect in the supplied range. The new standby is configured and checked as loopback-only, uses an explicit same-major loopback basebackup source, provisions least-privilege NOLOGIN roles before copying, and keeps pause/slot mutations serialized and ownership-guarded. Slot values are parameterized, shell/configuration inputs and destructive paths are fixed, no promotion or unowned pre-drop exists, PG19 moves to the stable PGDG source, and no secret or publication claim was introduced. Approval is a source/security verdict, not independent confirmation of the coder-reported live four-test PASS or of the two inconclusive fault-injection controls.",
+  "selection_metadata": {
+    "selection": "inherited-model",
+    "requested_tier": "strong",
+    "routing_claim": false,
+    "review_round": 1,
+    "review_date": "2026-11-28"
+  },
+  "reviewed_range": {
+    "base": "c66c2b4cbe201095a265a80ad2a1f4752a40d7f3",
+    "head": "ec98222eabeb16ba52ea0626625264d7a01b4501",
+    "head_subject": "feat(testing): add PG19 standby fixture",
+    "main_repo": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "worktree": "/home/lesovsky/Git/github.com/lesovsky/pgcenter/.worktrees/019-task-06",
+    "planning_artifacts": [
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-06.md",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-tech-spec.md#decision-8",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-tech-spec.md#decision-9"
+    ],
+    "changed_files_reviewed": [
+      "internal/postgres/testing.go",
+      "internal/query/standby_test.go",
+      "testing/Dockerfile",
+      "testing/prepare-test-environment.sh"
+    ],
+    "unchanged_surfaces_checked": [
+      "go.mod and go.sum",
+      ".github/workflows/default.yml and .github/workflows/release.yml",
+      "primary endpoint map at 21914-21919"
+    ]
+  },
+  "findings": [],
+  "finding_counts": {
+    "total": 0,
+    "critical": 0,
+    "major": 0,
+    "minor": 0,
+    "in_scope": 0,
+    "out_of_scope": 0
+  },
+  "blocking_risks": [],
+  "residual_risks": [
+    {
+      "title": "Timeout-after-pause and dynamic collision remain live-unverified",
+      "scope": "in_scope",
+      "category": "failure-cleanup evidence",
+      "verified": false,
+      "description": "The coder reported these two fault-injection controls as inconclusive. Source inspection shows the intended defenses: pauseAttempted is armed before the pause call and its cleanup resumes and polls after RESET ROLE; slot creation errors leave created=false, so a duplicate-name race does not authorize a drop. Nevertheless, no independent live fault result proves those paths, and this report does not convert them into PASS evidence.",
+      "attack_vector": "A delayed standby pause transition triggers the bounded wait failure after replay was paused, or another actor wins a same-name creation race between the existence check and pg_create_physical_replication_slot. The required outcomes are respectively owned resume and duplicate refusal without deleting the other actor's slot.",
+      "location": "internal/query/standby_test.go:80-91,156-161,185-195,205-226",
+      "recommendation": "Before claiming the corresponding Task 06 failure-control evidence complete, run controlled disposable-fixture fault cases and record final pause/slot state. Preserve the current no-pre-drop behavior; no product-code correction is indicated by the inspected source."
+    },
+    {
+      "title": "Hard termination can bypass best-effort test cleanup",
+      "scope": "out_of_scope",
+      "category": "resource availability / failure cleanup",
+      "verified": true,
+      "description": "Go t.Cleanup covers ordinary assertion failures and timeouts, but SIGKILL, host loss, or an unusable database connection can prevent resume/drop cleanup. A paused standby or an immediately reserving physical slot can then persist in a long-lived reused fixture. This is outside the demonstrated normal test-failure path and is not silently claimed as cleaned up.",
+      "attack_vector": "Terminate the test process or sever its only PostgreSQL connection after pause or successful slot creation but before cleanup; the deferred database calls cannot execute, and an orphaned slot can retain WAL.",
+      "location": "internal/query/standby_test.go:28,37-42,80-91,207-221; internal/postgres/postgres.go:118-137 (unchanged single-connection context)",
+      "recommendation": "Keep the fixture disposable and reset it after abrupt termination. For long-lived development fixtures, perform an operator-owned explicit state inspection and cleanup; do not add an automatic pre-drop of an unowned colliding slot."
+    },
+    {
+      "title": "Advisory serialization and loopback trust do not exclude non-cooperating local actors",
+      "scope": "out_of_scope",
+      "category": "test-fixture access control",
+      "verified": true,
+      "description": "The feature-scoped session advisory lock serializes cooperating tests on the single pgx connection, and the new listener is not network-published by this range. However, unrelated superusers can ignore the advisory lock, and any process sharing the fixture's loopback/network namespace can use the test-only trust HBA to authenticate as a powerful fixture role.",
+      "attack_vector": "A local or same-namespace process connects to the standby through trust authentication and pauses replay or mutates slots without acquiring lock ID 19006, racing the tests despite their advisory serialization.",
+      "location": "testing/prepare-test-environment.sh:98-107; internal/query/standby_test.go:32-42,152-157,201-205",
+      "recommendation": "Use this trust fixture only in an isolated disposable test environment, never as a production configuration or production-safe mutation protocol. If the fixture must share a less-trusted namespace, add authentication and least-privilege access in a separately approved hardening change."
+    },
+    {
+      "title": "Pre-existing primary fixture trust networking remains broad",
+      "scope": "out_of_scope",
+      "category": "insecure test deployment configuration",
+      "verified": true,
+      "description": "The existing primary clusters still listen on all addresses and trust all IPv4 host/replication connections. The new basebackup deliberately uses only 127.0.0.1:21919, and the new standby does not inherit that listener/HBA scope, so this is not a new standby exposure.",
+      "attack_vector": "If primary fixture ports are published or otherwise reachable by an untrusted network peer, that peer can authenticate without a password and administer or copy data from the disposable primary clusters.",
+      "location": "testing/prepare-test-environment.sh:18-44 (pre-existing lines); basebackup use at line 95",
+      "recommendation": "Handle primary-fixture network hardening in the already identified separate follow-up. Do not publish these primary ports to untrusted networks and do not reuse this configuration outside isolated testing."
+    },
+    {
+      "title": "Local candidate metadata is not registry publication or CI evidence",
+      "scope": "out_of_scope",
+      "category": "artifact provenance / release gating",
+      "verified": true,
+      "description": "Read-only local inspection found a pgcenter-testing:0.0.12-candidate image with version 0.0.12 metadata and no repository digest. The namespaced lesovsky/pgcenter-testing:0.0.12 image was not present locally. This says nothing about remote registry state and must not be treated as maintainer-approved publication, an approved digest, or the later CI/release gate.",
+      "attack_vector": "A release or CI change treats a mutable local candidate tag as the approved testing artifact, allowing later tag movement or an unreviewed image to be accepted without the maintainer-supplied digest.",
+      "location": "testing/Dockerfile:1-6,20-29,39; publication/digest work belongs to the subsequent task under Decision 9",
+      "recommendation": "Retain the current no-publication-claim boundary. In the publication task require explicit maintainer confirmation, the registry tag@sha256 digest, stable apt evidence, matching workflow pins, and the full same-run CI/Docker evidence before making release claims."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "git diff --name-status c66c2b4cbe201095a265a80ad2a1f4752a40d7f3...ec98222eabeb16ba52ea0626625264d7a01b4501 && git diff --check c66c2b4cbe201095a265a80ad2a1f4752a40d7f3...ec98222eabeb16ba52ea0626625264d7a01b4501",
+        "result": "PASS: exactly the four declared files changed; no whitespace errors. No workflow, Go dependency, or other product file changed in this range."
+      },
+      {
+        "command": "bash -n testing/prepare-test-environment.sh",
+        "result": "PASS: shell syntax validation succeeded. The script was not executed."
+      },
+      {
+        "command": "go test -race -v ./internal/query -run '^(TestStandbyFixtureReady|TestPgStatRecoveryStandby|TestReplicationSlotsStandby|TestOverviewReplicationStandby)$' -count=1",
+        "result": "BUILD/PACKAGE PASS WITH FOUR SKIPS, not live acceptance evidence. Each named test attempted 127.0.0.1:22919, received connection refused, and emitted SKIP. No Docker container was started or stopped."
+      },
+      {
+        "command": "go test -race ./internal/query -run '^(Test_SetupTestRole_RejectsUnsafeName)$' -count=1",
+        "result": "PASS: the existing SQL-identifier guard regression test succeeded. The new standby role statements themselves use fixed constants rather than user-controlled identifiers."
+      },
+      {
+        "command": "go test ./internal/postgres -count=1",
+        "result": "ENVIRONMENT-DEPENDENT FAIL, not used as security approval evidence. The pre-existing available-postgres checks could not connect to 127.0.0.1:21917; the existing TestReconnect then panicked after its failed setup. This range only adds a fixed standby helper and does not alter those paths."
+      },
+      {
+        "command": "docker image inspect pgcenter-testing:0.0.12-candidate --format '{{json .Config.Labels}} {{json .Config.Cmd}} {{.Id}}' && docker history --no-trunc --format '{{.CreatedBy}}' pgcenter-testing:0.0.12-candidate",
+        "result": "READ-ONLY PASS for local candidate source/metadata: label version=0.0.12 and the expected CMD were present; the build history installs postgresql-19/postgresql-plperl-19 with the stable jammy-pgdg main source and contains no pgdg-testing source. No package-version vulnerability or live standby claim is inferred from history alone."
+      },
+      {
+        "command": "docker image inspect pgcenter-testing:0.0.12-candidate --format 'Tags={{json .RepoTags}} Digests={{json .RepoDigests}} Created={{.Created}}'; docker image inspect lesovsky/pgcenter-testing:0.0.12 --format '{{json .RepoDigests}}'; docker ps -a --format '{{.ID}} {{.Image}} {{.Names}} {{.Status}} {{.Ports}}'",
+        "result": "READ-ONLY EVIDENCE: the local candidate has no RepoDigests; the namespaced 0.0.12 image is absent locally; no candidate standby container remains available for independent live inspection. Remote publication was not queried or asserted. No Docker state was changed."
+      },
+      {
+        "command": "git status --short --untracked-files=all && git diff --exit-code && git diff --cached --exit-code",
+        "result": "PASS in the Task 06 worktree: the reviewed product tree remained unchanged throughout the audit. Only the requested report was written, in the main repository documentation area."
+      }
+    ],
+    "source_checks": [
+      {
+        "area": "Standby listener, HBA, and endpoint separation",
+        "result": "The helper is a separate fixed 127.0.0.1:22919 endpoint and does not alter the primary version map. The standby's inherited auto.conf is appended with listen_addresses='127.0.0.1', port=22919, and a distinct log filename; the appended values take precedence over copied primary values. HBA host entries are limited to 127.0.0.1/32 and ::1/128. Preparation fails unless SHOW listen_addresses is exactly 127.0.0.1 and every host-rule address reported by pg_hba_file_rules is loopback. The coder-reported loopback runtime evidence is consistent with this source but was not independently rerun."
+      },
+      {
+        "area": "Basebackup provenance and readiness",
+        "result": "/usr/lib/postgresql/19/bin/pg_basebackup connects explicitly to 127.0.0.1:21919 with -R and streamed WAL, so source host, port, and major are fixed and same-major. fixtures.sql is not rerun on the standby. Readiness is bounded to 60 attempts and requires both pg_is_in_recovery() and non-NULL pg_last_wal_receive_lsn(); listener/HBA mismatches fail preparation."
+      },
+      {
+        "area": "Shell/configuration injection and destructive paths",
+        "result": "No request, environment, test argument, or network-derived string reaches the new shell/configuration fragments. Versions, ports, role names, and paths are constants; shell expansions are quoted. The rm -rf target is the fixed /var/lib/postgresql/19/standby path, recreated mode 0700 as postgres. Slot names contain only a fixed prefix and decimal UnixNano suffix and are passed as $1 values to create/drop/catalog calls. SET ROLE concatenates only fixed lowercase constants. No command injection or attacker-controlled path traversal was identified."
+      },
+      {
+        "area": "Role provisioning and privilege boundaries",
+        "result": "Both roles are created on the PG19 primary before basebackup with NOLOGIN NOSUPERUSER; only the monitor role receives pg_monitor. Tests assert NOLOGIN and use assertRestrictedSession to verify current_user, non-superuser status, expected pg_monitor usage, and exact direct role memberships. The plain role has no memberships. No role DDL is attempted on the read-only standby."
+      },
+      {
+        "area": "Pause ownership, RESET ROLE, cleanup order, and no promotion",
+        "result": "The initial pause_state must be not paused before pauseAttempted is armed. Cleanup always attempts RESET ROLE, resumes only after an armed pause attempt, and waits for not paused. Cleanup registration is LIFO: pause cleanup runs before advisory unlock and connection close. Normal explicit resume is followed by final state verification. An externally paused precondition therefore returns without a resume attempt. No pg_promote, promote SQL, trigger-file promotion, or cluster promotion command exists in the changed range."
+      },
+      {
+        "area": "Slot ownership and collision handling",
+        "result": "Each run generates a feature-prefixed per-run name, checks for an existing slot before creation, and sets created only after successful creation. Cleanup returns immediately when creation was not successful, checks existence before dropping an owned slot, and verifies final absence. The explicit successful drop clears created. There is no pre-drop or DROP IF EXISTS convenience path that could remove an unowned collision. PostgreSQL's duplicate-name creation error remains a fail-closed backstop for a check/create race."
+      },
+      {
+        "area": "Advisory serialization and independent cleanup",
+        "result": "Pause and slot tests use the same feature-scoped session advisory lock and have no t.Parallel. The DB wrapper holds one *pgx.Conn rather than a pool, so lock, mutations, and unlock remain on the same session. Pause and slot cleanup are in separate tests and do not depend on one another; unlock and connection close are independently registered."
+      },
+      {
+        "area": "Stable package/source and artifact claims",
+        "result": "The Dockerfile removes jammy-pgdg-testing and its target-release install, installs PG19 and plperl with the other stable jammy-pgdg packages, and changes only candidate metadata/CMD to 0.0.12. It adds no registry digest, workflow pin, push, publication, debt-closure, or CI-completion claim."
+      },
+      {
+        "area": "Secrets, logging, dependencies, and other OWASP surfaces",
+        "result": "No hardcoded password, private key, token, API credential, conninfo password, or other secret was found in the changed code/configuration/tests. --no-password pairs with the disposable fixture's trust authentication; no credential is logged. Errors include database connectivity details but no secret values. The range adds no deserialization, SSRF-controlled host, CORS/header surface, cryptographic operation, new Go dependency, or production network listener. Known-vulnerability status of distribution packages was not independently scanned."
+      }
+    ],
+    "evidence_limitations": [
+      "Coder-supplied evidence is recorded as supplied: loopback-only observation, four named PASS results, no resume of an externally paused standby, and survival of an unowned control slot. The remaining local Docker state did not permit independent reproduction, and this review's host run produced four SKIP results.",
+      "Timeout-after-pause and dynamic collision remain explicitly unverified live. Their apparent safety above comes from source inspection, not fabricated execution evidence.",
+      "No Docker build/start/stop, container creation, fixture mutation, promotion, acceptance-harness execution, registry query, or workflow change was performed.",
+      "The frozen wave-3-r2 SC-7.log still contains the old feature_missing checkpoint and is not current Task 06 PASS evidence."
+    ]
+  }
+}

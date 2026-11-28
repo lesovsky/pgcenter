@@ -1,0 +1,132 @@
+{
+  "reviewer": "dev-code-reviewer",
+  "mode": "task",
+  "round": 2,
+  "status": "approved_with_suggestions",
+  "verdict": "approved_with_suggestions",
+  "summary": "The accepted fix resolves the round-1 blocker. Against a newly owned host-network 0.0.12-candidate fixture, all four exact top-level tests emitted RUN/PASS with no SKIP while the supervised pause, owned-slot, and collision children failed as designed. Independent post-state confirmed a received-WAL standby in not-paused state, no owned/sentinel slots, no advisory locks, unchanged non-recovery primaries, and loopback-only listener/HBA. Five compiling overlay mutations proved that absent child failures, missing pause resume, disabled owned-slot cleanup, and unowned pre-drop behavior redden the intended parent assertions. No new top-level names were added. One minor Decision 8 serialization gap remains: the parent's sentinel lifecycle is outside the advisory lock held by the child helper.",
+  "selection": {
+    "model": "inherited-model",
+    "selection_mode": "inherited-model",
+    "requested_reviewer_tier": "strong",
+    "requested_tier": "strong",
+    "routing_claim": "none",
+    "dynamic_routing_claim": false
+  },
+  "reviewed_range": {
+    "base": "c66c2b4cbe201095a265a80ad2a1f4752a40d7f3",
+    "round1_head": "ec98222eabeb16ba52ea0626625264d7a01b4501",
+    "head": "a4c02b6bd8f28fc73fb9794c07168a3b30741a45",
+    "range": "c66c2b4cbe201095a265a80ad2a1f4752a40d7f3...a4c02b6bd8f28fc73fb9794c07168a3b30741a45",
+    "accepted_fix_range": "ec98222eabeb16ba52ea0626625264d7a01b4501...a4c02b6bd8f28fc73fb9794c07168a3b30741a45",
+    "project_root": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "worktree": "/home/lesovsky/Git/github.com/lesovsky/pgcenter/.worktrees/019-task-06",
+    "changed_files": [
+      "internal/postgres/testing.go",
+      "internal/query/standby_test.go",
+      "testing/Dockerfile",
+      "testing/prepare-test-environment.sh"
+    ],
+    "accepted_fix_changed_files": [
+      "internal/query/standby_test.go"
+    ]
+  },
+  "finding_counts": {
+    "critical": 0,
+    "major": 0,
+    "minor": 1,
+    "total": 1
+  },
+  "blocking_themes": [],
+  "findings": [
+    {
+      "severity": "minor",
+      "scope": "in_scope",
+      "category": "correctness",
+      "file": "internal/query/standby_test.go",
+      "line": 264,
+      "issue": "The new parent-side collision sentinel is created and dropped outside standbyMutationLockID. TestReplicationSlotsStandby connects at line 253 but never takes the advisory lock itself; only testReplicationSlotsStandby takes it at lines 294-295 in the supervised child and final positive-path helper. Consequently the parent CREATE at line 265, conditional cleanup drop at line 270, and final drop at line 285 are not serialized with other mutating standby tests. This is narrower than the Decision 8 requirement that all mutating standby tests be serialized with the feature-scoped advisory lock. Unique per-run sentinel names prevent a name collision in the observed run, so this is a timing/contract hardening issue rather than a demonstrated cleanup failure.",
+      "verified": false,
+      "evidence": "Static control-flow inspection shows no lockStandbyMutation call on the parent connection before sentinel creation, during sentinel verification, or before sentinel removal. The child lock is session-scoped and is released when each child exits, so it cannot cover these parent statements. A two-process lock-hold trace could demonstrate the uncovered interval, but that execution is not needed to establish the absent call and was not used as a claimed concurrency reproduction.",
+      "recommendation": "Serialize the parent sentinel lifecycle without holding the lock across a subprocess that must acquire the same lock. For example, acquire/release the feature lock around sentinel setup, release before spawning the collision child, then reacquire it for sentinel verification/removal; alternatively move the sentinel lifecycle into a supervised helper that already owns the lock while retaining independent parent-side post-state checks. Preserve the current expected-failure and sentinel-preservation assertions."
+    }
+  ],
+  "coverage": {
+    "task": "019 Task 06 round-2 accepted fix",
+    "requirements": [
+      "AC-5",
+      "AC-17",
+      "AC-31",
+      "AC-32",
+      "AC-33",
+      "AC-34",
+      "AC-35 pre-publication scope"
+    ],
+    "technical_contracts": [
+      "Tech-spec Decision 8",
+      "Tech-spec Decision 9 pre-publication side",
+      "SC-1 standby retained-WAL integration point",
+      "SC-3 standby recovery/pause integration point",
+      "SC-7 exact four-test and final-cleanup contract",
+      "SC-8 stable-image preparation only",
+      "Project Knowledge patterns.md destructive-fixture and mutation-discrimination guidance",
+      "Project Knowledge architecture.md test-helper and version-endpoint contracts"
+    ],
+    "round1_blocker_resolution": "RESOLVED. The pause child is forced to fail only after paused is observed; its parent independently requires final not-paused. The owned-slot child emits the exact created name only after successful creation and then fails; its parent requires that slot to be absent. The collision child encounters an independently created sentinel and fails the refusal precondition; its parent requires the sentinel to survive with unchanged restart_lsn before explicitly removing it. These are behavioral state checks, not merely mock wiring or child exit-code checks.",
+    "parent_mutation_discrimination": "PASS. Removing either forced failure made the corresponding child pass and reddened require.Error. Removing cleanup resume left the standby paused and reddened the parent's not-paused check. Disabling owned-slot cleanup left the named slot present and reddened the parent's absence check. Adding an unowned pre-drop made the collision child pass and reddened require.Error, with the parent's sentinel cleanup additionally observing that the sentinel had been removed. All counted mutations compiled and ran the intended parent test; one initial slot-cleanup mutation that failed compilation was rejected and replaced, not counted as evidence.",
+    "exact_four_tests": "PASS. standby_test.go still declares exactly TestStandbyFixtureReady, TestPgStatRecoveryStandby, TestReplicationSlotsStandby, and TestOverviewReplicationStandby. The helper functions are lowercase and no additional top-level Test names were introduced. Two independent unmodified verbose runs each emitted exactly one top-level RUN/PASS per required name and no SKIP.",
+    "pause_slot_cleanup_and_final_state": "PASS for the accepted failure controls. The supervised children visibly emitted forced-after-pause, forced-after-create with STANDBY_OWNED_SLOT, and collision-refusal failures while parents passed. Independent SQL after the tests and after mutation cleanup returned `t|not paused|t|0|0` for recovery, pause state, received-LSN presence, owned/sentinel slot count, and advisory-lock count. The owned review container was then removed.",
+    "readiness_primary_and_network": "PASS. Fresh preparation reached recovery with non-NULL received LSN in 18 seconds. All six primary probes returned their expected major and recovery=f. Standby listen_addresses was 127.0.0.1; host HBA rules were limited to 127.0.0.1/32 and ::1/128, with only the local Unix-socket rule in addition. The fixed primary map and separate 22919 helper remain unchanged from round 1.",
+    "overview_and_retained_wal": "PASS through the exact live tests. TestReplicationSlotsStandby reserved a per-run physical slot, observed non-NULL restart_lsn, executed/scanned recovery-t replslots with retained WAL, and exercised failure cleanup. TestOverviewReplicationStandby executed/scanned both recovery-t overview aggregates without SQL or scan errors.",
+    "stable_image_and_prepublication_boundary": "PASS for local preparation. The same locally built image ID sha256:14ae94326f99a98056895c2a68cfbf4093fad60a038c8668d60bd9343fe47508 started and prepared successfully using --network host with no published ports. No workflow pin, publication, registry digest, external CI, or debt-closure claim is made; those remain later SC-7/SC-8 gates.",
+    "deviations": "The PG19-only track_commit_timestamp setting, stable postgresql-common log ownership, and HBA heredoc comment fix remain minimal and test-only. The accepted fix adds only standard-library test supervision and no production surface or dependency.",
+    "remaining_scope_boundary": "The minor parent-sentinel serialization finding does not negate the independently demonstrated failure cleanup or collision preservation, but should be corrected to bring the wrapper fully into Decision 8. Final SC-1/SC-3/SC-7/SC-8 acceptance, external publication/digest, workflow pins, and CI evidence remain outside this task review."
+  },
+  "verification": {
+    "commands": [
+      {
+        "command": "docker run -d --name pgcenter-019-code-review-r2 --network host pgcenter-testing:0.0.12-candidate bash -c '/usr/local/bin/prepare-test-environment.sh && sleep infinity'",
+        "result": "PASS; FIXTURE READY; CONTAINER LATER REMOVED",
+        "verified": true,
+        "evidence": "Created only review-owned container ad7a763696a8b7f80cb4b38a350c97b0df50afda09c6a4cc294b5ede86e4c91d. The name was absent and all seven test ports were unused before startup. Readiness polling succeeded after 18 seconds; all six pg_isready primary checks also passed."
+      },
+      {
+        "command": "go test -race -v ./internal/query -run '^(TestStandbyFixtureReady|TestPgStatRecoveryStandby|TestReplicationSlotsStandby|TestOverviewReplicationStandby)$' -count=1",
+        "result": "PASS; FOUR TOP-LEVEL RUN/PASS; NO SKIP; EXPECTED CHILD FAILURES PRESENT",
+        "verified": true,
+        "evidence": "The initial live run and the post-mutation unmodified rerun both passed. Every required parent emitted --- PASS. Logs contained the expected failing pause child, failing owned-slot child with its generated slot name, and failing collision child. Final package result was PASS/ok; no SKIP appeared."
+      },
+      {
+        "command": "Temporary go -overlay mutation matrix for TestPgStatRecoveryStandby and TestReplicationSlotsStandby; originals untouched and temporary directory automatically removed",
+        "result": "EXPECTED_FAIL FOR ALL FIVE COMPILING MUTATIONS; DISCRIMINATION PASS",
+        "verified": true,
+        "evidence": "pause_forced_failure_removed: child PASS reddened `standby control subprocess must fail after the forced condition`. pause_cleanup_resume_removed: state remained paused and reddened `failure-path pause cleanup must resume the standby`. slot_forced_failure_removed: child PASS reddened the same forced-condition assertion. slot_cleanup_disabled_compiling: owned slot survived and reddened `failure-path cleanup must drop the created slot`. collision_unowned_predrop_added: collision child PASS reddened the forced-condition assertion and sentinel cleanup reported SQLSTATE 42704 because the unowned sentinel had been dropped. The initial noncompiling slot-cleanup attempt was discarded as evidence; fixture state was restored after every case."
+      },
+      {
+        "command": "Read-only psql final-state, primary identity, listener, and pg_hba_file_rules inspections through the owned container",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Standby final output: `t|not paused|t|0|0`. Primaries returned `14|f`, `15|f`, `16|f`, `17|f`, `18|f`, `19|f`. Listener was 127.0.0.1. HBA showed local trust plus host trust only for 127.0.0.1/255.255.255.255 and ::1/128."
+      },
+      {
+        "command": "make test",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Race-enabled repository gate completed successfully with total test coverage 73.8%. Go reported cached results for the listed packages, so this confirms the repository gate but is not represented as a forced uncached full-suite execution; the exact standby tests themselves were independently run uncached twice."
+      },
+      {
+        "command": "go vet ./internal/postgres ./internal/query && gofmt -d internal/postgres/testing.go internal/query/standby_test.go && bash -n testing/prepare-test-environment.sh && git diff --check c66c2b4cbe201095a265a80ad2a1f4752a40d7f3...a4c02b6bd8f28fc73fb9794c07168a3b30741a45",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Vet, formatting, shell syntax, and whitespace checks produced no errors or formatting diff. The task worktree remained clean."
+      },
+      {
+        "command": "docker rm -f pgcenter-019-code-review-r2",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Final pre-removal SQL again returned `t|not paused|t|0|0`. Only the named review-owned container was removed; a subsequent docker ps -a filter confirmed it was absent."
+      }
+    ],
+    "workspace_safety": "No product, harness, task, status, decisions, telemetry, or workflow file was edited. Overlay mutations existed only in automatically removed temporary directories. No unrelated container or fixture was touched. Only this requested round-2 report was written."
+  }
+}

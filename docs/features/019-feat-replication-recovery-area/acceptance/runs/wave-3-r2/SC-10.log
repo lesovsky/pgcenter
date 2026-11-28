@@ -1,0 +1,5 @@
+recovery_fixture=valid rows=9 individual_nulls=7 all_null=true booleans=true,false pause_states=3
+go_test_evidence=pass tests=Test_printStatData_emptyResult
+go_test_evidence=pass tests=TestAcceptanceRecoveryRender
+ACC_OBSERVATION name=recovery_renderer sha256=a126d28613835d29487220d21a092abfff9036f278fd9590762b0f2749f27b99
+ACC_RESULT origin=pass checkpoint=complete
