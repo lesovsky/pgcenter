@@ -1,0 +1,21 @@
+{
+  "reviewer": "dev-skeptic",
+  "status": "changes_requested",
+  "requested_tier": "strong",
+  "selection_mode": "inherited-model",
+  "claims_checked": 90,
+  "mismatches": 1,
+  "blocking_mismatches": 1,
+  "prior_findings_resolved": 3,
+  "summary": "Checked 90 claims; all three round-1 test-name/filter mismatches are resolved; found 1 new mismatch",
+  "findings": [
+    {
+      "severity": "major",
+      "type": "name_mismatch",
+      "claim": "Task 03's implementation instructions place both TestAcceptanceRecoveryQuery and TestAcceptanceRecoveryRender in top and associate both with the frozen render fixture, while its verification commands run TestAcceptanceRecoveryQuery in ./internal/query and only TestAcceptanceRecoveryRender in ./top.",
+      "reality": "These are contradictory package assignments. If the What to do sentence is followed literally, TestAcceptanceRecoveryQuery will not be discovered by its anchored ./internal/query command, so the required PG 19 primary RUN/PASS evidence will be absent. The top package does contain the existing writer-based renderer used by the render test, but that does not make it the package selected by the query-test command.",
+      "source": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-03.md:21,57-58; top/stat.go:814-818",
+      "fix": "In task-03.md line 21, replace the test-placement sentence with: Add TestAcceptanceRecoveryQuery in internal/query for selector/primary behavior, and add TestAcceptanceRecoveryRender in top using the frozen ACC019_RECOVERY_FIXTURE and existing io.Writer render core."
+    }
+  ]
+}

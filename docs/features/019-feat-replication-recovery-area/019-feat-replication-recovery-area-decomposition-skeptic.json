@@ -1,0 +1,36 @@
+{
+  "reviewer": "dev-skeptic",
+  "status": "changes_requested",
+  "requested_tier": "strong",
+  "selection_mode": "inherited-model",
+  "claims_checked": 96,
+  "mismatches": 3,
+  "blocking_mismatches": 3,
+  "summary": "Checked 96 claims, found 3 mismatches",
+  "findings": [
+    {
+      "severity": "major",
+      "type": "name_mismatch",
+      "claim": "Task 01 declares TestAcceptanceReplicationSlots and says its verification command runs that named acceptance test.",
+      "reality": "The -run expression Test_(SelectStatReplicationSlotsQuery|StatReplicationSlotsQueries|AcceptanceReplicationSlots)$ requires Test_AcceptanceReplicationSlots, with an underscore after Test. It does not match the declared TestAcceptanceReplicationSlots, so the required acceptance test would not run or emit RUN/PASS evidence. The two existing selector/live test names do include that underscore.",
+      "source": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-01.md:21,34,55; internal/query/replication_slots_test.go:10,34",
+      "fix": "Keep the declared test name and change line 55 to: go test -race -v ./internal/query -run '^(Test_SelectStatReplicationSlotsQuery|Test_StatReplicationSlotsQueries|TestAcceptanceReplicationSlots)$' -count=1"
+    },
+    {
+      "severity": "major",
+      "type": "name_mismatch",
+      "claim": "Task 02 declares TestAcceptanceSubscriptionStats and says its verification command produces exact named RUN/PASS evidence for it.",
+      "reality": "The -run expression Test_(SelectStatSubscriptionStatsQuery|AcceptanceSubscriptionStats)$ matches Test_AcceptanceSubscriptionStats, not TestAcceptanceSubscriptionStats. The acceptance test would be silently excluded from the verification run.",
+      "source": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-02.md:21,57",
+      "fix": "Keep the declared test name and change line 57 to: go test -race -v ./internal/query -run '^(Test_SelectStatSubscriptionStatsQuery|TestAcceptanceSubscriptionStats)$' -count=1"
+    },
+    {
+      "severity": "major",
+      "type": "name_mismatch",
+      "claim": "Task 03 declares TestAcceptanceRecoveryQuery and says its internal/query verification command runs that named test on a PG 19 primary.",
+      "reality": "The -run expression Test_(SelectStatRecoveryQuery|AcceptanceRecoveryQuery)$ matches Test_AcceptanceRecoveryQuery, not the declared TestAcceptanceRecoveryQuery. The primary-side acceptance test would not run. The separate top-package TestAcceptanceRecoveryRender command is correctly matched and is not part of this mismatch.",
+      "source": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-03.md:21,57-58",
+      "fix": "Keep the declared test name and change line 57 to: go test -race -v ./internal/query -run '^(Test_SelectStatRecoveryQuery|TestAcceptanceRecoveryQuery)$' -count=1"
+    }
+  ]
+}
