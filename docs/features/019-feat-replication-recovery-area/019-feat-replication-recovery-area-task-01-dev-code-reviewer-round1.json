@@ -1,0 +1,52 @@
+{
+  "reviewer": "dev-code-reviewer",
+  "mode": "task",
+  "status": "approved",
+  "verdict": "approved",
+  "selection_mode": "inherited-model",
+  "requested_tier": "standard",
+  "reviewed_commit": {
+    "base": "a96af084c0a67cca9fdd9cbf2cc53718c571e4c2",
+    "head": "a838567a705ca5cc210423302a238dc590ee367b",
+    "branch": "task/019-01-replslots"
+  },
+  "summary": "Task 01 satisfies the producer-side replication-slots contract. The PG14-18 query constant and selector result remain unchanged, PG19 returns the required 19 ordered fields with DiffIntvl {6,15}, and the tests exercise real deltas, identity, sorting, NULL preservation, and live PG14-19 behavior without skips. Fixture cleanup was independently confirmed.",
+  "findings": [],
+  "finding_counts": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0,
+    "total": 0,
+    "blocking": 0
+  },
+  "verification": [
+    {
+      "command": "go test -race -v ./internal/query -run '^(Test_SelectStatReplicationSlotsQuery|Test_StatReplicationSlotsQueries|TestAcceptanceReplicationSlots)$' -count=1",
+      "result": "PASS",
+      "evidence": "Executed against a temporary lesovsky/pgcenter-testing:0.0.11 container after fixture-database readiness. All three named top-level tests ran and passed; all PG14, PG15, PG16, PG17, PG18, and PG19 subtests passed with no SKIP. PG14-18 emitted the exact 15 legacy names and eight zero delta counters; PG19 emitted the 19 required names and ten zero delta counters. Synthetic legacy/PG19 two-sample subtests also passed."
+    },
+    {
+      "command": "go test -race ./internal/query -run '^TestAcceptanceReplicationSlots$' -count=1; for each PG14-19 primary: SELECT count(*) FROM pg_replication_slots WHERE slot_name IN ('pgcenter_019_physical','pgcenter_019_logical')",
+      "result": "PASS",
+      "evidence": "Acceptance test passed and post-test cleanup queries returned leftover_feature_slots=0 for server versions 140023, 150018, 160014, 170010, 180004, and 190000. The temporary container was removed."
+    },
+    {
+      "command": "go test -race -run '^$' ./...",
+      "result": "PASS",
+      "evidence": "All repository packages compiled successfully with the race detector enabled."
+    },
+    {
+      "command": "git diff --check a96af084c0a67cca9fdd9cbf2cc53718c571e4c2...a838567a705ca5cc210423302a238dc590ee367b && git status --short",
+      "result": "PASS",
+      "evidence": "No whitespace errors or worktree changes were present after verification. No review containers remained. Full make test/build/lint/vuln were not independently rerun; this review does not rely on the coder's claims for those gates."
+    }
+  ],
+  "coverage": {
+    "legacy_compatibility": "Inspected the base/head query definitions and exact selector assertions. PgStatReplicationSlots is byte-for-byte unchanged; versions below 190000 still return that constant, 15 columns, and {6,13}. The synthetic legacy test proves only columns 6-13 are diffed and stats_age passes through.",
+    "pg19_layout_diff_coalesce_null": "The PG19 branch returns 19 columns and {6,15}; mem_exceeded and slotsync_skips are at indices 14/15, followed by skip_age, skip_reason, and stats_age. Both counters are coalesced, skip_age is second-truncated from ss.slotsync_last_skip, skip_reason comes from s.slotsync_skip_reason, and all three trailing snapshots remain outside diffing with NULLs preserved. Live field descriptions and synthetic values discriminate field order and all ten deltas.",
+    "sort_identity_and_acceptance_reachability": "The changed-row-order PG19 fixture proves slot_name identity and retained-WAL descending order through stat.Compare and the configured view. The frozen SC-1 filter reaches TestAcceptanceReplicationSlots by its exact top-level name; independent verbose execution produced RUN/PASS evidence with no acceptance SKIP.",
+    "fixture_cleanup": "Feature-owned physical and logical slots are removed with deferred guarded cleanup on every primary. Independent post-test catalog checks found no remaining feature slots on PG14-19.",
+    "sc6_producer_side": "The exact legacy and new selector contracts needed by the later replay task are present and tested. Report/describe implementation and SC-6 archive execution belong to Task 04 and were not treated as Task 01 deliverables.",
+    "standby_boundary": "Standby retained-WAL execution remains assigned to the standby infrastructure task as specified; it was not required or claimed for this primary-side task review."
+  }
+}

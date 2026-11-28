@@ -35,3 +35,23 @@ One entry per task or significant phase. Record outcomes and deviations, not cha
 **Tech debt:** None added. No recorded baselines apply. Maintainer publication, registry digest, CI evidence, and final feature acceptance remain future gates rather than claimed results.
 **Proposed follow-ups:** None beyond the approved feature contract.
 **Verification:** `acceptance/runs/base/result.json`, `acceptance/runs/base/readiness.json`, `acceptance/freeze.json`, `019-feat-replication-recovery-area-acceptance-freeze-review.json`; manifest SHA-256 `977f9f667b8c109f57527edef64f37ed4318da6a406dd5e7a4802731b58a16ef` with 17 inputs. Final logs passed contract, sanitization, and hidden-error scans. Repair evidence is preserved in `base-attempt-1` and `base-attempt-2`.
+
+---
+
+## Task 01: Extend PG19 replication slots without changing legacy layouts
+
+**Summary:** Added the PG19 replslots query with 19 ordered columns and DiffIntvl {6,15}, while preserving the PG14–18 query and {6,13}. Added exact selector/live tests and TestAcceptanceReplicationSlots covering Configure, physical/logical fixtures, ten-counter synthetic deltas, slot_name identity, retained-WAL ordering and snapshot NULL preservation.
+**Deviations:** None. Standby execution, replay consumer changes and real memory-exceeded/slot-sync event induction remain outside this task.
+**Tech debt:** None added. Nonzero mem_exceeded and slotsync events were not induced; coverage uses zero/NULL live fixtures and discriminating synthetic deltas.
+**Proposed follow-ups:** None beyond the approved feature tasks.
+**Verification:** Required race-enabled selector/live/acceptance command passed on real PG14–19 with no SKIP. Full make test passed with 73.3% coverage; make build, make lint and make vuln passed. Compiling mutations of the legacy interval, both new coalesces, PG19 field order and skip-reason source reddened their named behavioral assertions; production code was restored and the final targeted run passed. Independent code review approved with zero findings in `019-feat-replication-recovery-area-task-01-dev-code-reviewer-round1.json`; integrated affected suites passed on PG14–19.
+
+---
+
+## Task 02: Deliver the live-only subscription screen
+
+**Summary:** Added exact PG15–17, PG18, and PG19 subscription queries and registry configuration. Rows are matched by subid, apply-error ordering uses an opt-in subname-ascending secondary comparator for raw and delta frames, and subscription remains deliberately live-only with named recording exclusion and no tar entries.
+**Deviations:** None. Full frozen SC-2/SC-5 remains assigned to their planned integration points; no navigation/help or recovery work was pulled into this task.
+**Tech debt:** None added. Real nonzero apply/sync errors and conflicts were not induced, as required.
+**Proposed follow-ups:** None beyond the already planned Task 03/Task 05 integration and frozen acceptance runs.
+**Verification:** Required race-enabled query, stat, view, and record commands passed on real PG15–19 with no acceptance SKIP. Full make test passed with 73.3% coverage; lint, gosec, govulncheck, and build passed. PG18-branch, secondary-comparator, subname-identity, and PG19 source-map mutations reddened their intended assertions and production was restored. Independent code review approved with zero findings in `019-feat-replication-recovery-area-task-02-dev-code-reviewer-round1.json`; integrated affected suites passed on PG14–19.
