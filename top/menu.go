@@ -14,14 +14,15 @@ type direction int
 
 const (
 	// Available menu types.
-	menuNone      menuType = iota // no active menu
-	menuDatabases                 // menu with pg_stat_databases stats
-	menuPgss                      // menu with pg_stat_statements stats
-	menuProgress                  // menu with pg_stat_progress_* stats
-	menuConf                      // menu with configuration files
-	menuStatIO                    // menu with pg_stat_io stats
-	menuWAL                       // menu with pg_stat_wal / pg_stat_archiver stats
-	menuTables                    // menu with tables / autovacuum scores stats
+	menuNone        menuType = iota // no active menu
+	menuDatabases                   // menu with pg_stat_databases stats
+	menuPgss                        // menu with pg_stat_statements stats
+	menuProgress                    // menu with pg_stat_progress_* stats
+	menuConf                        // menu with configuration files
+	menuStatIO                      // menu with pg_stat_io stats
+	menuWAL                         // menu with pg_stat_wal / pg_stat_archiver stats
+	menuTables                      // menu with tables / autovacuum scores stats
+	menuReplication                 // menu with replication slots / subscription / recovery stats
 
 	// Directions allowed when working with menu.
 	moveUp   direction = iota // move up
@@ -117,6 +118,22 @@ func selectMenuStyle(t menuType, version int) menuStyle {
 		if version < query.PostgresV19 {
 			s.items[1] += " — requires PostgreSQL 19"
 		}
+	case menuReplication:
+		s = menuStyle{
+			menuType: menuReplication,
+			title:    " Choose replication statistics mode (Enter to choose, Esc to exit): ",
+			items: []string{
+				" pg_replication_slots / pg_stat_replication_slots",
+				" pg_stat_subscription_stats",
+				" pg_stat_recovery",
+			},
+		}
+		if version < query.PostgresV15 {
+			s.items[1] += " — requires PostgreSQL 15"
+		}
+		if version < query.PostgresV19 {
+			s.items[2] += " — requires PostgreSQL 19"
+		}
 	default:
 		s = menuStyle{
 			menuType: menuNone,
@@ -162,6 +179,10 @@ func menuOpen(m menuType, config *config, pgssSchema string) func(g *gocui.Gui, 
 
 // menuSelect run appropriate handler depending on user choice.
 func menuSelect(app *app) func(g *gocui.Gui, v *gocui.View) error {
+	return menuSelectWithCmdline(app, printCmdline)
+}
+
+func menuSelectWithCmdline(app *app, print cmdlinePrinter) func(g *gocui.Gui, v *gocui.View) error {
 	return func(g *gocui.Gui, v *gocui.View) error {
 		// 'cy' points to an index of the selected menu item, use it to switch to a context.
 		_, cy := v.Cursor()
@@ -176,7 +197,7 @@ func menuSelect(app *app) func(g *gocui.Gui, v *gocui.View) error {
 			default:
 				viewSwitchHandler(app.config, "databases_general")
 			}
-			printCmdline(app.ui, "%s", app.config.view.Msg)
+			print(app.ui, "%s", app.config.view.Msg)
 		case menuPgss:
 			switch cy {
 			case 0:
@@ -196,7 +217,7 @@ func menuSelect(app *app) func(g *gocui.Gui, v *gocui.View) error {
 			default:
 				viewSwitchHandler(app.config, "statements_timings")
 			}
-			printCmdline(app.ui, "%s", app.config.view.Msg)
+			print(app.ui, "%s", app.config.view.Msg)
 		case menuProgress:
 			switch cy {
 			case 0:
@@ -214,7 +235,7 @@ func menuSelect(app *app) func(g *gocui.Gui, v *gocui.View) error {
 			default:
 				viewSwitchHandler(app.config, "progress_vacuum")
 			}
-			printCmdline(app.ui, "%s", app.config.view.Msg)
+			print(app.ui, "%s", app.config.view.Msg)
 		case menuStatIO:
 			switch cy {
 			case 0:
@@ -224,7 +245,7 @@ func menuSelect(app *app) func(g *gocui.Gui, v *gocui.View) error {
 			default:
 				viewSwitchHandler(app.config, "stat_io")
 			}
-			printCmdline(app.ui, "%s", app.config.view.Msg)
+			print(app.ui, "%s", app.config.view.Msg)
 		case menuWAL:
 			switch cy {
 			case 0:
@@ -234,22 +255,45 @@ func menuSelect(app *app) func(g *gocui.Gui, v *gocui.View) error {
 			default:
 				viewSwitchHandler(app.config, "wal")
 			}
-			printCmdline(app.ui, "%s", app.config.view.Msg)
+			print(app.ui, "%s", app.config.view.Msg)
 		case menuTables:
 			switch cy {
 			case 0:
 				viewSwitchHandler(app.config, "tables")
-				printCmdline(app.ui, "%s", app.config.view.Msg)
+				print(app.ui, "%s", app.config.view.Msg)
 			case 1:
 				if app.postgresProps.VersionNum >= query.PostgresV19 {
 					viewSwitchHandler(app.config, "autovacuum_scores")
-					printCmdline(app.ui, "%s", app.config.view.Msg)
+					print(app.ui, "%s", app.config.view.Msg)
 				} else {
-					printCmdline(app.ui, "NOTICE: pg_stat_autovacuum_scores requires PostgreSQL 19")
+					print(app.ui, "NOTICE: pg_stat_autovacuum_scores requires PostgreSQL 19")
 				}
 			default:
 				viewSwitchHandler(app.config, "tables")
-				printCmdline(app.ui, "%s", app.config.view.Msg)
+				print(app.ui, "%s", app.config.view.Msg)
+			}
+		case menuReplication:
+			switch cy {
+			case 0:
+				viewSwitchHandler(app.config, "replslots")
+				print(app.ui, "%s", app.config.view.Msg)
+			case 1:
+				if app.postgresProps.VersionNum >= query.PostgresV15 {
+					viewSwitchHandler(app.config, "subscription")
+					print(app.ui, "%s", app.config.view.Msg)
+				} else {
+					print(app.ui, "NOTICE: pg_stat_subscription_stats requires PostgreSQL 15")
+				}
+			case 2:
+				if app.postgresProps.VersionNum >= query.PostgresV19 {
+					viewSwitchHandler(app.config, "recovery")
+					print(app.ui, "%s", app.config.view.Msg)
+				} else {
+					print(app.ui, "NOTICE: pg_stat_recovery requires PostgreSQL 19")
+				}
+			default:
+				viewSwitchHandler(app.config, "replslots")
+				print(app.ui, "%s", app.config.view.Msg)
 			}
 		case menuConf:
 			switch cy {

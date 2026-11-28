@@ -10,8 +10,9 @@ const (
 	helpTemplate = `%s: Help for interactive commands
 
 general actions:
-    a,b,f,o     mode: 'a' activity, 'b' bgwriter/checkpointer, 'f' functions, 'o' replication slots,
+    a,b,f      mode: 'a' activity, 'b' bgwriter/checkpointer, 'f' functions.
     r                 'r' replication,
+    o,O               'o' replication screens switch, 'O' replication menu.
     s,t,i             's' tables sizes, 'i' indexes.
     d,D               'd' pg_stat_database switch, 'D' pg_stat_database menu.
     x,X               'x' pg_stat_statements switch, 'X' pg_stat_statements menu.
