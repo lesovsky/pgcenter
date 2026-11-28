@@ -85,3 +85,23 @@ One entry per task or significant phase. Record outcomes and deviations, not cha
 **Tech debt:** No new accepted debt. The current supervised test design must not be treated as proof of ordinary-child cleanup until pre-supervisor state is asserted or supervisor recovery is deferred until after those assertions.
 **Proposed follow-ups:** Owner may authorize one narrowly scoped third fix that captures ordinary-child pause/slot state before supervisor recovery and proves both disabling mutations redden, or request a different recovery/test design. No publication, push or CI action is authorized by this pause.
 **Verification:** `019-feat-replication-recovery-area-task-06-dev-code-reviewer-round3.json` contains live compiling-overlay proof that both cleanup-disabling mutations incorrectly pass. The same report confirms real watchdog cleanup, ambient-mode rejection, sentinel serialization, four non-skipped top-level tests, clean final fixture state and loopback-only networking. Security round 3 approved with zero findings. Task 05 round 1 approved with zero findings.
+
+---
+
+## Task 05: Add version-aware replication navigation and help
+
+**Summary:** Added version-aware `o` cycling and three-item `O` navigation with visible disabled requirements, pause-preserving refusal, exactly-once captions, matching bindings/help, and subscription filtering coverage.
+**Deviations:** No product deviations. An integrated lint-only follow-up renamed three callback identifiers from `print` to `printMessage`; behavior is unchanged. Final SC-2 and manual SC-4 remain acceptance-owned.
+**Tech debt:** None added.
+**Proposed follow-ups:** None beyond frozen acceptance.
+**Verification:** Targeted and full live top race suites passed; fresh make build passed. Disabled-send and duplicate-caption mutations reddened named assertions and were restored. Round-1 and round-2 code reviews approved with zero findings. Integrated lint/gosec passed after the naming follow-up.
+
+---
+
+## Task 06: Build the GA-based PG19 standby fixture and named tests
+
+**Summary:** Added a loopback-only PG19 standby at 22919, stable 0.0.12 candidate, separate connection helper and exactly four named integration tests with serialization, ordinary failure cleanup, collision refusal and watchdog recovery. Local candidate runs show four RUN/PASS results without SKIP, verified readiness, listener/HBA restrictions and clean final state.
+**Deviations:** On the PG19 primary, `track_commit_timestamp` is enabled because the new WAL receiver activates the existing extended replication query and otherwise exposes SQLSTATE 55000. Stable postgresql-common required log-directory ownership and HBA heredoc-comment fixes. All three changes are test-only. Publication, registry digest and CI evidence remain Task 07 gates.
+**Tech debt:** None added; [006], [010] and [017] remain open pending external evidence. Supervisor recovery intentionally does not guess ownership without markers, and parent-process crashes are outside its cleanup guarantee.
+**Proposed follow-ups:** None beyond approved publication/CI work.
+**Verification:** Candidate Docker build, exact four-test race runs, full make test (74.2% integrated), build/vet, listener/HBA/primary/cleanup inspections passed. Review rounds 1–3 drove test-only hardening; after the owner authorized a third fix, pre-supervisor observations made both ordinary cleanup-disabling mutations red while preserving watchdog recovery and final cleanup. Round-4 code and security reviews approved with zero findings. Integrated race suite, exact standby tests, lint/gosec, govulncheck and fresh build passed.

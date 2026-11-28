@@ -1,0 +1,117 @@
+{
+  "reviewer": "dev-code-reviewer",
+  "mode": "task",
+  "round": 4,
+  "status": "approved",
+  "verdict": "approved",
+  "summary": "The owner-authorized targeted fix resolves the sole round-3 blocker without weakening watchdog recovery. Ordinary children now expose fresh-connection pause/slot observations captured after child exit and before supervisor cleanup; parents require those observations and separately verify post-recovery state. Independent uncached normal and ambient-data runs produced exactly four top-level RUN/PASS results with no SKIP while executing real watchdog, ordinary failure, and collision controls. Both compiling cleanup-disabling overlays now redden their intended pre-cleanup parent assertions. Sentinel locking, environment/token controls, readiness, retained-WAL/overview execution, primary invariants, final cleanup, and stable-image preparation remain sound. No substantive findings remain.",
+  "selection": {
+    "model": "inherited-model",
+    "selection_mode": "inherited-model",
+    "requested_reviewer_tier": "strong",
+    "requested_tier": "strong",
+    "routing_claim": "none",
+    "dynamic_routing_claim": false
+  },
+  "reviewed_range": {
+    "base": "c66c2b4cbe201095a265a80ad2a1f4752a40d7f3",
+    "round1_head": "ec98222eabeb16ba52ea0626625264d7a01b4501",
+    "round2_head": "a4c02b6bd8f28fc73fb9794c07168a3b30741a45",
+    "round3_head": "a12d1872c5ab24678b4f520c96b7d3a8b9d465a9",
+    "head": "ea1c95dec96d1cae3724bee33a054b23032699ad",
+    "range": "c66c2b4cbe201095a265a80ad2a1f4752a40d7f3...ea1c95dec96d1cae3724bee33a054b23032699ad",
+    "targeted_fix_range": "a12d1872c5ab24678b4f520c96b7d3a8b9d465a9...ea1c95dec96d1cae3724bee33a054b23032699ad",
+    "project_root": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "worktree": "/home/lesovsky/Git/github.com/lesovsky/pgcenter/.worktrees/019-task-06",
+    "changed_files": [
+      "internal/postgres/testing.go",
+      "internal/query/standby_test.go",
+      "testing/Dockerfile",
+      "testing/prepare-test-environment.sh"
+    ],
+    "targeted_fix_changed_files": [
+      "internal/query/standby_test.go"
+    ]
+  },
+  "finding_counts": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0,
+    "total": 0
+  },
+  "blocking_themes": [],
+  "findings": [],
+  "coverage": {
+    "task": "019 Task 06 round-4 full review",
+    "requirements": [
+      "AC-5",
+      "AC-17",
+      "AC-31",
+      "AC-32",
+      "AC-33",
+      "AC-34",
+      "AC-35 pre-publication scope"
+    ],
+    "technical_contracts": [
+      "Tech-spec Decision 8",
+      "Tech-spec Decision 9 pre-publication side",
+      "SC-1 standby retained-WAL integration point",
+      "SC-3 standby recovery/pause integration point",
+      "SC-7 exact four-test and final-cleanup contract",
+      "SC-8 stable-image preparation only",
+      "Project Knowledge patterns.md destructive-fixture and mutation-discrimination guidance",
+      "Project Knowledge architecture.md test-helper and version-endpoint contracts"
+    ],
+    "round3_blocker_resolution": "RESOLVED. superviseStandbyChild parses ownership, determines whether the watchdog fired, and for ordinary controls calls observeStandbyChildBeforeCleanup before cleanupStandbyChild. The observer uses a new standby connection and the bounded feature lock to capture pause_state and marked-slot existence. preCleanupObserved is set only after that observation succeeds. Parents assert preCleanupObserved, not-paused/slot-absent pre-cleanup state, and then separately assert not-paused/slot-absent post-supervisor state. Removing child cleanup therefore changes the captured value and reddens the intended assertion even though subsequent supervisor recovery still protects the fixture.",
+    "watchdog_recovery": "PASS. runStandbyWatchdog passes observeOrdinary=false, so stalled children are not subjected to the ordinary observation path: fresh-connection recovery remains immediate after CommandContext termination. Real pause_stall and slot_stall runs emitted ownership/stall markers, timed out, and were recovered before parent state assertions. The registered idempotent t.Cleanup fallback remains available if observation or an early assertion fails.",
+    "ordinary_failure_controls": "PASS and discriminating. The unmodified pause control logged pre-cleanup pause_state=not paused; the slot control logged the validated marked name with exists=false. Compiling overlays that removed child pause cleanup and disabled child slot cleanup exited 1 at the new pre-cleanup assertions, with actual paused and actual slot present respectively. Supervisor recovery still left no persistent state after either expected-red run.",
+    "collision_and_sentinel_serialization": "PASS. Collision refusal executes against a real parent-created sentinel; the parent verifies existence and unchanged restart_lsn before owned removal. Sentinel setup, verification/removal, and fallback cleanup are lock-scoped, with no lock held across the child. Bounded pg_try_advisory_lock polling and deferred release preserve the round-2 correction.",
+    "child_mode_token_and_environment": "PASS. Supervised environments remove inherited child-mode/collision values and install explicit per-child settings. Ambient collision data without child mode is logged and ignored, and the independent ambient run still executed every watchdog/failure/collision control. Unknown modes fail closed; collision children require an anchored sentinel token. Owned-slot and sentinel names retain anchored regex validation, divergent markers are rejected, and child SKIP output is forbidden.",
+    "exact_four_tests": "PASS. standby_test.go declares exactly TestStandbyFixtureReady, TestPgStatRecoveryStandby, TestReplicationSlotsStandby, and TestOverviewReplicationStandby. No new top-level names were added. Both independent uncached verbose runs emitted exactly one top-level RUN/PASS for each required test and no SKIP; nested expected failures do not become parent PASS evidence by themselves.",
+    "readiness_primary_and_network": "PASS. The newly owned candidate entered recovery with non-NULL received LSN in 15 seconds and all six primaries were available. Final primary identities were 14|f through 19|f. Standby listen_addresses was 127.0.0.1; host HBA was limited to 127.0.0.1/32 and ::1/128, with only the local Unix-socket rule in addition. NewTestConnectStandby remains separate and the primary version map is unchanged.",
+    "overview_retained_wal_and_roles": "PASS through live tests. The physical-slot positive path reserves per-run WAL, checks non-NULL restart_lsn, executes/scans recovery-t replslots with retained WAL, and removes its slot. Both recovery-t overview aggregates execute/scan with empty/NULL values allowed. Recovery visibility still covers privileged standby one-row, primary/plain-role empty behavior, RESET ROLE, and real pause/resume without promotion.",
+    "final_cleanup": "PASS after normal, ambient, and expected-red mutation controls. Final SQL returned `t|not paused|t|0|0` for recovery identity, pause state, received-LSN presence, feature-owned/sentinel slot count, and advisory-lock count. Only the round-4 review-owned container was removed.",
+    "stable_image_and_prepublication_boundary": "PASS for local preparation only. Image sha256:14ae94326f99a98056895c2a68cfbf4093fad60a038c8668d60bd9343fe47508 prepared successfully using --network host and no published ports. Stable 0.0.12 packaging, PG19-only track_commit_timestamp, log ownership, and HBA comment deviations remain minimal/test-only. Publication, approved registry digest, workflow pins, external CI evidence, and debt closure remain later SC-7/SC-8 gates and are not claimed here."
+  },
+  "verification": {
+    "commands": [
+      {
+        "command": "docker run -d --name pgcenter-019-code-review-r4 --network host pgcenter-testing:0.0.12-candidate bash -c '/usr/local/bin/prepare-test-environment.sh && sleep infinity'",
+        "result": "PASS; FIXTURE READY; CONTAINER LATER REMOVED",
+        "verified": true,
+        "evidence": "Created only review-owned container aef1f3a22da5f73d609478a526934b4854041bddcf959fc12084060c5f2f0d04 after confirming its name was absent and all required ports unused. Readiness succeeded after 15 seconds; all six primary pg_isready checks passed."
+      },
+      {
+        "command": "go test -race -v ./internal/query -run '^(TestStandbyFixtureReady|TestPgStatRecoveryStandby|TestReplicationSlotsStandby|TestOverviewReplicationStandby)$' -count=1",
+        "result": "PASS; FOUR TOP-LEVEL RUN/PASS; NO SKIP",
+        "verified": true,
+        "evidence": "All four parents passed in 7.331s. Real watchdog pause/slot stalls, ordinary pause/slot expected failures, and collision refusal executed. The ordinary controls logged pre-cleanup pause_state=not paused and marked-slot exists=false. No SKIP appeared."
+      },
+      {
+        "command": "PGCENTER_019_TEST_SLOT_COLLISION='ambient-not-a-child-token' go test -race -v ./internal/query -run '^(TestStandbyFixtureReady|TestPgStatRecoveryStandby|TestReplicationSlotsStandby|TestOverviewReplicationStandby)$' -count=1",
+        "result": "PASS; ALL CONTROLS EXECUTED; NO SKIP",
+        "verified": true,
+        "evidence": "Ambient data was explicitly ignored without supervised child mode. All watchdog/failure/collision controls still ran, ordinary pre-cleanup observations remained correct, and all four top-level tests passed in 7.336s."
+      },
+      {
+        "command": "Temporary compiling go -overlay mutations: remove ordinary child pause cleanup; make ordinary child slot cleanup always return",
+        "result": "EXPECTED_FAIL FOR BOTH; ROUND-3 BLOCKER DISCRIMINATION PASS",
+        "verified": true,
+        "evidence": "child_pause_cleanup_removed exited 1 at `ordinary child cleanup must finish not paused before supervisor recovery`, showing expected not paused versus actual paused. child_slot_cleanup_disabled exited 1 at `ordinary child cleanup must remove the marked slot before supervisor recovery`, showing Should be false. Both compiled, ran the intended parent and controls, and were repaired by supervisor recovery. Originals were untouched and temporary overlays automatically removed."
+      },
+      {
+        "command": "go vet ./internal/postgres ./internal/query && make test",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Vet succeeded and the race-enabled repository gate reported 73.8% total coverage. Go reported cached package results, so this is not represented as a forced uncached full-suite execution; both exact four-test live runs were independently uncached."
+      },
+      {
+        "command": "Read-only final SQL/primary/listener/HBA inspection; gofmt -d; bash -n; git diff --check; docker rm -f pgcenter-019-code-review-r4",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Final standby output was `t|not paused|t|0|0`; all six primaries remained non-recovery; listener/HBA were loopback-only. Formatting, shell syntax, whitespace, and worktree-cleanliness checks passed. Only the named review-owned container was removed and its absence confirmed."
+      }
+    ],
+    "workspace_safety": "No product, harness, task, status, decisions, telemetry, or workflow file was edited. Mutation sources and overlay metadata existed only in automatically removed temporary directories. No unrelated container or fixture was touched. Only this requested round-4 report was written."
+  }
+}

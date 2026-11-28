@@ -1,0 +1,169 @@
+{
+  "reviewer": "dev-security-auditor",
+  "status": "approved",
+  "verdict": "approved",
+  "summary": "Focused round-4 review found no new ownership, trust, process, lock, marker, cleanup-order, or hidden-skip hazard. Ordinary expected-failure children now have pause state and validated marked-slot existence captured through a fresh connection under the feature advisory lock before supervisor recovery. Parents assert those pre-recovery observations, so broken child cleanup can no longer be masked by supervisor repair. Watchdog children deliberately skip this observation and retain immediate fresh-connection recovery. Existing ownership validation, ambient-control separation, bounded lock scopes, sentinel serialization, expected-failure checks, and exact four-test surface remain intact. Live checks remain code-reviewer-owned and were not repeated.",
+  "selection_metadata": {
+    "selection": "inherited-model",
+    "requested_tier": "strong",
+    "routing_claim": false,
+    "review_round": 4,
+    "review_date": "2026-11-28"
+  },
+  "reviewed_range": {
+    "base": "c66c2b4cbe201095a265a80ad2a1f4752a40d7f3",
+    "round3_head": "a12d1872c5ab24678b4f520c96b7d3a8b9d465a9",
+    "head": "ea1c95dec96d1cae3724bee33a054b23032699ad",
+    "head_subject": "test(query): observe ordinary cleanup before recovery",
+    "range": "c66c2b4cbe201095a265a80ad2a1f4752a40d7f3...ea1c95dec96d1cae3724bee33a054b23032699ad",
+    "round4_delta": "a12d1872c5ab24678b4f520c96b7d3a8b9d465a9...ea1c95dec96d1cae3724bee33a054b23032699ad",
+    "main_repo": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "worktree": "/home/lesovsky/Git/github.com/lesovsky/pgcenter/.worktrees/019-task-06",
+    "changed_files_reviewed": [
+      "internal/postgres/testing.go",
+      "internal/query/standby_test.go",
+      "testing/Dockerfile",
+      "testing/prepare-test-environment.sh"
+    ],
+    "round4_delta_files": [
+      "internal/query/standby_test.go"
+    ],
+    "planning_artifacts": [
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-06.md",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-tech-spec.md#decision-8",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-tech-spec.md#decision-9",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-06-dev-code-reviewer-round3.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-06-dev-security-auditor-round3.json"
+    ]
+  },
+  "findings": [],
+  "finding_counts": {
+    "total": 0,
+    "critical": 0,
+    "major": 0,
+    "minor": 0,
+    "in_scope": 0,
+    "out_of_scope": 0
+  },
+  "blocking_risks": [],
+  "resolved_findings": [
+    {
+      "title": "Supervisor recovery no longer masks broken ordinary-child cleanup",
+      "status": "resolved",
+      "evidence": "superviseStandbyChild parses ownership and computes timeout state, then for non-timed-out ordinary controls calls observeStandbyChildBeforeCleanup before cleanupStandbyChild. The observation is stored in standbySupervisorResult with preCleanupObserved. TestPgStatRecoveryStandby requires an observed pre-cleanup pause_state of not paused; TestReplicationSlotsStandby requires a non-empty validated slot name, an observation, and preCleanupSlotExists=false. Only afterward do they verify final state. Disabling ordinary child resume/drop therefore leaves paused/present state in the captured observation and reddens the intended parent assertion even though subsequent supervisor recovery restores the fixture."
+    },
+    {
+      "title": "Watchdog recovery remains immediate and ownership-gated",
+      "status": "resolved",
+      "evidence": "runStandbyWatchdog calls superviseStandbyChild with observeOrdinary=false. Timed-out children also fail the observeOrdinary && !timedOut condition in the common path. No pre-cleanup observation connection or lock wait is inserted between watchdog termination and cleanupStandbyChild. Existing validated pause/slot markers still authorize only the corresponding resume/drop, and watchdog assertions run only after recovery."
+    },
+    {
+      "title": "Prior ambient-control and sentinel-lock resolutions remain intact",
+      "status": "resolved",
+      "evidence": "The delta does not alter child-mode selection, environment scrubbing, collision-name validation, marker parsing, bounded pg_try_advisory_lock acquisition, release handling, or the short parent-sentinel lock sections. Ordinary observation uses the same lock only after the child has exited and releases it before the separate recovery connection acquires it, so it does not introduce parent/child or observation/recovery deadlock."
+    }
+  ],
+  "residual_risks": [
+    {
+      "title": "Watchdog controls intentionally prove supervisor recovery, not killed-child cleanup",
+      "scope": "in_scope",
+      "category": "verification boundary",
+      "verified": true,
+      "description": "A SIGKILLed stall child cannot execute t.Cleanup. Its ownership/stall markers, termination, fresh-connection recovery, and final state prove the supervisor path only. Ordinary expected-failure controls separately prove child cleanup through pre-recovery observations. These are complementary claims and must not be conflated.",
+      "attack_vector": "A future refactor removes the ordinary pre-cleanup observation or incorrectly enables it for watchdog children, respectively reopening false-proof coverage or delaying urgent watchdog recovery.",
+      "location": "internal/query/standby_test.go:248-299,370-378,461-470",
+      "recommendation": "Preserve the distinct ordinary/watchdog modes and their assertions. Mutation checks should continue to distinguish child-cleanup regressions from supervisor-recovery regressions."
+    },
+    {
+      "title": "Observation and recovery are separate lock scopes under a cooperating-actor model",
+      "scope": "out_of_scope",
+      "category": "test concurrency / fixture trust",
+      "verified": true,
+      "description": "The fresh observation connection releases the feature lock before the recovery connection reacquires it. Cooperating tests therefore see ordered states, while a non-cooperating local actor could change pause/slot state between observation and recovery. The disposable loopback trust fixture does not authenticate against such an actor.",
+      "attack_vector": "A local process that ignores advisory locking mutates the standby between the pre-cleanup snapshot and supervisor recovery, invalidating attribution of the observed state or creating an ownership race.",
+      "location": "internal/query/standby_test.go:190-234,248-276; testing/prepare-test-environment.sh:98-107",
+      "recommendation": "Keep acceptance fixtures isolated and disposable and do not treat the advisory protocol as protection from hostile local actors. Stronger authentication/authorization belongs to separately approved fixture hardening."
+    },
+    {
+      "title": "Malformed markers and infrastructure failure remain fail-closed limitations",
+      "scope": "out_of_scope",
+      "category": "failure recovery / evidence integrity",
+      "verified": true,
+      "description": "The new observer consumes only already validated ownership data. Invalid or conflicting slot markers still fail the control; identical duplicates remain idempotent. Neither observation nor recovery can establish ownership for an unreported mutation, and fresh-connection recovery remains best-effort if the database or host is unavailable.",
+      "attack_vector": "Corrupt marker output or terminate database connectivity around a real mutation; the test can fail without being able to prove safe ownership or complete cleanup automatically.",
+      "location": "internal/query/standby_test.go:153-234,248-276",
+      "recommendation": "Reset disposable fixtures after ambiguous output or infrastructure failure. Do not weaken marker validation, resume an unmarked pause, or pre-drop an unowned slot to obtain a green result."
+    },
+    {
+      "title": "Recognized child-mode variables remain a trusted test-control interface",
+      "scope": "out_of_scope",
+      "category": "test-runner trust boundary",
+      "verified": true,
+      "description": "Ambient collision data without child mode remains ignored and supervised children receive scrubbed explicit environments. Fixed recognized child modes are not authentication tokens against an operator who deliberately controls the parent acceptance environment.",
+      "attack_vector": "An actor already controlling test-runner configuration manually selects a recognized child mode outside supervision, altering the executed control path and invalidating evidence provenance.",
+      "location": "internal/query/standby_test.go:236-250,357-375,438-456",
+      "recommendation": "Keep PGCENTER_019_TEST_* variables absent from parent acceptance jobs and rely on independently controlled verbose logs/state evidence. Use supervisor-generated nonces and external CI controls if evidence must resist a malicious test operator."
+    },
+    {
+      "title": "Publication and external acceptance boundaries are unchanged",
+      "scope": "out_of_scope",
+      "category": "artifact provenance",
+      "verified": true,
+      "description": "This test-only delta adds no dependency, package source, workflow, registry, production process, or publication change. Local evidence does not satisfy maintainer-approved digest or external CI/release gates.",
+      "attack_vector": "Treating local tests or a mutable candidate as an approved release artifact could bypass later tag@digest and same-run CI requirements.",
+      "location": "testing/Dockerfile; Decision 9 subsequent-task boundary",
+      "recommendation": "Retain the existing maintainer-confirmed publication, approved tag@sha256 pins, stable apt evidence, and same-run CI/Docker acceptance gates."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "git diff --stat c66c2b4cbe201095a265a80ad2a1f4752a40d7f3...ea1c95dec96d1cae3724bee33a054b23032699ad && git diff --check c66c2b4cbe201095a265a80ad2a1f4752a40d7f3...ea1c95dec96d1cae3724bee33a054b23032699ad",
+        "result": "PASS: the full range contains only the four declared Task 06 files; round 4 changes only internal/query/standby_test.go. No whitespace, workflow, or dependency changes were found."
+      },
+      {
+        "command": "go vet ./internal/postgres ./internal/query && gofmt -d internal/postgres/testing.go internal/query/standby_test.go && bash -n testing/prepare-test-environment.sh",
+        "result": "PASS: vet, formatting, and shell syntax checks succeeded. These are static/compile checks and did not execute tests or mutate fixtures."
+      },
+      {
+        "command": "git diff --name-only a12d1872c5ab24678b4f520c96b7d3a8b9d465a9...ea1c95dec96d1cae3724bee33a054b23032699ad && git status --short --untracked-files=all && git diff --exit-code && git diff --cached --exit-code",
+        "result": "PASS: the focused delta is confined to standby_test.go and the product worktree remained clean. Only the requested round-4 report was written in the main repository documentation area."
+      }
+    ],
+    "source_checks": [
+      {
+        "area": "Ordinary observation ordering and discrimination",
+        "result": "The ordinary path captures pause_state and, only for a validated marked slot, slot existence after child exit and before supervisor cleanup. preCleanupObserved is set only after the locked observation completes successfully. Parents require that flag and assert not-paused/slot-absent captured values before final post-recovery checks. Missing observations, missing slot ownership, or failed observation cannot silently become a pass."
+      },
+      {
+        "area": "Watchdog cleanup order",
+        "result": "Watchdog callers pass observeOrdinary=false, and any timed-out child bypasses observation even if that flag is accidentally true. cleanupStandbyChild remains the next operation after result construction, before timeout/error/marker/SKIP assertions. The registered t.Cleanup fallback remains idempotent through ownership.cleaned."
+      },
+      {
+        "area": "Resume/drop ownership and marker safety",
+        "result": "The observer issues only SELECT statements and adds no resume/drop capability. Parent recovery still resumes only an exact marked pause attempt and drops only the anchored validated physical-slot name. Invalid/conflicting markers still surface invalidMarker; identical duplicates remain idempotent. Collision sentinels use their separate anchored regex and are not accepted as owned physical-slot markers."
+      },
+      {
+        "area": "Locks, cleanup, and deadlock avoidance",
+        "result": "Observation and recovery each use a fresh connection and bounded pg_try_advisory_lock polling. Neither is called while the other holds its connection's lock, and neither spans a running child. withStandbyMutationLock defers verified release on normal and require/Goexit exits. Parent sentinel creation, verification/removal, and fallback cleanup remain lock-scoped."
+      },
+      {
+        "area": "Process, environment, output, and secret safety",
+        "result": "The delta adds no process execution or environment variable. Existing direct os.Args[0] execution remains shell-free with fixed test flags and scrubbed control variables. New output is limited to a PostgreSQL pause-state string and a generated validated slot identifier; no credential or secret is introduced. No new production attack surface, dependency, deserialization, SSRF, CORS, or cryptographic behavior exists."
+      },
+      {
+        "area": "Exact four tests and no hidden SKIP",
+        "result": "The same four top-level Test functions remain and all helpers are lowercase. Expected-failure and watchdog wrappers still require child errors, required markers, and absence of --- SKIP; a skipped child also fails require.Error. The parent fixture defensive SKIP remains old-image development behavior, not acceptance evidence."
+      },
+      {
+        "area": "Full-range fixture and artifact controls",
+        "result": "The separate loopback standby, unchanged primary map, same-major loopback basebackup, fail-closed recovery/WAL readiness, primary-side NOLOGIN roles, fixed paths, no-promotion rule, stable PG19 source, and no-publication-claim boundary remain unchanged."
+      }
+    ],
+    "evidence_limitations": [
+      "No go test command, database connection, Docker operation, resume, drop, advisory-lock acquisition, or fixture mutation was performed in this round. The code reviewer owns the live ordinary/watchdog and mutation checks.",
+      "Approval is based on source control-flow and ownership analysis plus static checks. Coder-reported live results are not represented as independently reproduced round-4 execution.",
+      "No product, acceptance harness, task status, decisions, telemetry, workflow, image, or fixture configuration was edited."
+    ]
+  }
+}
