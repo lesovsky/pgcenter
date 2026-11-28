@@ -36,7 +36,7 @@ for version in 14 19; do
     fi
     acc_check "record_contract_pg${version}_violation" \
         python3 "$ACC_LIB_DIR/recordings.py" validate --mode auto --version "$version" \
-        --log "$sanitized" --archive "$archive" --help "$help_sanitized"
+        --log "$sanitized" --archive "$archive" --report-help "$help_sanitized"
     acc_hash "record_pg${version}" "$sanitized"
 done
 
@@ -59,6 +59,6 @@ for version in 14 19; do
     acc_check "record_contract_pg${version}_violation" \
         python3 "$ACC_LIB_DIR/recordings.py" validate --mode feature --version "$version" \
         --log "$ACC_TMP/record-${version}.sanitized" --archive "$ACC_TMP/record-${version}.tar" \
-        --help "$help_sanitized"
+        --report-help "$help_sanitized"
 done
 acc_finish 0 pass complete

@@ -65,7 +65,7 @@ def main():
     command.add_argument("--version", type=int, required=True)
     command.add_argument("--log", required=True)
     command.add_argument("--archive", required=True)
-    command.add_argument("--help", required=True)
+    command.add_argument("--report-help", dest="help", required=True)
     args = parser.parse_args()
     validate(args)
     return 0

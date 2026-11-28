@@ -18,10 +18,9 @@ pinned_digest=""
 read -r mode pinned_digest <"$ACC_TMP/mode.txt"
 
 source_dir="$ACC_TMP/source"
-mkdir -p "$source_dir"
-if ! git -C "$ACC_REPO_ROOT" archive --format=tar --output="$ACC_TMP/source.tar" HEAD || \
-    ! tar -xf "$ACC_TMP/source.tar" -C "$source_dir"; then
-    acc_finish 2 environment source_archive_failed
+if ! git clone --quiet --no-hardlinks "$ACC_REPO_ROOT" "$source_dir" || \
+    ! git -C "$source_dir" checkout --quiet --detach "$(git -C "$ACC_REPO_ROOT" rev-parse HEAD)"; then
+    acc_finish 2 environment source_checkout_failed
 fi
 
 run_source_gate() {
