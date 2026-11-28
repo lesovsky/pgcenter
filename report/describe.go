@@ -514,6 +514,10 @@ Details: https://www.postgresql.org/docs/current/monitoring-stats.html#MONITORIN
 - stream,KiB	stream_bytes		Amount of transaction data decoded for streaming in-progress transactions to the decoding output plugin while decoding changes from WAL for this slot, in KiB
 - total_txns	total_txns		Number of decoded transactions sent to the decoding output plugin for this slot
 - total,KiB	total_bytes		Amount of transaction data decoded for sending transactions to the decoding output plugin while decoding changes from WAL for this slot, in KiB
+- mem_exceeded	mem_exceeded_count	Number of times logical decoding exceeded logical_decoding_work_mem per interval (delta, PG19+)
+- slotsync_skips	slotsync_skip_count	Number of slot synchronization skips per interval (delta, PG19+)
+- skip_age	slotsync_last_skip	Time since the last slot synchronization skip; absolute snapshot, not diffed (PG19+)
+- skip_reason	slotsync_skip_reason	Reason for the last slot synchronization skip; absolute snapshot, not diffed (PG19+)
 - stats_age	stats_reset		Age of collected statistics in the moment when stats are taken
 
 Details: https://www.postgresql.org/docs/current/view-pg-replication-slots.html

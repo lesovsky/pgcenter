@@ -38,6 +38,18 @@ const (
 	repeatHeaderAfter = 20
 )
 
+var replslotsLegacyReplayCols = []string{
+	"slot_name", "slot_type", "active", "wal_status", "retained,KiB", "safe,KiB",
+	"spill_txns", "spill_count", "spill,KiB", "stream_txns", "stream_count", "stream,KiB",
+	"total_txns", "total,KiB", "stats_age",
+}
+
+var replslotsPG19ReplayCols = []string{
+	"slot_name", "slot_type", "active", "wal_status", "retained,KiB", "safe,KiB",
+	"spill_txns", "spill_count", "spill,KiB", "stream_txns", "stream_count", "stream,KiB",
+	"total_txns", "total,KiB", "mem_exceeded", "slotsync_skips", "skip_age", "skip_reason", "stats_age",
+}
+
 // RunMain is the main entry point for 'pgcenter report' sub-command.
 func RunMain(c Config) error {
 	app := newApp(c)
@@ -245,6 +257,25 @@ func readTar(r *tar.Reader, config Config, dataCh chan data, doneCh chan struct{
 	return nil
 }
 
+func validateReplayLayout(reportType string, d data) error {
+	if reportType != "replslots" {
+		return nil
+	}
+	if d.res.Ncols != len(d.res.Cols) {
+		return fmt.Errorf("replslots replay dimension mismatch: declared Ncols %d, column list has %d entries", d.res.Ncols, len(d.res.Cols))
+	}
+	if slices.Equal(d.res.Cols, replslotsLegacyReplayCols) {
+		return nil
+	}
+	if slices.Equal(d.res.Cols, replslotsPG19ReplayCols) {
+		if d.meta.version < query.PostgresV19 {
+			return fmt.Errorf("replslots replay 19-column layout requires PostgreSQL 19+, recorded version is %d", d.meta.version)
+		}
+		return nil
+	}
+	return fmt.Errorf("replslots replay has an unsupported column layout")
+}
+
 // processData receives stats from data channel and print it.
 func processData(app *app, v view.View, config Config, dataCh chan data, doneCh chan struct{}) error {
 	var prevMeta metadata
@@ -265,6 +296,10 @@ func processData(app *app, v view.View, config Config, dataCh chan data, doneCh 
 	for {
 		select {
 		case d := <-dataCh:
+			if err := validateReplayLayout(config.ReportType, d); err != nil {
+				return err
+			}
+
 			// If previous stats snapshot is not defined, copy current to previous.
 			// Usually this occurs when reading first stat sample at startup.
 
@@ -288,6 +323,11 @@ func processData(app *app, v view.View, config Config, dataCh chan data, doneCh 
 				}
 
 				v = views[config.ReportType]
+				if config.ReportType == "replslots" && d.meta.version >= query.PostgresV19 && slices.Equal(d.res.Cols, replslotsLegacyReplayCols) {
+					v.QueryTmpl = query.PgStatReplicationSlots
+					v.Ncols = len(replslotsLegacyReplayCols)
+					v.DiffIntvl = [2]int{6, 13}
+				}
 
 				// Configure rewrites the query, not the rendering state, so the
 				// layout of the version just left behind would otherwise survive
