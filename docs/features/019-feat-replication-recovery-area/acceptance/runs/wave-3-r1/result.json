@@ -1,0 +1,17 @@
+{
+  "label": "wave-3-r1",
+  "sha": "7fd80fafc32c0b4c77b646a4a98c7c07cb2f40dc",
+  "dirty": false,
+  "manifestValid": true,
+  "started": "2026-11-28T14:03:54Z",
+  "scenarios": [
+    {"id": "SC-10", "kind": "new", "regressionBaseline": "", "covers": "AC-14", "exit": 0, "origin": "pass", "checkpoint": "complete", "contractValid": true, "seconds": 4, "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-3-r1/SC-10.log"},
+    {"id": "SC-1", "kind": "new", "regressionBaseline": "", "covers": "AC-1, AC-2, AC-3, AC-4, AC-5", "exit": 2, "origin": "environment", "checkpoint": "disposable_test_container_start_failed", "contractValid": true, "seconds": 0, "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-3-r1/SC-1.log"},
+    {"id": "SC-2", "kind": "new", "regressionBaseline": "", "covers": "AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12", "exit": 2, "origin": "environment", "checkpoint": "disposable_test_container_start_failed", "contractValid": true, "seconds": 0, "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-3-r1/SC-2.log"},
+    {"id": "SC-3", "kind": "new", "regressionBaseline": "", "covers": "AC-13, AC-14, AC-15, AC-17", "exit": 2, "origin": "environment", "checkpoint": "disposable_test_container_start_failed", "contractValid": true, "seconds": 1, "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-3-r1/SC-3.log"},
+    {"id": "SC-5", "kind": "new", "regressionBaseline": "", "covers": "AC-23, AC-24", "exit": 2, "origin": "environment", "checkpoint": "disposable_test_container_start_failed", "contractValid": true, "seconds": 0, "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-3-r1/SC-5.log"},
+    {"id": "SC-6", "kind": "new", "regressionBaseline": "", "covers": "AC-25, AC-26, AC-27, AC-28, AC-29, AC-30", "exit": 0, "origin": "pass", "checkpoint": "complete", "contractValid": true, "seconds": 5, "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-3-r1/SC-6.log"},
+    {"id": "SC-7", "kind": "new", "regressionBaseline": "", "covers": "AC-5, AC-31, AC-32, AC-33, AC-34", "exit": 2, "origin": "environment", "checkpoint": "disposable_test_container_start_failed", "contractValid": true, "seconds": 1, "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-3-r1/SC-7.log"},
+    {"id": "SC-8", "kind": "regression", "regressionBaseline": "", "covers": "AC-35, AC-36", "exit": 2, "origin": "environment", "checkpoint": "disposable_test_container_start_failed", "contractValid": true, "seconds": 1, "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-3-r1/SC-8.log"}
+  ]
+}

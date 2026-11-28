@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "feature": "019-feat-replication-recovery-area",
+  "mode": "triage",
+  "requested_tier": "strong",
+  "selection_mode": "inherited-model",
+  "routingClaim": false,
+  "status": "environment_repair_allowed",
+  "run": "acceptance/runs/wave-3-r1/result.json",
+  "runContext": {
+    "label": "wave-3-r1",
+    "sha": "7fd80fafc32c0b4c77b646a4a98c7c07cb2f40dc",
+    "started": "2026-11-28T14:03:54Z",
+    "manifestValid": true,
+    "failedScenarios": ["SC-1", "SC-2", "SC-3", "SC-5", "SC-7", "SC-8"],
+    "passedScenarios": ["SC-6", "SC-10"],
+    "newlyEligibleScenarios": ["SC-5", "SC-6", "SC-10"],
+    "currentWaveBlockingFailure": "SC-5",
+    "note": "The frozen runner executed all scripts. Failures in SC-1, SC-2, SC-3, SC-7, and SC-8 are preserved environment failures but those scenarios were not yet feature-eligible and must not be treated as implementation verdicts for this wave."
+  },
+  "groups": [
+    {
+      "id": "ENV-001",
+      "class": "environment",
+      "verified": true,
+      "rootCause": "The already-running shared container pgcenter-feature-019 owned the fixed loopback PostgreSQL publications before wave-3-r1 began. Every failing scenario then attempted to create a separate disposable container publishing the same fixed ports, and Docker rejected each attempt because 127.0.0.1:21914 was already allocated. Scenario setup stopped before PostgreSQL preparation, binary builds, queries, or product assertions.",
+      "scenarios": ["SC-1", "SC-2", "SC-3", "SC-5", "SC-7", "SC-8"],
+      "acceptanceCriteria": [
+        "AC-1", "AC-2", "AC-3", "AC-4", "AC-5", "AC-6", "AC-7", "AC-8",
+        "AC-9", "AC-10", "AC-11", "AC-12", "AC-13", "AC-14", "AC-15", "AC-17",
+        "AC-23", "AC-24", "AC-31", "AC-32", "AC-33", "AC-34", "AC-35", "AC-36"
+      ],
+      "evidence": [
+        "acceptance/runs/wave-3-r1/result.json records exit=2, origin=environment, checkpoint=disposable_test_container_start_failed for all six failed scenarios.",
+        "Each of acceptance/runs/wave-3-r1/SC-1.log, SC-2.log, SC-3.log, SC-5.log, SC-7.log, and SC-8.log contains the Docker daemon error 'Bind for 127.0.0.1:21914 failed: port is already allocated' and no later product observation.",
+        "Read-only docker inspect showed pgcenter-feature-019 running with image lesovsky/pgcenter-testing:0.0.11, StartedAt=2026-11-28T13:33:56.699642357Z, before the run started at 2026-11-28T14:03:54Z, and HostConfig.PortBindings for 127.0.0.1:21914-21919 plus 127.0.0.1:22919.",
+        "Read-only inspection of the six scenario-named containers acc019-sc-1-3666876-18249, acc019-sc-2-3667021-16649, acc019-sc-3-3667144-5633, acc019-sc-5-3667267-26760, acc019-sc-7-3667906-12278, and acc019-sc-8-3668049-15291 showed status=created and the identical per-container port-allocation State.Error recorded in the logs.",
+        "acceptance/scenarios/lib/common.sh:123-140 makes every scenario publish fixed ports 21914-21919 and 22919 on a new disposable container and emits disposable_test_container_start_failed immediately when docker run fails.",
+        "The frozen 17-entry scenario manifest was independently rechecked successfully, and git diff from base SHA 3051d1e8d8fc225a844279baede902a8c120f48f to run SHA 7fd80fafc32c0b4c77b646a4a98c7c07cb2f40dc showed no acceptance scenario or manifest changes.",
+        "The approved decomposition requires Tasks 01+06 for SC-1, 02+05 for SC-2, 03+06 for SC-3, 02+03 for SC-5, 01+03+06+07 for SC-7, and 06+07 for feature SC-8. Tasks 01-04 are done; Tasks 05-07 remain planned. Thus only SC-5 among these failures is eligible in this wave."
+      ],
+      "allowedAction": "Environment repair only: after coordinating with its owner and confirming no other active work needs it, stop/remove pgcenter-feature-019 to release 127.0.0.1:21914-21919 and 22919, and remove the six failed-run acc019 containers left in Created state as environment cleanup. Do not change product code, the frozen harness, specifications, task statuses, decisions, or telemetry. Preserve wave-3-r1. Run fresh independent QA under a new run label using the unchanged frozen harness; SC-5 is the currently eligible blocking scenario, while SC-1/SC-2/SC-3/SC-7/SC-8 remain informational until their mapped tasks are complete. No implementation or acceptance pass may be inferred from this environment repair.",
+      "contractChange": false
+    }
+  ],
+  "scenarioClassifications": [
+    {
+      "scenario": "SC-1",
+      "acceptanceCriteria": ["AC-1", "AC-2", "AC-3", "AC-4", "AC-5"],
+      "group": "ENV-001",
+      "class": "environment",
+      "verified": true,
+      "eligible": false,
+      "blockingTasks": ["06"],
+      "checkpoint": "disposable_test_container_start_failed",
+      "productBehaviorObserved": false,
+      "evidence": ["acceptance/runs/wave-3-r1/SC-1.log"]
+    },
+    {
+      "scenario": "SC-2",
+      "acceptanceCriteria": ["AC-6", "AC-7", "AC-8", "AC-9", "AC-10", "AC-11", "AC-12"],
+      "group": "ENV-001",
+      "class": "environment",
+      "verified": true,
+      "eligible": false,
+      "blockingTasks": ["05"],
+      "checkpoint": "disposable_test_container_start_failed",
+      "productBehaviorObserved": false,
+      "evidence": ["acceptance/runs/wave-3-r1/SC-2.log"]
+    },
+    {
+      "scenario": "SC-3",
+      "acceptanceCriteria": ["AC-13", "AC-14", "AC-15", "AC-17"],
+      "group": "ENV-001",
+      "class": "environment",
+      "verified": true,
+      "eligible": false,
+      "blockingTasks": ["06"],
+      "checkpoint": "disposable_test_container_start_failed",
+      "productBehaviorObserved": false,
+      "evidence": ["acceptance/runs/wave-3-r1/SC-3.log"]
+    },
+    {
+      "scenario": "SC-5",
+      "acceptanceCriteria": ["AC-23", "AC-24"],
+      "group": "ENV-001",
+      "class": "environment",
+      "verified": true,
+      "eligible": true,
+      "blockingTasks": [],
+      "checkpoint": "disposable_test_container_start_failed",
+      "productBehaviorObserved": false,
+      "evidence": ["acceptance/runs/wave-3-r1/SC-5.log"]
+    },
+    {
+      "scenario": "SC-7",
+      "acceptanceCriteria": ["AC-5", "AC-31", "AC-32", "AC-33", "AC-34"],
+      "group": "ENV-001",
+      "class": "environment",
+      "verified": true,
+      "eligible": false,
+      "blockingTasks": ["06", "07"],
+      "checkpoint": "disposable_test_container_start_failed",
+      "productBehaviorObserved": false,
+      "evidence": ["acceptance/runs/wave-3-r1/SC-7.log"]
+    },
+    {
+      "scenario": "SC-8",
+      "acceptanceCriteria": ["AC-35", "AC-36"],
+      "group": "ENV-001",
+      "class": "environment",
+      "verified": true,
+      "eligible": false,
+      "blockingTasks": ["06", "07"],
+      "checkpoint": "disposable_test_container_start_failed",
+      "productBehaviorObserved": false,
+      "evidence": ["acceptance/runs/wave-3-r1/SC-8.log"]
+    }
+  ],
+  "passesNotRetriagedAsFailures": [
+    {
+      "scenario": "SC-6",
+      "acceptanceCriteria": ["AC-25", "AC-26", "AC-27", "AC-28", "AC-29", "AC-30"],
+      "eligible": true,
+      "result": "pass",
+      "checkpoint": "complete",
+      "evidence": ["acceptance/runs/wave-3-r1/SC-6.log"]
+    },
+    {
+      "scenario": "SC-10",
+      "acceptanceCriteria": ["AC-14"],
+      "eligible": true,
+      "result": "pass",
+      "checkpoint": "complete",
+      "evidence": ["acceptance/runs/wave-3-r1/SC-10.log"]
+    }
+  ],
+  "classificationSummary": {
+    "failedScenarios": 6,
+    "groups": 1,
+    "environment": 6,
+    "implementation": 0,
+    "harness": 0,
+    "contract": 0,
+    "verifiedGroups": 1,
+    "unverifiedGroups": 0
+  },
+  "blockingActions": [
+    "Release the fixed PostgreSQL host ports by coordinating removal/stoppage of pgcenter-feature-019; clean up the six failed-run Created containers without touching the shared environment during triage.",
+    "After environment repair, obtain a fresh independent QA result for eligible SC-5 with the unchanged frozen harness; SC-6 and SC-10 remain the recorded passes for wave-3-r1."
+  ],
+  "implementationFixAllowed": false,
+  "harnessRefreezeRequired": false,
+  "contractDecisionRequired": false
+}

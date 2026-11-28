@@ -55,3 +55,23 @@ One entry per task or significant phase. Record outcomes and deviations, not cha
 **Tech debt:** None added. Real nonzero apply/sync errors and conflicts were not induced, as required.
 **Proposed follow-ups:** None beyond the already planned Task 03/Task 05 integration and frozen acceptance runs.
 **Verification:** Required race-enabled query, stat, view, and record commands passed on real PG15–19 with no acceptance SKIP. Full make test passed with 73.3% coverage; lint, gosec, govulncheck, and build passed. PG18-branch, secondary-comparator, subname-identity, and PG19 source-map mutations reddened their intended assertions and production was restored. Independent code review approved with zero findings in `019-feat-replication-recovery-area-task-02-dev-code-reviewer-round1.json`; integrated affected suites passed on PG14–19.
+
+---
+
+## Task 03: Deliver the live-only recovery screen
+
+**Summary:** Added the exact ten-column PG19 recovery snapshot with no diff or nullable-field coalescing, registered and configured the PG19-gated view with the exact visibility caption, and kept it deliberately live-only. Added real-primary, deterministic renderer, final registry, and PG14/PG19 recording exclusion coverage.
+**Deviations:** None. Standby visibility and pause/resume remain Task 06 scope.
+**Tech debt:** None added. Promotion and nonzero live recovery events were not induced.
+**Proposed follow-ups:** None beyond planned Task 06 and integrated acceptance runs.
+**Verification:** Required race-enabled query/render/view/record commands passed, including non-skipped real PG19 primary and validated SC-10 fixture evidence. Compiling `{3,9}` diff mutation reddened NULL preservation and was restored. Full make test passed with 73.4% coverage; build, lint/gosec, and govulncheck passed. Independent code review approved with zero findings in `019-feat-replication-recovery-area-task-03-dev-code-reviewer-round1.json`; integrated affected suites and lint passed.
+
+---
+
+## Task 04: Preserve legacy and mixed replslots archive replay
+
+**Summary:** Added exact legacy/new replslots replay validation, the PG19 legacy override, and four describe entries. Old-only, new-only and bidirectional mixed archives now have discriminating delta/header/width/actual-row-order coverage for all requested sorts; invalid lists, dimensions and version/layout pairs fail before consumers.
+**Deviations:** None. General [020], shared diff/alignment and report exit-code debt [034] remain unchanged.
+**Tech debt:** None added. Invalid CLI controls still exit 0 under existing [034]; tests assert controlled diagnostics and absence of rows rather than reclassifying that debt.
+**Proposed follow-ups:** None beyond approved feature work.
+**Verification:** Required race-enabled report/cmd-report suite passed; full make test passed with 73.5% coverage; make build passed. Real CLI old/new/mixed and six invalid archive checks completed without panic or hangs. Compiling override, dimension/version guard, layout-reset and name-re-resolution mutations reddened their intended assertions; production was restored and final tests passed. Independent code and security reviews approved with zero findings in the Task 04 round-1 reports; integrated affected suites and lint passed.

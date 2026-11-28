@@ -1,0 +1,4 @@
+ACC_DIAGNOSTIC name=docker-run text=docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint acc019-sc-3-3667144-5633 (39f7f8f11fb9480dff09d442904c6754dcad299b812dde7536d84cad94403f3f): Bind for 127.0.0.1:21914 failed: port is already allocated
+ACC_DIAGNOSTIC name=docker-run text=
+ACC_DIAGNOSTIC name=docker-run text=Run 'docker run --help' for more information
+ACC_RESULT origin=environment checkpoint=disposable_test_container_start_failed
