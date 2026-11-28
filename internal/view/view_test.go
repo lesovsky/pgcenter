@@ -10,7 +10,39 @@ import (
 
 func TestNew(t *testing.T) {
 	v := New()
-	assert.Equal(t, 30, len(v)) // 30 is the total number of views have to be returned
+	assert.Equal(t, 31, len(v)) // 31 is the total number of views have to be returned
+}
+
+func TestNew_RecoveryView(t *testing.T) {
+	views := New()
+	recovery, ok := views["recovery"]
+	assert.True(t, ok)
+	assert.Equal(t, "recovery", recovery.Name)
+	assert.Equal(t, query.PostgresV19, recovery.MinRequiredVersion)
+	assert.Equal(t, query.PgStatRecoveryPG19, recovery.QueryTmpl)
+	assert.Equal(t, 10, recovery.Ncols)
+	assert.Equal(t, [2]int{0, 0}, recovery.DiffIntvl)
+	assert.Equal(t, 0, recovery.OrderKey)
+	assert.True(t, recovery.OrderDesc)
+	assert.Equal(t, 0, recovery.UniqueKey)
+	assert.Equal(t, "Show recovery statistics (visible in recovery with pg_read_all_stats)", recovery.Msg)
+	assert.True(t, recovery.NotRecordable)
+	assert.NotNil(t, recovery.ColsWidth)
+	assert.NotNil(t, recovery.Filters)
+	assert.False(t, recovery.VersionOK(query.PostgresV18))
+	assert.True(t, recovery.VersionOK(query.PostgresV19))
+}
+
+func TestViews_ConfigureRecovery(t *testing.T) {
+	for _, version := range []int{query.PostgresV18, query.PostgresV19} {
+		views := New()
+		require.NoError(t, views.Configure(query.NewOptions(version, "f", "off", 256, "public")))
+		recovery := views["recovery"]
+		assert.Equal(t, query.PgStatRecoveryPG19, recovery.QueryTmpl)
+		assert.Equal(t, 10, recovery.Ncols)
+		assert.Equal(t, [2]int{0, 0}, recovery.DiffIntvl)
+		assert.NotEmpty(t, recovery.Query)
+	}
 }
 
 func TestNew_SubscriptionView(t *testing.T) {
@@ -453,7 +485,7 @@ func TestView_VersionOK(t *testing.T) {
 		version int
 		total   int
 	}{
-		{version: 190000, total: 30},
+		{version: 190000, total: 31},
 		{version: 160000, total: 29},
 		{version: 150000, total: 27},
 		{version: 140000, total: 25},

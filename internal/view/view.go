@@ -207,6 +207,19 @@ func New() Views {
 			Filters:               map[int]*regexp.Regexp{},
 			NotRecordable:         true,
 		},
+		"recovery": {
+			Name:               "recovery",
+			MinRequiredVersion: query.PostgresV19,
+			QueryTmpl:          query.PgStatRecoveryPG19,
+			DiffIntvl:          [2]int{0, 0},
+			Ncols:              10,
+			OrderKey:           0,
+			OrderDesc:          true,
+			ColsWidth:          map[int]int{},
+			Msg:                "Show recovery statistics (visible in recovery with pg_read_all_stats)",
+			Filters:            map[int]*regexp.Regexp{},
+			NotRecordable:      true,
+		},
 		"stat_io": {
 			Name:               "stat_io",
 			MinRequiredVersion: query.PostgresV16,
@@ -461,6 +474,9 @@ func (v Views) Configure(opts query.Options) error {
 			v[k] = view
 		case "subscription":
 			view.QueryTmpl, view.Ncols, view.DiffIntvl = query.SelectStatSubscriptionStatsQuery(opts.Version)
+			v[k] = view
+		case "recovery":
+			view.QueryTmpl, view.Ncols, view.DiffIntvl = query.SelectStatRecoveryQuery(opts.Version)
 			v[k] = view
 		case "stat_io":
 			view.QueryTmpl, view.Ncols, view.DiffIntvl = query.SelectStatIOQuery(opts.Version)
