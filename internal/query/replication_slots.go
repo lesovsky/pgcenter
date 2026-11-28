@@ -29,13 +29,39 @@ const (
 		"FROM pg_replication_slots s " +
 		"LEFT JOIN pg_stat_replication_slots ss ON s.slot_name = ss.slot_name " +
 		`ORDER BY "retained,KiB" DESC NULLS LAST`
+
+	// PgStatReplicationSlotsPG19 extends the numeric diff block with memory and slot-sync counters.
+	// The trailing age/reason fields stay outside the diff interval and preserve NULLs.
+	PgStatReplicationSlotsPG19 = "SELECT s.slot_name AS slot_name, " +
+		"s.slot_type AS slot_type, " +
+		"s.active::text AS active, " +
+		"s.wal_status AS wal_status, " +
+		`({{.WalFunction1}}({{.WalFunction2}}(), s.restart_lsn) / 1024)::bigint AS "retained,KiB", ` +
+		`(s.safe_wal_size / 1024)::bigint AS "safe,KiB", ` +
+		"coalesce(ss.spill_txns, 0) AS spill_txns, " +
+		"coalesce(ss.spill_count, 0) AS spill_count, " +
+		`(coalesce(ss.spill_bytes, 0) / 1024)::bigint AS "spill,KiB", ` +
+		"coalesce(ss.stream_txns, 0) AS stream_txns, " +
+		"coalesce(ss.stream_count, 0) AS stream_count, " +
+		`(coalesce(ss.stream_bytes, 0) / 1024)::bigint AS "stream,KiB", ` +
+		"coalesce(ss.total_txns, 0) AS total_txns, " +
+		`(coalesce(ss.total_bytes, 0) / 1024)::bigint AS "total,KiB", ` +
+		"coalesce(ss.mem_exceeded_count, 0) AS mem_exceeded, " +
+		"coalesce(ss.slotsync_skip_count, 0) AS slotsync_skips, " +
+		"date_trunc('seconds', now() - ss.slotsync_last_skip)::text AS skip_age, " +
+		"s.slotsync_skip_reason AS skip_reason, " +
+		"date_trunc('seconds', now() - ss.stats_reset)::text AS stats_age " +
+		"FROM pg_replication_slots s " +
+		"LEFT JOIN pg_stat_replication_slots ss ON s.slot_name = ss.slot_name " +
+		`ORDER BY "retained,KiB" DESC NULLS LAST`
 )
 
 // SelectStatReplicationSlotsQuery returns the query, column count and diff interval for replication
-// slots statistics. The chosen pg_replication_slots subset and pg_stat_replication_slots are
-// schema-stable on PG 14-18, so a single version-independent query is returned and no version branch
-// is needed; the unused version parameter is named _ (revive) and kept for signature symmetry with
-// SelectStatBgwriterQuery and as an extension point if conflicting/invalidation_reason are added later.
-func SelectStatReplicationSlotsQuery(_ int) (string, int, [2]int) {
+// slots statistics. PG 14-18 retain the legacy 15-column layout; PG 19 adds two counters and three
+// trailing snapshot fields, with stats_age remaining last.
+func SelectStatReplicationSlotsQuery(version int) (string, int, [2]int) {
+	if version >= PostgresV19 {
+		return PgStatReplicationSlotsPG19, 19, [2]int{6, 15}
+	}
 	return PgStatReplicationSlots, 15, [2]int{6, 13}
 }
