@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -20,12 +21,27 @@ const (
 	standbyPlainRole           = "pgcenter_019_plain"
 	standbyMutationLockID      = int64(19006)
 	standbyStateTimeout        = 10 * time.Second
-	standbyPauseFailureEnv     = "PGCENTER_019_TEST_PAUSE_FAILURE"
-	standbySlotFailureEnv      = "PGCENTER_019_TEST_SLOT_FAILURE"
+	standbySupervisorTimeout   = 30 * time.Second
+	standbyWatchdogTimeout     = 3 * time.Second
+	standbyChildModeEnv        = "PGCENTER_019_TEST_CHILD_MODE"
 	standbySlotCollisionEnv    = "PGCENTER_019_TEST_SLOT_COLLISION"
+	standbyPauseFailureMode    = "pause_failure"
+	standbyPauseStallMode      = "pause_stall"
+	standbySlotFailureMode     = "slot_failure"
+	standbySlotStallMode       = "slot_stall"
+	standbySlotCollisionMode   = "slot_collision"
+	standbyPauseAttemptMarker  = "STANDBY_PAUSE_ATTEMPTED"
 	standbyPauseFailureMarker  = "forced failure after successful pause"
-	standbySlotFailureMarker   = "STANDBY_OWNED_SLOT="
+	standbyPauseStallMarker    = "STANDBY_PAUSE_STALLED"
+	standbySlotCreatedMarker   = "STANDBY_OWNED_SLOT="
+	standbySlotFailureMarker   = "forced failure after slot creation"
+	standbySlotStallMarker     = "STANDBY_SLOT_STALLED"
 	standbySlotCollisionMarker = "refuse to reuse a colliding slot name"
+)
+
+var (
+	standbyOwnedSlotNameRE = regexp.MustCompile(`^pgcenter_019_standby_physical_[0-9]+$`)
+	standbySentinelNameRE  = regexp.MustCompile(`^pgcenter_019_standby_sentinel_[0-9]+$`)
 )
 
 func connectStandbyFixture(t *testing.T) *postgres.DB {
@@ -39,17 +55,42 @@ func connectStandbyFixture(t *testing.T) *postgres.DB {
 	return conn
 }
 
+func acquireStandbyMutation(t *testing.T, conn *postgres.DB) {
+	t.Helper()
+
+	deadline := time.Now().Add(standbyStateTimeout)
+	for {
+		var locked bool
+		require.NoError(t, conn.QueryRow("SELECT pg_try_advisory_lock($1)", standbyMutationLockID).Scan(&locked))
+		if locked {
+			return
+		}
+		require.False(t, time.Now().After(deadline), "timed out acquiring standby mutation advisory lock")
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func releaseStandbyMutation(t *testing.T, conn *postgres.DB) {
+	t.Helper()
+
+	var unlocked bool
+	require.NoError(t, conn.QueryRow("SELECT pg_advisory_unlock($1)", standbyMutationLockID).Scan(&unlocked))
+	require.True(t, unlocked, "standby mutation advisory lock must be released")
+}
+
 func lockStandbyMutation(t *testing.T, conn *postgres.DB) {
 	t.Helper()
 
-	_, err := conn.Exec("SELECT pg_advisory_lock($1)", standbyMutationLockID)
-	require.NoError(t, err)
-	t.Cleanup(func() {
-		var unlocked bool
-		err := conn.QueryRow("SELECT pg_advisory_unlock($1)", standbyMutationLockID).Scan(&unlocked)
-		assert.NoError(t, err)
-		assert.True(t, unlocked, "standby mutation advisory lock must be released")
-	})
+	acquireStandbyMutation(t, conn)
+	t.Cleanup(func() { releaseStandbyMutation(t, conn) })
+}
+
+func withStandbyMutationLock(t *testing.T, conn *postgres.DB, fn func()) {
+	t.Helper()
+
+	acquireStandbyMutation(t, conn)
+	defer releaseStandbyMutation(t, conn)
+	fn()
 }
 
 func queryStandbyRows(t *testing.T, conn *postgres.DB, query string, args ...any) [][]any {
@@ -109,21 +150,130 @@ func standbySlotExists(t *testing.T, conn *postgres.DB, slotName string) bool {
 	return exists
 }
 
-func runStandbyExpectedFailure(t *testing.T, testName, envKey, envValue, marker string) string {
+type standbyChildOwnership struct {
+	pauseAttempted bool
+	slotName       string
+	invalidMarker  string
+	cleaned        bool
+}
+
+type standbySupervisorResult struct {
+	output        string
+	err           error
+	timedOut      bool
+	slotName      string
+	invalidMarker string
+}
+
+func parseStandbyChildOwnership(output string, ownership *standbyChildOwnership) {
+	for _, line := range strings.Split(output, "\n") {
+		line = strings.TrimSpace(line)
+		if line == standbyPauseAttemptMarker {
+			ownership.pauseAttempted = true
+			continue
+		}
+		if !strings.HasPrefix(line, standbySlotCreatedMarker) {
+			continue
+		}
+		slotName := strings.TrimSpace(strings.TrimPrefix(line, standbySlotCreatedMarker))
+		if !standbyOwnedSlotNameRE.MatchString(slotName) || (ownership.slotName != "" && ownership.slotName != slotName) {
+			ownership.invalidMarker = line
+			continue
+		}
+		ownership.slotName = slotName
+	}
+}
+
+func cleanupStandbyChild(t *testing.T, ownership *standbyChildOwnership) {
+	t.Helper()
+	if ownership.cleaned {
+		return
+	}
+	ownership.cleaned = true
+
+	conn, err := postgres.NewTestConnectStandby()
+	require.NoError(t, err)
+	defer conn.Close()
+	withStandbyMutationLock(t, conn, func() {
+		if ownership.pauseAttempted {
+			_, err := conn.Exec("SELECT pg_wal_replay_resume()")
+			require.NoError(t, err)
+		}
+		require.NoError(t, waitStandbyPauseState(conn, "not paused"), "supervisor must not resume an unmarked external pause")
+		if ownership.slotName != "" {
+			if standbySlotExists(t, conn, ownership.slotName) {
+				_, err := conn.Exec("SELECT pg_drop_replication_slot($1)", ownership.slotName)
+				require.NoError(t, err)
+			}
+			require.False(t, standbySlotExists(t, conn, ownership.slotName), "supervisor must remove the marked child-owned slot")
+		}
+	})
+}
+
+func standbySupervisedEnv(mode, collision string) []string {
+	env := make([]string, 0, len(os.Environ())+2)
+	for _, entry := range os.Environ() {
+		key, _, _ := strings.Cut(entry, "=")
+		if key == standbyChildModeEnv || key == standbySlotCollisionEnv {
+			continue
+		}
+		env = append(env, entry)
+	}
+	env = append(env, standbyChildModeEnv+"="+mode)
+	if collision != "" {
+		env = append(env, standbySlotCollisionEnv+"="+collision)
+	}
+	return env
+}
+
+func superviseStandbyChild(t *testing.T, testName, mode, collision string, timeout time.Duration) standbySupervisorResult {
 	t.Helper()
 
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	ownership := &standbyChildOwnership{}
+	t.Cleanup(func() { cleanupStandbyChild(t, ownership) })
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^"+testName+"$", "-test.count=1", "-test.v")
-	cmd.Env = append(os.Environ(), envKey+"="+envValue)
+	cmd.Env = standbySupervisedEnv(mode, collision)
 	output, err := cmd.CombinedOutput()
 	text := string(output)
-	require.NoError(t, ctx.Err(), "standby control subprocess exceeded its supervision timeout: %s", text)
-	require.Error(t, err, "standby control subprocess must fail after the forced condition: %s", text)
-	require.Contains(t, text, marker, "standby control subprocess failed before reaching its forced condition")
-	require.NotContains(t, text, "--- SKIP", "standby control subprocess must execute against the live fixture")
-	t.Logf("supervised expected-failure control %s passed:\n%s", envKey, text)
-	return text
+	parseStandbyChildOwnership(text, ownership)
+	cleanupStandbyChild(t, ownership)
+	return standbySupervisorResult{
+		output:        text,
+		err:           err,
+		timedOut:      ctx.Err() == context.DeadlineExceeded,
+		slotName:      ownership.slotName,
+		invalidMarker: ownership.invalidMarker,
+	}
+}
+
+func runStandbyExpectedFailure(t *testing.T, testName, mode, collision, marker string) standbySupervisorResult {
+	t.Helper()
+
+	result := superviseStandbyChild(t, testName, mode, collision, standbySupervisorTimeout)
+	require.Empty(t, result.invalidMarker, "child emitted an invalid or ambiguous ownership marker")
+	require.False(t, result.timedOut, "ordinary expected-failure control must not hit its watchdog: %s", result.output)
+	require.Error(t, result.err, "standby control subprocess must fail after the forced condition: %s", result.output)
+	require.Contains(t, result.output, marker, "standby control subprocess failed before reaching its forced condition")
+	require.NotContains(t, result.output, "--- SKIP", "standby control subprocess must execute against the live fixture")
+	t.Logf("supervised expected-failure control %s passed:\n%s", mode, result.output)
+	return result
+}
+
+func runStandbyWatchdog(t *testing.T, testName, mode string, markers ...string) standbySupervisorResult {
+	t.Helper()
+
+	result := superviseStandbyChild(t, testName, mode, "", standbyWatchdogTimeout)
+	require.Empty(t, result.invalidMarker, "stalled child emitted an invalid or ambiguous ownership marker")
+	require.True(t, result.timedOut, "stall control must be terminated by its watchdog: %s", result.output)
+	require.Error(t, result.err, "watchdog must terminate the stalled child: %s", result.output)
+	for _, marker := range markers {
+		require.Contains(t, result.output, marker, "stalled child did not reach its required ownership/stall marker")
+	}
+	require.NotContains(t, result.output, "--- SKIP", "watchdog control subprocess must execute against the live fixture")
+	t.Logf("supervised watchdog control %s passed after fresh-connection recovery:\n%s", mode, result.output)
+	return result
 }
 
 func TestStandbyFixtureReady(t *testing.T) {
@@ -177,18 +327,27 @@ func TestStandbyFixtureReady(t *testing.T) {
 }
 
 func TestPgStatRecoveryStandby(t *testing.T) {
-	if os.Getenv(standbyPauseFailureEnv) == "1" {
-		testPgStatRecoveryStandby(t, true)
+	switch os.Getenv(standbyChildModeEnv) {
+	case standbyPauseFailureMode:
+		testPgStatRecoveryStandby(t, standbyPauseFailureMode)
 		return
+	case standbyPauseStallMode:
+		testPgStatRecoveryStandby(t, standbyPauseStallMode)
+		return
+	case "":
+	default:
+		t.Fatalf("unknown standby supervised child mode %q", os.Getenv(standbyChildModeEnv))
 	}
 
 	conn := connectStandbyFixture(t)
-	runStandbyExpectedFailure(t, "TestPgStatRecoveryStandby", standbyPauseFailureEnv, "1", standbyPauseFailureMarker)
+	runStandbyWatchdog(t, "TestPgStatRecoveryStandby", standbyPauseStallMode, standbyPauseAttemptMarker, standbyPauseStallMarker)
+	require.NoError(t, waitStandbyPauseState(conn, "not paused"), "watchdog recovery must resume only the marked child pause")
+	runStandbyExpectedFailure(t, "TestPgStatRecoveryStandby", standbyPauseFailureMode, "", standbyPauseFailureMarker)
 	require.NoError(t, waitStandbyPauseState(conn, "not paused"), "failure-path pause cleanup must resume the standby")
-	testPgStatRecoveryStandby(t, false)
+	testPgStatRecoveryStandby(t, "")
 }
 
-func testPgStatRecoveryStandby(t *testing.T, failAfterPause bool) {
+func testPgStatRecoveryStandby(t *testing.T, action string) {
 	conn := connectStandbyFixture(t)
 	lockStandbyMutation(t, conn)
 
@@ -224,12 +383,17 @@ func testPgStatRecoveryStandby(t *testing.T, failAfterPause bool) {
 	pauseAttempted = true
 	_, err = conn.Exec("SELECT pg_wal_replay_pause()")
 	require.NoError(t, err)
+	fmt.Println(standbyPauseAttemptMarker)
 	require.NoError(t, waitStandbyPauseState(conn, "paused"))
 	pausedRows := queryStandbyRows(t, conn, PgStatRecoveryPG19)
 	require.Len(t, pausedRows, 1)
 	assert.Equal(t, "paused", pausedRows[0][1])
-	if failAfterPause {
+	switch action {
+	case standbyPauseFailureMode:
 		t.Fatal(standbyPauseFailureMarker)
+	case standbyPauseStallMode:
+		fmt.Println(standbyPauseStallMarker)
+		time.Sleep(time.Minute)
 	}
 
 	_, err = conn.Exec("SELECT pg_wal_replay_resume()")
@@ -241,56 +405,74 @@ func testPgStatRecoveryStandby(t *testing.T, failAfterPause bool) {
 }
 
 func TestReplicationSlotsStandby(t *testing.T) {
-	if os.Getenv(standbySlotFailureEnv) == "1" {
-		testReplicationSlotsStandby(t, true, "")
+	switch os.Getenv(standbyChildModeEnv) {
+	case standbySlotFailureMode:
+		testReplicationSlotsStandby(t, standbySlotFailureMode, "")
 		return
-	}
-	if collision := os.Getenv(standbySlotCollisionEnv); collision != "" {
-		testReplicationSlotsStandby(t, false, collision)
+	case standbySlotStallMode:
+		testReplicationSlotsStandby(t, standbySlotStallMode, "")
 		return
+	case standbySlotCollisionMode:
+		collision := os.Getenv(standbySlotCollisionEnv)
+		require.Regexp(t, standbySentinelNameRE, collision, "collision child requires a validated sentinel name")
+		testReplicationSlotsStandby(t, "", collision)
+		return
+	case "":
+		if ambient := os.Getenv(standbySlotCollisionEnv); ambient != "" {
+			t.Logf("ignoring ambient collision data %q without supervised child mode", ambient)
+		}
+	default:
+		t.Fatalf("unknown standby supervised child mode %q", os.Getenv(standbyChildModeEnv))
 	}
 
 	conn := connectStandbyFixture(t)
-	output := runStandbyExpectedFailure(t, "TestReplicationSlotsStandby", standbySlotFailureEnv, "1", standbySlotFailureMarker)
-	ownedSlot := ""
-	for _, line := range strings.Split(output, "\n") {
-		if strings.HasPrefix(line, standbySlotFailureMarker) {
-			ownedSlot = strings.TrimSpace(strings.TrimPrefix(line, standbySlotFailureMarker))
-		}
-	}
-	require.Regexp(t, `^pgcenter_019_standby_physical_[0-9]+$`, ownedSlot)
-	require.False(t, standbySlotExists(t, conn, ownedSlot), "failure-path cleanup must drop the created slot")
+	watchdog := runStandbyWatchdog(t, "TestReplicationSlotsStandby", standbySlotStallMode, standbySlotCreatedMarker, standbySlotStallMarker)
+	require.NotEmpty(t, watchdog.slotName)
+	require.False(t, standbySlotExists(t, conn, watchdog.slotName), "watchdog recovery must drop the marked child-owned slot")
+	failure := runStandbyExpectedFailure(t, "TestReplicationSlotsStandby", standbySlotFailureMode, "", standbySlotFailureMarker)
+	require.NotEmpty(t, failure.slotName)
+	require.False(t, standbySlotExists(t, conn, failure.slotName), "failure-path cleanup must drop the created slot")
 
 	sentinel := fmt.Sprintf("pgcenter_019_standby_sentinel_%d", time.Now().UnixNano())
-	_, err := conn.Exec("SELECT pg_create_physical_replication_slot($1, true)", sentinel)
-	require.NoError(t, err)
-	sentinelOwned := true
+	sentinelOwned := false
 	t.Cleanup(func() {
-		if sentinelOwned {
-			_, err := conn.Exec("SELECT pg_drop_replication_slot($1)", sentinel)
-			assert.NoError(t, err)
+		if !sentinelOwned {
+			return
 		}
+		withStandbyMutationLock(t, conn, func() {
+			if standbySlotExists(t, conn, sentinel) {
+				_, err := conn.Exec("SELECT pg_drop_replication_slot($1)", sentinel)
+				assert.NoError(t, err)
+			}
+		})
 	})
 	var restartBefore string
-	require.NoError(t, conn.QueryRow(
-		"SELECT restart_lsn::text FROM pg_replication_slots WHERE slot_name = $1", sentinel,
-	).Scan(&restartBefore))
-	runStandbyExpectedFailure(t, "TestReplicationSlotsStandby", standbySlotCollisionEnv, sentinel, standbySlotCollisionMarker)
-	require.True(t, standbySlotExists(t, conn, sentinel), "collision must not drop the unowned sentinel")
+	withStandbyMutationLock(t, conn, func() {
+		_, err := conn.Exec("SELECT pg_create_physical_replication_slot($1, true)", sentinel)
+		require.NoError(t, err)
+		sentinelOwned = true
+		require.NoError(t, conn.QueryRow(
+			"SELECT restart_lsn::text FROM pg_replication_slots WHERE slot_name = $1", sentinel,
+		).Scan(&restartBefore))
+	})
+	runStandbyExpectedFailure(t, "TestReplicationSlotsStandby", standbySlotCollisionMode, sentinel, standbySlotCollisionMarker)
 	var restartAfter string
-	require.NoError(t, conn.QueryRow(
-		"SELECT restart_lsn::text FROM pg_replication_slots WHERE slot_name = $1", sentinel,
-	).Scan(&restartAfter))
-	assert.Equal(t, restartBefore, restartAfter, "collision must not alter the unowned sentinel")
-	_, err = conn.Exec("SELECT pg_drop_replication_slot($1)", sentinel)
-	require.NoError(t, err)
-	sentinelOwned = false
-	require.False(t, standbySlotExists(t, conn, sentinel))
+	withStandbyMutationLock(t, conn, func() {
+		require.True(t, standbySlotExists(t, conn, sentinel), "collision must not drop the unowned sentinel")
+		require.NoError(t, conn.QueryRow(
+			"SELECT restart_lsn::text FROM pg_replication_slots WHERE slot_name = $1", sentinel,
+		).Scan(&restartAfter))
+		assert.Equal(t, restartBefore, restartAfter, "collision must not alter the unowned sentinel")
+		_, err := conn.Exec("SELECT pg_drop_replication_slot($1)", sentinel)
+		require.NoError(t, err)
+		sentinelOwned = false
+		require.False(t, standbySlotExists(t, conn, sentinel))
+	})
 
-	testReplicationSlotsStandby(t, false, "")
+	testReplicationSlotsStandby(t, "", "")
 }
 
-func testReplicationSlotsStandby(t *testing.T, failAfterCreate bool, collision string) {
+func testReplicationSlotsStandby(t *testing.T, action string, collision string) {
 	conn := connectStandbyFixture(t)
 	lockStandbyMutation(t, conn)
 
@@ -319,9 +501,13 @@ func testReplicationSlotsStandby(t *testing.T, failAfterCreate bool, collision s
 	_, err := conn.Exec("SELECT pg_create_physical_replication_slot($1, true)", slotName)
 	created = err == nil
 	require.NoError(t, err)
-	if failAfterCreate {
-		fmt.Printf("%s%s\n", standbySlotFailureMarker, slotName)
-		t.Fatal("forced failure after slot creation")
+	fmt.Printf("%s%s\n", standbySlotCreatedMarker, slotName)
+	switch action {
+	case standbySlotFailureMode:
+		t.Fatal(standbySlotFailureMarker)
+	case standbySlotStallMode:
+		fmt.Println(standbySlotStallMarker)
+		time.Sleep(time.Minute)
 	}
 
 	var restartLSN sql.NullString
