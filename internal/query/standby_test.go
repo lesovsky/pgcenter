@@ -1,8 +1,12 @@
 package query
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
+	"os"
+	"os/exec"
+	"strings"
 	"testing"
 	"time"
 
@@ -12,10 +16,16 @@ import (
 )
 
 const (
-	standbyMonitorRole    = "pgcenter_019_monitor"
-	standbyPlainRole      = "pgcenter_019_plain"
-	standbyMutationLockID = int64(19006)
-	standbyStateTimeout   = 10 * time.Second
+	standbyMonitorRole         = "pgcenter_019_monitor"
+	standbyPlainRole           = "pgcenter_019_plain"
+	standbyMutationLockID      = int64(19006)
+	standbyStateTimeout        = 10 * time.Second
+	standbyPauseFailureEnv     = "PGCENTER_019_TEST_PAUSE_FAILURE"
+	standbySlotFailureEnv      = "PGCENTER_019_TEST_SLOT_FAILURE"
+	standbySlotCollisionEnv    = "PGCENTER_019_TEST_SLOT_COLLISION"
+	standbyPauseFailureMarker  = "forced failure after successful pause"
+	standbySlotFailureMarker   = "STANDBY_OWNED_SLOT="
+	standbySlotCollisionMarker = "refuse to reuse a colliding slot name"
 )
 
 func connectStandbyFixture(t *testing.T) *postgres.DB {
@@ -99,6 +109,23 @@ func standbySlotExists(t *testing.T, conn *postgres.DB, slotName string) bool {
 	return exists
 }
 
+func runStandbyExpectedFailure(t *testing.T, testName, envKey, envValue, marker string) string {
+	t.Helper()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^"+testName+"$", "-test.count=1", "-test.v")
+	cmd.Env = append(os.Environ(), envKey+"="+envValue)
+	output, err := cmd.CombinedOutput()
+	text := string(output)
+	require.NoError(t, ctx.Err(), "standby control subprocess exceeded its supervision timeout: %s", text)
+	require.Error(t, err, "standby control subprocess must fail after the forced condition: %s", text)
+	require.Contains(t, text, marker, "standby control subprocess failed before reaching its forced condition")
+	require.NotContains(t, text, "--- SKIP", "standby control subprocess must execute against the live fixture")
+	t.Logf("supervised expected-failure control %s passed:\n%s", envKey, text)
+	return text
+}
+
 func TestStandbyFixtureReady(t *testing.T) {
 	conn := connectStandbyFixture(t)
 	assert.Equal(t, "127.0.0.1", conn.Config.Config.Host)
@@ -150,6 +177,18 @@ func TestStandbyFixtureReady(t *testing.T) {
 }
 
 func TestPgStatRecoveryStandby(t *testing.T) {
+	if os.Getenv(standbyPauseFailureEnv) == "1" {
+		testPgStatRecoveryStandby(t, true)
+		return
+	}
+
+	conn := connectStandbyFixture(t)
+	runStandbyExpectedFailure(t, "TestPgStatRecoveryStandby", standbyPauseFailureEnv, "1", standbyPauseFailureMarker)
+	require.NoError(t, waitStandbyPauseState(conn, "not paused"), "failure-path pause cleanup must resume the standby")
+	testPgStatRecoveryStandby(t, false)
+}
+
+func testPgStatRecoveryStandby(t *testing.T, failAfterPause bool) {
 	conn := connectStandbyFixture(t)
 	lockStandbyMutation(t, conn)
 
@@ -189,6 +228,9 @@ func TestPgStatRecoveryStandby(t *testing.T) {
 	pausedRows := queryStandbyRows(t, conn, PgStatRecoveryPG19)
 	require.Len(t, pausedRows, 1)
 	assert.Equal(t, "paused", pausedRows[0][1])
+	if failAfterPause {
+		t.Fatal(standbyPauseFailureMarker)
+	}
 
 	_, err = conn.Exec("SELECT pg_wal_replay_resume()")
 	require.NoError(t, err)
@@ -199,10 +241,63 @@ func TestPgStatRecoveryStandby(t *testing.T) {
 }
 
 func TestReplicationSlotsStandby(t *testing.T) {
+	if os.Getenv(standbySlotFailureEnv) == "1" {
+		testReplicationSlotsStandby(t, true, "")
+		return
+	}
+	if collision := os.Getenv(standbySlotCollisionEnv); collision != "" {
+		testReplicationSlotsStandby(t, false, collision)
+		return
+	}
+
+	conn := connectStandbyFixture(t)
+	output := runStandbyExpectedFailure(t, "TestReplicationSlotsStandby", standbySlotFailureEnv, "1", standbySlotFailureMarker)
+	ownedSlot := ""
+	for _, line := range strings.Split(output, "\n") {
+		if strings.HasPrefix(line, standbySlotFailureMarker) {
+			ownedSlot = strings.TrimSpace(strings.TrimPrefix(line, standbySlotFailureMarker))
+		}
+	}
+	require.Regexp(t, `^pgcenter_019_standby_physical_[0-9]+$`, ownedSlot)
+	require.False(t, standbySlotExists(t, conn, ownedSlot), "failure-path cleanup must drop the created slot")
+
+	sentinel := fmt.Sprintf("pgcenter_019_standby_sentinel_%d", time.Now().UnixNano())
+	_, err := conn.Exec("SELECT pg_create_physical_replication_slot($1, true)", sentinel)
+	require.NoError(t, err)
+	sentinelOwned := true
+	t.Cleanup(func() {
+		if sentinelOwned {
+			_, err := conn.Exec("SELECT pg_drop_replication_slot($1)", sentinel)
+			assert.NoError(t, err)
+		}
+	})
+	var restartBefore string
+	require.NoError(t, conn.QueryRow(
+		"SELECT restart_lsn::text FROM pg_replication_slots WHERE slot_name = $1", sentinel,
+	).Scan(&restartBefore))
+	runStandbyExpectedFailure(t, "TestReplicationSlotsStandby", standbySlotCollisionEnv, sentinel, standbySlotCollisionMarker)
+	require.True(t, standbySlotExists(t, conn, sentinel), "collision must not drop the unowned sentinel")
+	var restartAfter string
+	require.NoError(t, conn.QueryRow(
+		"SELECT restart_lsn::text FROM pg_replication_slots WHERE slot_name = $1", sentinel,
+	).Scan(&restartAfter))
+	assert.Equal(t, restartBefore, restartAfter, "collision must not alter the unowned sentinel")
+	_, err = conn.Exec("SELECT pg_drop_replication_slot($1)", sentinel)
+	require.NoError(t, err)
+	sentinelOwned = false
+	require.False(t, standbySlotExists(t, conn, sentinel))
+
+	testReplicationSlotsStandby(t, false, "")
+}
+
+func testReplicationSlotsStandby(t *testing.T, failAfterCreate bool, collision string) {
 	conn := connectStandbyFixture(t)
 	lockStandbyMutation(t, conn)
 
-	slotName := fmt.Sprintf("pgcenter_019_standby_physical_%d", time.Now().UnixNano())
+	slotName := collision
+	if slotName == "" {
+		slotName = fmt.Sprintf("pgcenter_019_standby_physical_%d", time.Now().UnixNano())
+	}
 	created := false
 	t.Cleanup(func() {
 		if !created {
@@ -224,6 +319,10 @@ func TestReplicationSlotsStandby(t *testing.T) {
 	_, err := conn.Exec("SELECT pg_create_physical_replication_slot($1, true)", slotName)
 	created = err == nil
 	require.NoError(t, err)
+	if failAfterCreate {
+		fmt.Printf("%s%s\n", standbySlotFailureMarker, slotName)
+		t.Fatal("forced failure after slot creation")
+	}
 
 	var restartLSN sql.NullString
 	require.NoError(t, conn.QueryRow(
