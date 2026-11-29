@@ -1,0 +1,145 @@
+{
+  "reviewer": "dev-code-reviewer",
+  "mode": "task",
+  "round": 1,
+  "status": "changes_required",
+  "verdict": "changes_required",
+  "summary": "The uncommitted workflow changes correctly implement the static Decision 9 contract: both test jobs use the identical approved 0.0.12 tag@digest, both contain the exact anchored four-test race command, the new docker-smoke jobs run on the Ubuntu host with the exact production build/version commands, and release needs both test and docker-smoke. Existing lint, vulnerability, race-test, build, install, and E2E steps are structurally unchanged. However, the sanitized infrastructure evidence is rejected by both frozen registry and apt validators, so it is not usable as the required machine-checkable SC-7/SC-8 evidence. CI is honestly marked pending; no full-CI, named-PASS, same-run Docker, or task-completion claim is supported yet.",
+  "selection": {
+    "model": "inherited-model",
+    "selection_mode": "inherited-model",
+    "requested_reviewer_tier": "strong",
+    "requested_tier": "strong",
+    "routing_claim": "none",
+    "dynamic_routing_claim": false
+  },
+  "reviewed_range": {
+    "base": "9918026118893a5234e1053d6e1a7918ad3106b1",
+    "task_start": "9918026118893a5234e1053d6e1a7918ad3106b1",
+    "head": "9918026118893a5234e1053d6e1a7918ad3106b1",
+    "range": "9918026118893a5234e1053d6e1a7918ad3106b1...uncommitted-working-tree",
+    "project_root": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "worktree": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "uncommitted": true,
+    "changed_files": [
+      ".github/workflows/default.yml",
+      ".github/workflows/release.yml",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json"
+    ]
+  },
+  "finding_counts": {
+    "critical": 0,
+    "major": 2,
+    "minor": 0,
+    "total": 2
+  },
+  "blocking_themes": [
+    "Sanitized registry evidence is rejected by the frozen registry validator.",
+    "Sanitized apt evidence is rejected by the frozen apt validator.",
+    "SC-7/SC-8 completion remains externally gated on the pending full CI run and named same-run evidence."
+  ],
+  "findings": [
+    {
+      "severity": "major",
+      "scope": "in_scope",
+      "category": "requirements",
+      "file": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json",
+      "line": 2,
+      "issue": "The sanitized registry evidence cannot be consumed by the frozen SC-7/SC-8 registry validator. The JSON stores image and digest in separate strings, while infrastructure.py registry requires the contiguous maintainer-published reference `lesovsky/pgcenter-testing:0.0.12@sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2` in the evidence text. Running the required validator against this artifact exits 1, so the saved evidence does not satisfy the machine-checkable publication gate even though the same reference is correctly present in both workflows.",
+      "verified": true,
+      "evidence": "Command: `python3 docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py registry --evidence docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json --digest sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2`. Output: `infrastructure evidence rejected: maintainer registry evidence does not contain the exact published tag@digest`; exit status 1. The workflow `pins` validator independently passes with this digest, isolating the failure to the evidence artifact.",
+      "recommendation": "Keep the frozen validator unchanged and add a sanitized exact `reference` field (or equivalent minimized raw excerpt) containing the complete `image@digest` string. Retain the existing boolean provenance fields if useful, rerun the frozen registry command against the final JSON, and record its PASS. Do not represent the current summary alone as accepted registry evidence."
+    },
+    {
+      "severity": "major",
+      "scope": "in_scope",
+      "category": "requirements",
+      "file": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json",
+      "line": 9,
+      "issue": "The sanitized apt evidence is likewise incompatible with the frozen SC-7/SC-8 apt validator. Its `postgresql_19_*` keys and friendly candidate fields do not contain the required literal package name `postgresql-19`, and the file has neither the validator's `postgresql-19:\\n...Candidate: ...` shape nor an accepted installation line. The validator therefore exits 1 before it can accept the stable candidate, despite the human-readable JSON showing a stable Jammy PGDG source and no beta source. This leaves AC-35/SC-8 without replayable minimized apt evidence.",
+      "verified": true,
+      "evidence": "Command: `python3 docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py apt --evidence docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json`. Output: `infrastructure evidence rejected: PG19 stable apt evidence is incomplete`; exit status 1. Direct JSON parsing succeeds, so this is a frozen evidence-contract mismatch rather than malformed JSON.",
+      "recommendation": "Preserve a minimized sanitized apt excerpt in the final artifact with the literal `postgresql-19` package name, `apt.postgresql.org`, the stable source, and either an `apt-cache policy`-style `postgresql-19:` / `Candidate: 19.0-2.pgdg22.04+1` block or an accepted installation line. Keep beta-source absence explicit, do not weaken or edit the frozen parser, and rerun its `apt` subcommand against the exact saved JSON until it passes."
+    }
+  ],
+  "coverage": {
+    "task": "019 Task 07 round-1 review of the actual uncommitted diff from task_start",
+    "requirements": [
+      "AC-34 static exact-filter coverage; external named CI PASS evidence remains pending",
+      "AC-35 workflow pins pass; saved registry/apt evidence fails frozen validation",
+      "AC-36 static full-gate composition and release dependencies pass; full same-run CI evidence remains pending",
+      "AC-38 documentation/deployment finalization remains outside this workflow-only delta and is not claimed"
+    ],
+    "technical_contracts": [
+      "Tech-spec Decision 9",
+      "SC-7 exact four named tests, digest binding, registry evidence, and saved CI log requirements",
+      "SC-8 stable apt evidence, full quality/E2E gate, host Docker build/version smoke, and release dependency requirements",
+      "Project Knowledge deployment.md release ordering and test-container contract",
+      "Project Knowledge patterns.md named-test/no-skip and honest-evidence guidance"
+    ],
+    "workflow_pins": "PASS. Both container references exactly equal `lesovsky/pgcenter-testing:0.0.12@sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2`; frozen classify reports feature mode with the same digest and frozen pins passes.",
+    "targeted_standby_step": "PASS statically. The separate step in each test job is byte-identical to the mandated verbose race command, including the anchored alternation and `-count=1`. All four filtered top-level functions exist in internal/query/standby_test.go. No CI RUN/PASS/no-SKIP result is claimed because CI is pending.",
+    "docker_smoke_job": "PASS statically. Both workflows define an independent `docker-smoke` job on `ubuntu-latest`, outside the test container, with checkout followed by exact `docker build --tag pgcenter:ci-smoke .` and `docker run --rm pgcenter:ci-smoke pgcenter --version` host commands. The explicit `pgcenter --version` argument is compatible with the production Dockerfile's CMD-only image contract.",
+    "release_dependencies": "PASS. The release job declares `needs: [test, docker-smoke]`, and the frozen release validator passes.",
+    "unchanged_quality_and_e2e": "PASS by baseline/current PyYAML structural comparison. Apart from the approved container pin and appended targeted step, every pre-existing test-job step is unchanged in both workflows, including make lint, govulncheck ./..., make test, make build, make install, and ./testing/e2e.sh. Normalizing only the approved pin/new jobs/targeted step/release needs makes each complete parsed workflow equal to its task-start counterpart.",
+    "evidence_honesty": "MIXED. JSON syntax is valid and `ci.status=pending` with `run_url=null` honestly avoids a false CI completion claim. Maintainer confirmation and registry verification are consistent with the decisions log, but the sanitized file itself currently fails both frozen evidence consumers; local production Docker success reported by the coder is supplementary and is not represented here as same-run CI evidence.",
+    "acceptance_boundary": "OPEN. Static workflow correctness does not complete Task 07. A full green CI run on the exact digest must still supply all four named RUN/PASS results without corresponding SKIP, quality/E2E success, and same-run host Docker build/version success. The two evidence-format blockers must also be repaired before frozen SC-7/SC-8 can consume the saved artifact."
+  },
+  "verification": {
+    "commands": [
+      {
+        "command": "git diff --stat 9918026118893a5234e1053d6e1a7918ad3106b1 && git diff --name-status 9918026118893a5234e1053d6e1a7918ad3106b1 && git diff --no-ext-diff --unified=80 9918026118893a5234e1053d6e1a7918ad3106b1 -- .github/workflows/default.yml .github/workflows/release.yml",
+        "result": "PASS; COMPLETE ACTUAL DELTA INSPECTED",
+        "verified": true,
+        "evidence": "Only the two workflows have tracked edits: 33 insertions and 3 deletions total. The infrastructure evidence JSON is the sole untracked pre-report input. The diff contains exactly the two image-pin changes, two targeted steps, two host docker-smoke jobs, and release needs expansion."
+      },
+      {
+        "command": "python3 docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py classify --repo /home/lesovsky/Git/github.com/lesovsky/pgcenter && python3 docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py pins --repo /home/lesovsky/Git/github.com/lesovsky/pgcenter --digest sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2 && python3 docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py release --repo /home/lesovsky/Git/github.com/lesovsky/pgcenter",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Output: `feature sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2`, `workflow_pins=pass tag=0.0.12 targeted_step=exact`, and `release_dependencies=pass needs=test,docker-smoke`."
+      },
+      {
+        "command": "python3 docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py registry --evidence docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json --digest sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2",
+        "result": "FAIL; BLOCKER REPRODUCED",
+        "verified": true,
+        "evidence": "Exit status 1: `infrastructure evidence rejected: maintainer registry evidence does not contain the exact published tag@digest`."
+      },
+      {
+        "command": "python3 docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py apt --evidence docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json",
+        "result": "FAIL; BLOCKER REPRODUCED",
+        "verified": true,
+        "evidence": "Exit status 1: `infrastructure evidence rejected: PG19 stable apt evidence is incomplete`."
+      },
+      {
+        "command": "Read-only PyYAML structural assertions for both workflows and baseline/current job comparison; json.loads for the infrastructure evidence",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Both YAML files parse; exact test containers, host-only docker-smoke placement, exact commands, and release needs assertions pass. Existing test steps match task_start before the single appended targeted step, and normalized whole-workflow comparison finds no extra delta. Evidence JSON parses and its CI object is exactly status pending/run_url null."
+      },
+      {
+        "command": "git diff --check 9918026118893a5234e1053d6e1a7918ad3106b1",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "No whitespace errors were reported."
+      },
+      {
+        "command": "actionlint .github/workflows/default.yml .github/workflows/release.yml",
+        "result": "NOT_RUN_UNAVAILABLE",
+        "verified": false,
+        "evidence": "The actionlint executable is not installed in this review environment (exit 127). PyYAML parsing and structural assertions passed instead. Installing/providing actionlint and rerunning the command would add dedicated GitHub Actions lint confirmation; no tool installation or environment mutation was performed."
+      }
+    ],
+    "coder_reported_not_independently_rerun": [
+      "Local production `docker build --tag pgcenter:ci-smoke .` and `docker run --rm pgcenter:ci-smoke pgcenter --version` PASS are noted as coder-reported supplementary evidence, not independently rerun or treated as CI evidence.",
+      "Any registry/apt validator PASS obtained against separate raw temporary evidence does not make the final sanitized JSON pass; both frozen commands were independently run against the actual saved artifact and failed as recorded above.",
+      "Full CI and its named standby/Docker evidence were pending and were not invented or inferred."
+    ],
+    "limitations": [
+      "No push, publication, remote registry query, GitHub Actions trigger, or other outward action was performed.",
+      "No local Docker image/container was created or managed during this review; static command correctness was checked against the production Dockerfile and frozen workflow validators.",
+      "The full CI gate cannot be verified until an approved run exists; umbrella green alone would not satisfy the named-evidence contract."
+    ],
+    "workspace_safety": "No product, harness, workflow, task, status, decisions, or telemetry file was edited. No scratch files were created. Only this explicitly requested round-1 review report was written."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "image": "lesovsky/pgcenter-testing:0.0.12",
+  "digest": "sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2",
+  "publication": {
+    "maintainer_confirmed": true,
+    "registry_digest_verified": true
+  },
+  "apt": {
+    "postgresql_19_installed": "19.0-2.pgdg22.04+1",
+    "postgresql_19_candidate": "19.0-2.pgdg22.04+1",
+    "source": "deb [signed-by=/usr/share/keyrings/pgdg.gpg] https://apt.postgresql.org/pub/repos/apt jammy-pgdg main",
+    "beta_source_absent": true
+  },
+  "ci": {
+    "status": "pending",
+    "run_url": null
+  }
+}

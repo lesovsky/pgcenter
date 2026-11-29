@@ -1,0 +1,5 @@
+deb [signed-by=/usr/share/keyrings/pgdg.gpg] https://apt.postgresql.org/pub/repos/apt jammy-pgdg main
+postgresql-19:
+  Installed: 19.0-2.pgdg22.04+1
+  Candidate: 19.0-2.pgdg22.04+1
+beta_source_absent=true

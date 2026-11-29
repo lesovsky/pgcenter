@@ -6,7 +6,7 @@ on: push
 jobs:
   test:
     runs-on: ubuntu-latest
-    container: lesovsky/pgcenter-testing:0.0.11
+    container: lesovsky/pgcenter-testing:0.0.12@sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2
 
     steps:
       - name: Checkout code
@@ -79,3 +79,18 @@ jobs:
 
       - name: Run E2E tests
         run: ./testing/e2e.sh
+
+      - name: Run targeted standby tests
+        run: go test -race -v ./internal/query -run '^(TestStandbyFixtureReady|TestPgStatRecoveryStandby|TestReplicationSlotsStandby|TestOverviewReplicationStandby)$' -count=1
+
+  docker-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build --tag pgcenter:ci-smoke .
+
+      - name: Run Docker smoke test
+        run: docker run --rm pgcenter:ci-smoke pgcenter --version
