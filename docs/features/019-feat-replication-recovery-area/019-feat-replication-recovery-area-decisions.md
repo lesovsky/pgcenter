@@ -115,3 +115,13 @@ One entry per task or significant phase. Record outcomes and deviations, not cha
 **Tech debt:** None added. This is the feature's only permitted batch re-freeze; a second comparable harness failure requires manual owner review.
 **Proposed follow-ups:** None.
 **Verification:** `acceptance/runs/wave-4-r1/result.json` and `019-feat-replication-recovery-area-acceptance-triage-r2.json`. SC-2/SC-5/SC-6/SC-8/SC-10 passed; SC-8 is base-mode regression only and not publication/CI feature evidence. Task 06 host-network candidate positive control passed four named tests without SKIP.
+
+---
+
+## Phase: Owner-approved HARNESS-001 re-freeze
+
+**Summary:** Owner explicitly approved one batch harness re-freeze using in-container acceptance Go/PostgreSQL execution over the existing bridge network. The existing host Go toolchain and repository will be made available to the disposable fixture so acceptance clients share container loopback; host-side production record/report/tmux paths remain unchanged. Host networking was rejected for this machine because trust primary fixtures must not gain external exposure.
+**Deviations:** Harness-only network/client execution correction. No user-facing contract, product code, testing image or fixture configuration changes are authorized by this approval.
+**Tech debt:** None added.
+**Proposed follow-ups:** None.
+**Verification:** Pending harness-only commit, manifest regeneration, independent semantic review, complete pre-feature base revalidation and fresh feature QA. Previous runs remain preserved.
