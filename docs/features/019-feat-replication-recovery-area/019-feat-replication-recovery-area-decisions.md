@@ -165,3 +165,13 @@ One entry per task or significant phase. Record outcomes and deviations, not cha
 **Tech debt:** [020]/[034] remain active. Real nonzero subscription errors/conflicts, mem_exceeded, slot-sync skips and promotion were not induced; zero/NULL/synthetic evidence is not live fault coverage. Delta-only events remain visible only in their interval.
 **Proposed follow-ups:** None beyond approved tech-spec follow-ups and final manual SC-4/SC-9.
 **Verification:** `git diff --check`, local Markdown links, exact layouts, two workflow pins, four named standby PASS/no-SKIP and eight scripted scenario checks passed. Stale current beta/GA and old-image-tag sweep is clean. Round-2 code review approved with zero findings. Manual acceptance is explicitly pending.
+
+---
+
+## Phase: Whole-feature review and execution handoff
+
+**Summary:** All eight tasks across five waves are complete and reviewed. All eight scripted scenarios pass at `wave-5-r1`, including feature-mode SC-7/SC-8 on the published digest. Whole-feature code and security reviews approved `93275956c8cecbf9b36099fe1cffe9248b146852...896fc9cf7228643d43b80e103fbb3c8f27e0dea3` with zero implementation findings.
+**Deviations:** Owner-approved HARNESS-001 re-freeze moved acceptance Go/standby SQL clients into the fixture network namespace; product behavior is unchanged. Test-only standby supervision required an owner-authorized third fix before pre-cleanup assertions became discriminating. Task 06 enables PG19 `track_commit_timestamp` and includes fixture-only log/HBA corrections. Task 07 adds parser-compatible minimized evidence companions. Documentation corrects historical GA wording.
+**Tech debt:** [006]/[010]/[017] are Resolved with CI/registry evidence. [020]/[029]/[034]/[035] and approved hardening/event-depth limitations remain follow-ups; no shared renderer/sanitizer, general malformed-archive or report exit-code fix is claimed.
+**Proposed follow-ups:** Final manual SC-4/SC-9 and fresh-context freeze-qa; optional record/report retrofit, cumulative totals, induced logical-replication/memory/slot-sync faults, general archive/renderer/CI hardening remain outside this feature.
+**Verification:** `019-feat-replication-recovery-area-feature-code-review.json` and `019-feat-replication-recovery-area-feature-security-audit.json`, both approved with zero findings. Remote CI run `46253331370`, re-frozen base readiness and every task review are recorded. No acceptance containers or generated coverage files remain. Final QA was intentionally not run in this phase.

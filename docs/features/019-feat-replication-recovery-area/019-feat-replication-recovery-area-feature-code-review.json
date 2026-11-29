@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "dev-code-reviewer",
+  "feature": "019-feat-replication-recovery-area",
+  "mode": "feature",
+  "status": "approved",
+  "verdict": "approved",
+  "acceptance_status": "implementation_approved_final_acceptance_pending",
+  "summary": "The complete feature range is internally consistent with the approved user spec, tech spec, decomposition, and Project Knowledge. No in-scope implementation, test-quality, replay-security, cross-task, workflow, or documentation findings remain. All eight scripted scenarios pass in wave-5-r1 and the required published-image CI evidence is genuine. Manual SC-4 and SC-9 and the final freeze-qa run remain acceptance-owner follow-ups; they are not implementation findings and this verdict is not a claim of final feature acceptance.",
+  "selection_metadata": {
+    "selection": "inherited-model",
+    "requested_tier": "strong",
+    "routing_claim": false,
+    "final_qa_executed_by_this_review": false
+  },
+  "reviewed_range": {
+    "project_root": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "base": "93275956c8cecbf9b36099fe1cffe9248b146852",
+    "head": "896fc9cf7228643d43b80e103fbb3c8f27e0dea3",
+    "range": "93275956c8cecbf9b36099fe1cffe9248b146852...896fc9cf7228643d43b80e103fbb3c8f27e0dea3",
+    "scope": "complete diff, including production code, tests, acceptance harness and evidence, workflows, test image, documentation, task reviews, and Project Knowledge",
+    "ci_head": "81310f3d7aed862d9fda0f194e7fc6a8158a90e9",
+    "post_ci_delta": "81310f3d7aed862d9fda0f194e7fc6a8158a90e9..896fc9cf7228643d43b80e103fbb3c8f27e0dea3 contains documentation, review/acceptance evidence, and metadata only; no production code, test code, workflow, or test-image changes",
+    "working_tree_before_report": "clean"
+  },
+  "finding_counts": {
+    "total": 0,
+    "blocking": 0,
+    "critical": 0,
+    "major": 0,
+    "minor": 0,
+    "in_scope": 0,
+    "out_of_scope": 0
+  },
+  "findings": [],
+  "blockers": [],
+  "coverage": {
+    "specification": {
+      "verdict": "covered",
+      "details": "Inspected the approved user spec, tech spec, decomposition, decisions log, and current Project Knowledge architecture/patterns/deployment/project references. The PG18 subscription conflict boundary, live-only recordability contract, exact replay layouts, version-aware navigation, and loopback-only standby topology are consistent across those contracts and the implementation."
+    },
+    "task_reviews": [
+      {
+        "task": "01",
+        "reports_inspected": ["code round1"],
+        "final_verdict": "approved",
+        "coverage": "PG14-18 legacy replslots preservation; PG19 ordered fields, ten-counter deltas, zero-fill and NULL snapshots, retained-WAL ordering, real PG14-19 execution, and mutation controls."
+      },
+      {
+        "task": "02",
+        "reports_inspected": ["code round1"],
+        "final_verdict": "approved",
+        "coverage": "PG15-17/PG18/PG19 subscription layouts, subid identity across rename, ordinary-role reads, raw/delta secondary ordering, zero-row retention, and recording exclusion."
+      },
+      {
+        "task": "03",
+        "reports_inspected": ["code round1"],
+        "final_verdict": "approved",
+        "coverage": "Ten-field no-diff recovery query, primary empty visibility, deterministic every/all-NULL and boolean rendering, caption, registry gate, and live-only recording behavior."
+      },
+      {
+        "task": "04",
+        "reports_inspected": ["code round1", "security round1"],
+        "final_verdict": "approved",
+        "coverage": "Exact legacy/new replay lists, declared dimension and PG19+ checks before consumers, legacy override, boundary baseline/reset, name-based sort re-resolution, actual row order, controlled rejection, and describe text."
+      },
+      {
+        "task": "05",
+        "reports_inspected": ["code round1", "code round2"],
+        "final_verdict": "approved",
+        "coverage": "Version-aware o cycle, three-item O menu, disabled pause-preserving refusal, exactly-once captions, real keybindings/help, subscription filtering, and behavior-preserving callback rename."
+      },
+      {
+        "task": "06",
+        "reports_inspected": ["code rounds1-4", "security rounds1-4"],
+        "final_verdict": "approved",
+        "coverage": "Earlier cleanup and ambient-control findings were resolved. Final code and security rounds approve fail-closed standby readiness, stable image setup, loopback-only listener/HBA, serialized owned pause/slot mutation, collision refusal, ordinary pre-supervisor cleanup assertions, watchdog recovery, and four exact non-skipped tests."
+      },
+      {
+        "task": "07",
+        "reports_inspected": ["code rounds1-3", "security rounds1-2"],
+        "final_verdict": "approved",
+        "coverage": "Earlier evidence-format and missing-CI blockers were resolved. Final reviews approve identical digest pins, exact targeted steps, registry/stable-apt evidence, full same-run CI, Docker build/version smoke, and release dependencies."
+      },
+      {
+        "task": "08",
+        "reports_inspected": ["code rounds1-2"],
+        "final_verdict": "approved",
+        "coverage": "The stale current beta statement was corrected. Final documentation matches layouts, navigation, recordability, GA/stable image facts, standby endpoint, evidence-gated debt closures, inherited debts, and accepted coverage limits."
+      }
+    ],
+    "incremental_results": [
+      {
+        "run": "base-reFreeze-1",
+        "sha": "d0cab5367b2623e1bcdb62dd233b50ed36ca9e80",
+        "verdict": "ready",
+        "evidence": "readiness.json and result.json are clean and manifest-valid. Seven new scenarios stop at their exact approved feature-missing checkpoints after positive controls; base SC-8 passes the full pre-feature regression. The 17-input manifest has SHA-256 cbf87126705cb17d5f9ccbcccebb93845984bb75c539949c9048025ec0455cd3. Both independent HARNESS-001 semantic and final re-freeze reviews are approved with zero findings."
+      },
+      {
+        "run": "wave-3-r2",
+        "verdict": "eligible_pass",
+        "scenarios": ["SC-5", "SC-6", "SC-10"],
+        "evidence": "Inspected all three eligible logs and manifest.log. Record exclusions and retained replslots entries pass on PG14/PG19; old/new/bidirectional replay, requested sorts, invalid controls, and describe pass; deterministic recovery rendering passes."
+      },
+      {
+        "run": "wave-4-r2",
+        "sha": "a01dc5bc843ce91554510f7319f3ef51fb07bbc8",
+        "verdict": "eligible_pass_after_refreeze",
+        "scenarios": ["SC-1", "SC-2", "SC-3", "SC-5", "SC-6", "SC-10"],
+        "evidence": "All six eligible scenarios have exit=0, origin=pass, checkpoint=complete, contractValid=true. SC-7's missing digest is the expected then-noneligible external stop, and SC-8 is base-mode regression only. The final re-freeze review approves the run with zero findings."
+      },
+      {
+        "run": "wave-5-r1",
+        "sha": "43e0826c54a8d31e295e6b021928ad4aa3ff12c7",
+        "verdict": "all_scripted_pass",
+        "scenarios": ["SC-1", "SC-2", "SC-3", "SC-5", "SC-6", "SC-7", "SC-8", "SC-10"],
+        "evidence": "result.json is clean and manifest-valid; every scenario has exit=0, origin=pass, checkpoint=complete, contractValid=true. All eight logs and manifest.log were inspected. Feature SC-7 includes local and CI named standby evidence, registry/stable-apt checks, and final cleanup; feature SC-8 includes full-CI, release, registry/apt, production Docker build, and --version evidence."
+      }
+    ],
+    "scenario_matrix": [
+      {"scenario": "SC-1", "acceptance_criteria": "AC-1-AC-5", "status": "scripted_pass", "evidence": "wave-5-r1/SC-1.log; real PG14-19 selector/live checks plus real standby retained WAL"},
+      {"scenario": "SC-2", "acceptance_criteria": "AC-6-AC-12", "status": "scripted_pass", "evidence": "wave-5-r1/SC-2.log; five live versions, stable OID rename, ordinary role, synthetic deltas/ties, and terminal filtering"},
+      {"scenario": "SC-3", "acceptance_criteria": "AC-13-AC-15, AC-17", "status": "scripted_pass", "evidence": "wave-5-r1/SC-3.log; primary/monitor/plain visibility, pause/resume, and final resumed state"},
+      {"scenario": "SC-4", "acceptance_criteria": "AC-16, AC-18-AC-22", "status": "manual_pending", "evidence": "Implementation unit/navigation checks pass; final fresh-binary deterministic tmux verdict remains acceptance-owned"},
+      {"scenario": "SC-5", "acceptance_criteria": "AC-23-AC-24", "status": "scripted_pass", "evidence": "wave-5-r1/SC-5.log; sorted named exclusions and retained replslots recording on PG14/PG19"},
+      {"scenario": "SC-6", "acceptance_criteria": "AC-25-AC-30", "status": "scripted_pass", "evidence": "wave-5-r1/SC-6.log; old-only/new-only/mixed replay, all requested sorts, actual order/widths, invalid controls, and describe"},
+      {"scenario": "SC-7", "acceptance_criteria": "AC-5, AC-31-AC-34", "status": "scripted_pass", "evidence": "wave-5-r1/SC-7.log and run 46253331370; four named top-level RUN/PASS results with no SKIP"},
+      {"scenario": "SC-8", "acceptance_criteria": "AC-35-AC-36", "status": "scripted_pass", "evidence": "wave-5-r1/SC-8.log and run 46253331370; published digest, stable apt, full quality/E2E, same-run Docker smoke, and release dependencies"},
+      {"scenario": "SC-9", "acceptance_criteria": "AC-37-AC-40", "status": "manual_pending", "evidence": "Documentation was independently inspected for this review; formal final documentation acceptance remains acceptance-owned"},
+      {"scenario": "SC-10", "acceptance_criteria": "AC-14", "status": "scripted_pass", "evidence": "wave-5-r1/SC-10.log; nine deterministic rows cover every/all nullable fields and both booleans through the real renderer"}
+    ],
+    "implementation_consistency": {
+      "queries_and_layouts": "Replslots PG14-18 remains 15/{6,13}; PG19 is 19/{6,15}. Subscription is 5/{2,3}, 12/{2,10}, and 14/{2,12} at the corrected PG18/PG19 boundaries, with subid identity and opt-in subname tie ordering. Recovery is ten-field/{0,0} with nullable snapshots preserved.",
+      "navigation_and_recordability": "o/O behavior matches the version matrix, disabled choices do not send or lift pause, and successful paths emit one caption. subscription and recovery are excluded by NotRecordable before version filtering; replslots retains its group, tar prefix, and report -L surface.",
+      "replay_and_security": "Only exact ordered 15/19-name replslots layouts with matching declared dimensions are accepted; 19-name data requires PG19+ metadata. Legacy PG19 replay forces 15/{6,13}; boundaries discard old baselines/render/sort state and re-resolve -o by name. Invalid controls fail before row output without expanding into general debt [020].",
+      "standby_integrity": "The separate 22919 fixture is fail-closed, loopback-only, and does not alter primary endpoints. Ordinary failure observations occur before supervisor repair, watchdog recovery is ownership-gated, and CI evidence contains the required named non-skipped tests.",
+      "workflow_and_docs": "Both workflows use the same 0.0.12 tag@digest and exact race-enabled standby command. Docker smoke runs on the host and release needs both jobs. Current docs report GA/stable packages, recordability, navigation, replay limits, accepted sanitizer/width debts, and uninduced-event limitations without claiming final manual acceptance."
+    },
+    "approved_noncoverage": "Real nonzero subscription errors/conflicts, mem_exceeded, slot-sync skips, and promotion were not induced. Zero/NULL live fixtures and synthetic nonzero deltas are not represented as live fault coverage. General malformed-archive handling [020], shared terminal sanitization [029], late-width recomputation [035], and report exit-code debt [034] remain outside this feature's approved implementation scope."
+  },
+  "evidence_gaps": [
+    {
+      "id": "SC-4",
+      "kind": "manual_acceptance",
+      "status": "pending",
+      "implementation_finding": false,
+      "acceptance_blocking": true,
+      "required_action": "Acceptance owner must run the final fresh-build deterministic tmux navigation/caption/help checks on PG14, PG15/18, and PG19, including disabled selection while paused and the required narrow/master-A/B checks."
+    },
+    {
+      "id": "SC-9",
+      "kind": "manual_documentation_acceptance",
+      "status": "pending",
+      "implementation_finding": false,
+      "acceptance_blocking": true,
+      "required_action": "Acceptance owner must issue the formal final documentation verdict against the completed docs and preserved evidence."
+    },
+    {
+      "id": "final-freeze-qa",
+      "kind": "final_acceptance_run",
+      "status": "pending",
+      "implementation_finding": false,
+      "acceptance_blocking": true,
+      "required_action": "Run the frozen harness as the prescribed final feature-r1 with the 1200-second bound after all waves, and record the final feature acceptance verdict. wave-5-r1 is required incremental evidence but does not replace that final run."
+    }
+  ],
+  "follow_ups": [
+    "Complete manual SC-4 and SC-9 with the acceptance owner; do not treat their pending status as a product defect or as completed by this code review.",
+    "Run final freeze-qa/feature acceptance and preserve its result; this review deliberately did not run final QA.",
+    "Keep the approved nonzero-fault/promotion exclusions explicit in final acceptance and release documentation; any deeper live-fault testing is separate follow-up work, not missing implementation for feature 019."
+  ],
+  "verification": [
+    {
+      "command": "go test -race ./internal/stat ./internal/view ./report -run '^(TestAcceptanceSubscriptionSortFilter|TestSubscriptionAllLayoutDeltas|TestNew|TestNew_SubscriptionView|TestNew_RecoveryView|TestViews_ConfigureSubscription|TestViews_ConfigureRecovery|Test_app_doReport_ReplSlotsPG19SameLayout|Test_app_doReport_ReplSlotsPG19MixedSorts|Test_processData_ReplSlotsRejectsUnsupportedLayouts|Test_describeReplslotsPG19Fields)$' -count=1",
+      "verified": true,
+      "result": "PASS",
+      "evidence": "ok internal/stat 1.044s; ok internal/view 1.050s; ok report 1.100s. These tests exercise real deltas, raw/delta sort behavior, exact registry contracts, replay rows/order/widths, invalid-layout rejection, and describe behavior."
+    },
+    {
+      "command": "go test -race ./top -run '^(Test_replslotsNextView|Test_switchViewToReplicationCaption|Test_menuReplicationVersionLabels|Test_menuSelectReplication|Test_keybindingsReplication|Test_keybindingsReplicationOpensMenu|Test_keybindingsReplicationCycles|Test_helpTemplate_replicationNavigationEntry|Test_printStatData_subscriptionFilter)$' -count=1",
+      "verified": true,
+      "result": "PASS",
+      "evidence": "ok github.com/lesovsky/pgcenter/top 1.048s. Navigation, disabled pause preservation, messages, actual bindings, help, and real rendered subscription filtering passed."
+    },
+    {
+      "command": "bash -n testing/prepare-test-environment.sh && gofmt -d <all changed production Go files>",
+      "verified": true,
+      "result": "PASS",
+      "evidence": "Shell syntax passed and gofmt produced no diff for the changed production Go files."
+    },
+    {
+      "command": "git diff --check 93275956c8cecbf9b36099fe1cffe9248b146852...896fc9cf7228643d43b80e103fbb3c8f27e0dea3 && sha256sum -c docs/features/019-feat-replication-recovery-area/acceptance/scenario-manifest.sha256",
+      "verified": true,
+      "result": "PASS",
+      "evidence": "No whitespace errors; all 17 frozen harness inputs matched their recorded SHA-256 hashes."
+    },
+    {
+      "command": "gh run view 46253331370 --repo lesovsky/pgcenter --json url,headSha,status,conclusion,workflowName,jobs,event,headBranch",
+      "verified": true,
+      "result": "PASS",
+      "evidence": "Default run 46253331370 is completed/success at exact head 81310f3d7aed862d9fda0f194e7fc6a8158a90e9. Both test and docker-smoke jobs and every required lint, vulnerability, race-test, build, install, E2E, targeted standby, Docker build, and Docker smoke step are successful."
+    },
+    {
+      "command": "gh run view 46253331370 --repo lesovsky/pgcenter --job 141316287228 --log | <read-only named-test/digest checker>",
+      "verified": true,
+      "result": "PASS",
+      "evidence": "The raw test log contains the approved 0.0.12 digest and one final PASS with zero SKIP for each of TestStandbyFixtureReady, TestPgStatRecoveryStandby, TestReplicationSlotsStandby, and TestOverviewReplicationStandby. Additional RUN lines belong to supervised child re-executions captured by their parents; the saved strict excerpt has exactly one top-level RUN/PASS per required name."
+    },
+    {
+      "command": "gh run view 46253331370 --repo lesovsky/pgcenter --job 141316287011 --log | <read-only Docker checker>",
+      "verified": true,
+      "result": "PASS",
+      "evidence": "The same run's raw Docker job log contains docker build --tag pgcenter:ci-smoke . and docker run --rm pgcenter:ci-smoke pgcenter --version, with 81310f3 in the version output; the job conclusion is success."
+    },
+    {
+      "command": "git diff --name-status 81310f3d7aed862d9fda0f194e7fc6a8158a90e9..896fc9cf7228643d43b80e103fbb3c8f27e0dea3",
+      "verified": true,
+      "result": "PASS",
+      "evidence": "Only documentation, task-review/acceptance evidence, and metadata changed after the green CI head. The reviewed production and workflow behavior remains the behavior exercised by run 46253331370."
+    }
+  ],
+  "not_run": [
+    "Final freeze-qa/feature-r1 acceptance, intentionally left to the acceptance owner.",
+    "Manual SC-4 and formal manual SC-9 verdicts, intentionally left to the acceptance owner.",
+    "A new full local quality/E2E gate, because the exact required published-image gate was independently verified in remote CI and this review was not final QA."
+  ]
+}
