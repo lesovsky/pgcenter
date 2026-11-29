@@ -9,21 +9,22 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 acc_init SC-10
 trap 'acc_on_exit $?' EXIT
 
-acc_require_tools go python3 timeout sha256sum awk
+acc_require_tools docker go psql pg_isready python3 timeout sha256sum awk seq sleep
+acc_start_environment
 fixture="$ACC_ACCEPTANCE_DIR/scenarios/fixtures/recovery-render.json"
 python3 "$ACC_LIB_DIR/recovery_render.py" validate --fixture "$fixture"
 cd "$ACC_REPO_ROOT"
 
 control="$ACC_TMP/render-control.raw"
-acc_run "$control" 180 go test -race -v ./top -run '^Test_printStatData_emptyResult$' -count=1
+acc_go_test "$control" 180 -race -v ./top -run '^Test_printStatData_emptyResult$' -count=1
 control_status=$ACC_RUN_STATUS
 control_sanitized="$(acc_sanitize_evidence render-control "$control")"
 acc_named_tests existing_renderer_positive_control_failed "$control_sanitized" "$control_status" \
     Test_printStatData_emptyResult
 
 probe="$ACC_TMP/recovery-render.raw"
-acc_run "$probe" 180 env "ACC019_RECOVERY_FIXTURE=$fixture" \
-    go test -race -v ./top -run '^TestAcceptanceRecoveryRender$' -count=1
+ACC019_RECOVERY_FIXTURE="$fixture" acc_go_test "$probe" 180 \
+    -race -v ./top -run '^TestAcceptanceRecoveryRender$' -count=1
 probe_status=$ACC_RUN_STATUS
 probe_sanitized="$(acc_sanitize_evidence recovery-render "$probe")"
 if ! acc_probe_tests "$probe_sanitized" "$probe_status" TestAcceptanceRecoveryRender \

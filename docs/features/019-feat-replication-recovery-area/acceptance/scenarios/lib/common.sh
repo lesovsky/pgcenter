@@ -15,6 +15,10 @@ ACC_ORIGIN=""
 ACC_CHECKPOINT=""
 ACC_CONTAINER=""
 ACC_IMAGE=""
+ACC_HOST_GOROOT=""
+ACC_HOST_GOMODCACHE=""
+ACC_CONTAINER_GOROOT="/opt/acc019/goroot"
+ACC_CONTAINER_GOMODCACHE="/opt/acc019/gomodcache"
 ACC_TMUX_SESSION=""
 ACC_DOCKER_TAG=""
 ACC_OWNS_E2E_TMP=false
@@ -125,6 +129,12 @@ acc_start_environment() {
     if [ -z "$ACC_IMAGE" ]; then
         acc_finish 2 harness default_test_image_unavailable
     fi
+    if ! ACC_HOST_GOROOT="$(go env GOROOT)" || ! ACC_HOST_GOMODCACHE="$(go env GOMODCACHE)"; then
+        acc_finish 2 environment host_go_environment_unavailable
+    fi
+    if [ ! -x "$ACC_HOST_GOROOT/bin/go" ] || [ ! -d "$ACC_HOST_GOMODCACHE" ]; then
+        acc_finish 2 environment host_go_environment_unavailable
+    fi
     local name="acc019-${ACC_SCENARIO,,}-$$-${RANDOM}"
     local publish=()
     local port
@@ -132,6 +142,9 @@ acc_start_environment() {
         publish+=(--publish "127.0.0.1:${port}:${port}")
     done
     if ! docker run --detach --name "$name" "${publish[@]}" \
+        --mount "type=bind,source=$ACC_REPO_ROOT,target=$ACC_REPO_ROOT,readonly" \
+        --mount "type=bind,source=$ACC_HOST_GOROOT,target=$ACC_CONTAINER_GOROOT,readonly" \
+        --mount "type=bind,source=$ACC_HOST_GOMODCACHE,target=$ACC_CONTAINER_GOMODCACHE,readonly" \
         --mount "type=bind,source=$ACC_TMP,target=/acc019" \
         --entrypoint /bin/bash "$ACC_IMAGE" -c 'sleep infinity' \
         >"$ACC_TMP/container-id" 2>"$ACC_TMP/docker-run.log"; then
@@ -166,6 +179,35 @@ acc_psql() {
     shift
     timeout 20 psql -h 127.0.0.1 -p "$port" -U postgres -d pgcenter_fixtures \
         -X -v ON_ERROR_STOP=1 -qAt "$@"
+}
+
+acc_standby_psql() {
+    timeout 20 docker exec "$ACC_CONTAINER" psql -h 127.0.0.1 -p 22919 -U postgres -d pgcenter_fixtures \
+        -X -v ON_ERROR_STOP=1 -qAt "$@"
+}
+
+acc_go_test() {
+    local output="$1"
+    local seconds="$2"
+    shift 2
+    local fixture=()
+    if [ -n "${ACC019_RECOVERY_FIXTURE:-}" ]; then
+        fixture=(--env "ACC019_RECOVERY_FIXTURE=$ACC019_RECOVERY_FIXTURE")
+    fi
+    acc_run "$output" "$seconds" docker exec \
+        --user "$(id -u):$(id -g)" \
+        --workdir "$ACC_REPO_ROOT" \
+        --env "HOME=/tmp/acc019-go/home" \
+        --env "GOROOT=$ACC_CONTAINER_GOROOT" \
+        --env "PATH=$ACC_CONTAINER_GOROOT/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+        --env "GOPATH=/tmp/acc019-go/gopath" \
+        --env "GOMODCACHE=$ACC_CONTAINER_GOMODCACHE" \
+        --env "GOCACHE=/tmp/acc019-go/gocache" \
+        --env "CGO_ENABLED=1" \
+        --env "GOTOOLCHAIN=local" \
+        --env "GOPROXY=off" \
+        --env "GOFLAGS=-mod=readonly" \
+        "${fixture[@]}" "$ACC_CONTAINER" go test "$@"
 }
 
 acc_external_file() {

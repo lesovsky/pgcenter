@@ -24,7 +24,7 @@ acc_assert_sanitized "$ACC_TMP/primary-recovery.txt"
 acc_assert_sanitized "$ACC_TMP/primary-recovery.err"
 
 probe="$ACC_TMP/recovery-tests.raw"
-acc_run "$probe" 300 go test -race -v ./internal/query \
+acc_go_test "$probe" 300 -race -v ./internal/query \
     -run '^(TestAcceptanceRecoveryQuery|TestPgStatRecoveryStandby)$' -count=1
 probe_status=$ACC_RUN_STATUS
 probe_sanitized="$(acc_sanitize_evidence recovery-tests "$probe")"
@@ -44,7 +44,7 @@ fi
 acc_named_tests recovery_acceptance_contract_violation "$probe_sanitized" "$probe_status" \
     TestAcceptanceRecoveryQuery TestPgStatRecoveryStandby
 
-if ! acc_psql 22919 -c "SELECT pg_is_in_recovery(), pause_state FROM pg_stat_recovery" \
+if ! acc_standby_psql -c "SELECT pg_is_in_recovery(), pause_state FROM pg_stat_recovery" \
     >"$ACC_TMP/standby-final.txt" 2>"$ACC_TMP/standby-final.err"; then
     acc_finish 2 environment standby_final_state_unavailable
 fi

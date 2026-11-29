@@ -14,7 +14,7 @@ acc_start_environment
 cd "$ACC_REPO_ROOT"
 
 control="$ACC_TMP/replslots-control.raw"
-acc_run "$control" 240 go test -race -v ./internal/query \
+acc_go_test "$control" 240 -race -v ./internal/query \
     -run '^Test_StatReplicationSlotsQueries$' -count=1
 control_status=$ACC_RUN_STATUS
 control_sanitized="$(acc_sanitize_evidence replslots-control "$control")"
@@ -23,7 +23,7 @@ acc_named_tests existing_replslots_positive_control_failed "$control_sanitized" 
 acc_hash existing_replslots_control "$control_sanitized"
 
 probe="$ACC_TMP/replslots-feature.raw"
-acc_run "$probe" 300 go test -race -v ./internal/query \
+acc_go_test "$probe" 300 -race -v ./internal/query \
     -run '^(TestAcceptanceReplicationSlots|TestReplicationSlotsStandby)$' -count=1
 probe_status=$ACC_RUN_STATUS
 probe_sanitized="$(acc_sanitize_evidence replslots-feature "$probe")"

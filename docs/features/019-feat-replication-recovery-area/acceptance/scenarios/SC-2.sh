@@ -100,14 +100,14 @@ for port in 21915 21916 21917 21918 21919; do
 done
 
 stats="$ACC_TMP/subscription-stats.raw"
-acc_run "$stats" 300 go test -race -v ./internal/query -run '^TestAcceptanceSubscriptionStats$' -count=1
+acc_go_test "$stats" 300 -race -v ./internal/query -run '^TestAcceptanceSubscriptionStats$' -count=1
 stats_status=$ACC_RUN_STATUS
 stats_sanitized="$(acc_sanitize_evidence subscription-stats "$stats")"
 if ! acc_probe_tests "$stats_sanitized" "$stats_status" TestAcceptanceSubscriptionStats >"$ACC_TMP/stats.counts"; then
     acc_finish 2 environment subscription_stats_probe_failed
 fi
 sort="$ACC_TMP/subscription-sort.raw"
-acc_run "$sort" 180 go test -race -v ./internal/stat -run '^TestAcceptanceSubscriptionSortFilter$' -count=1
+acc_go_test "$sort" 180 -race -v ./internal/stat -run '^TestAcceptanceSubscriptionSortFilter$' -count=1
 sort_status=$ACC_RUN_STATUS
 sort_sanitized="$(acc_sanitize_evidence subscription-sort "$sort")"
 if ! acc_probe_tests "$sort_sanitized" "$sort_status" TestAcceptanceSubscriptionSortFilter >"$ACC_TMP/sort.counts"; then

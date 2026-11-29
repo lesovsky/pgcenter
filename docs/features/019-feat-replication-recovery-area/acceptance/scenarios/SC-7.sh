@@ -22,7 +22,7 @@ for version in 14 15 16 17 18 19; do
 done
 
 targeted="$ACC_TMP/standby-targeted.raw"
-acc_run "$targeted" 360 go test -race -v ./internal/query \
+acc_go_test "$targeted" 360 -race -v ./internal/query \
     -run '^(TestStandbyFixtureReady|TestPgStatRecoveryStandby|TestReplicationSlotsStandby|TestOverviewReplicationStandby)$' -count=1
 targeted_status=$ACC_RUN_STATUS
 targeted_sanitized="$(acc_sanitize_evidence standby-targeted "$targeted")"
@@ -71,7 +71,7 @@ acc_external_file ACC019_CI_LOG
 ci_sanitized="$(acc_sanitize_evidence standby-ci "$ACC_EXTERNAL_FILE")"
 acc_named_ci_tests standby_ci_named_evidence_violation "$ci_sanitized" "${tests[@]}"
 
-if ! acc_psql 22919 -c "SELECT pg_is_in_recovery(), pause_state, pg_last_wal_receive_lsn() IS NOT NULL, (SELECT count(*) FROM pg_replication_slots WHERE slot_name LIKE 'pgcenter_019_standby_physical_%') FROM pg_stat_recovery" \
+if ! acc_standby_psql -c "SELECT pg_is_in_recovery(), pause_state, pg_last_wal_receive_lsn() IS NOT NULL, (SELECT count(*) FROM pg_replication_slots WHERE slot_name LIKE 'pgcenter_019_standby_physical_%') FROM pg_stat_recovery" \
     >"$ACC_TMP/standby-final.txt" 2>"$ACC_TMP/standby-final.err"; then
     acc_finish 2 environment standby_readiness_or_cleanup_unavailable
 fi
