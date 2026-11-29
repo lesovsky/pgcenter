@@ -40,9 +40,11 @@ make lint    # golangci-lint and gosec
 make vuln    # govulncheck
 ```
 
-The complete PostgreSQL-backed suite runs in `lesovsky/pgcenter-testing:0.0.11` with clusters for
-PostgreSQL 14–19. A host run that skips unavailable integration tests is not the full verification
-gate. CI also runs `testing/e2e.sh`.
+The complete PostgreSQL-backed suite runs in
+`lesovsky/pgcenter-testing:0.0.12@sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2`
+with primary clusters for PostgreSQL 14–19 on ports 21914–21919 and a loopback-only PostgreSQL 19
+standby on 22919. A host run that skips unavailable integration tests is not the full verification
+gate. CI also runs `testing/e2e.sh` and the four named standby tests without skips.
 
 For manual TUI verification, always start with a fresh `make build`. Use deterministic tmux geometry,
 capture plain text or ANSI output as appropriate, and compare with a binary built from `master` when

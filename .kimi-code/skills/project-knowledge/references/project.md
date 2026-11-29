@@ -20,7 +20,9 @@ It reads PostgreSQL internal statistics views and presents them in a top-like in
 - `pg_stat_user_tables`, `pg_stat_user_indexes` — table/index access stats; on PG 19+ both screens end with `stats_age`, derived from the relation's `stats_reset` and blank when PostgreSQL has no reset timestamp for that relation
 - `pg_stat_autovacuum_scores` — per-relation autovacuum thresholds, scores, decisions and dead-tuple backlog (PG 19+; `t` cycles `tables` ↔ `autovacuum_scores`, `T` opens the tables menu; sorted by score descending; live TUI only, deliberately excluded from `record`/`report`)
 - `pg_stat_bgwriter` (+ `pg_stat_checkpointer` on PG 17+) — background writer / checkpointer screen (hotkey `b`; PG 14–19; recordable via `record`/`report -B`)
-- `pg_replication_slots` (+ `pg_stat_replication_slots`) — replication slots screen (hotkey `o`; PG 14–19; multi-row, all slots; retained WAL + wal_status + spill/stream; recordable via `record`/`report -L`)
+- `pg_replication_slots` (+ `pg_stat_replication_slots`) — replication slots screen (hotkey `o`; PG 14–19; multi-row, all slots; retained WAL + wal_status + spill/stream; recordable via `record`/`report -L`). PG 14–18 keep the 15-column layout; PG 19 has 19 columns, adding delta counters `mem_exceeded` and `slotsync_skips` plus snapshot fields `skip_age` and `skip_reason`, with `stats_age` moved to the end
+- `pg_stat_subscription_stats` — per-subscription apply/sync errors and conflicts (PG 15+; reached by the `o` cycle or `O` menu; rows matched by `subid`, sorted by `apply_errors` descending then `subname` ascending; live TUI only)
+- `pg_stat_recovery` — at-most-one-row recovery/pause/replay snapshot (PG 19+; visible during recovery to roles with `pg_read_all_stats`, inherited through `pg_monitor`; live TUI only)
 - `pg_stat_io` — unified IO breakdown by backend_type × object × context (hotkey `j` toggles count↔time sub-screens, `J` opens the mode menu; PG 16+; multi-row; this is where `buffers_backend`/`buffers_backend_fsync` went on PG 17+ and WAL IO timings on PG 18; recordable via `record`/`report -J c|t`)
 - `pg_stat_wal` — WAL generation stats (hotkey `w`; PG 14+; reduced schema in PG 18 — WAL IO timings moved to `pg_stat_io`; on PG 19 a `fpi,KiB` column from `wal_fpi_bytes` sits next to the `fpi` counter, so how much WAL full-page images actually cost is readable beside how many there were; recordable via `record`/`report -W w`)
 - `pg_stat_archiver` — archiver screen (hotkey `w` cycles `wal` ↔ `archiver`, `W` opens the two-item menu; PG 14+; single row: the `.ready` backlog count plus the archiver's own success/failure counters, last WAL name and ages on each side; recordable via `record`/`report -W a`). Answers "when did archiving stop, on which segment, and how much has piled up"; the first signal that it stopped comes earlier, from the verbose panel's backlog in bytes
@@ -34,7 +36,8 @@ PostgreSQL DBAs who need to monitor and troubleshoot Postgres in production with
 
 ## PostgreSQL Version Support
 
-Active support: PG 14, 15, 16, 17, 18, 19.
+Active support: PG 14, 15, 16, 17, 18, 19. PostgreSQL 19 was released on 2026-11-19; the current
+`pgcenter-testing:0.0.12` image installs it from the stable PGDG channel.
 EOL versions (9.5–13) are no longer tested but code paths remain for reference.
 
 ## Development Priorities

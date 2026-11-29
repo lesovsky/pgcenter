@@ -1,0 +1,119 @@
+{
+  "reviewer": "dev-code-reviewer",
+  "mode": "task",
+  "round": 2,
+  "status": "approved",
+  "verdict": "approved",
+  "summary": "The round-1 blocker is resolved: the features catalog now preserves the old-WAL replay limitation without calling PG 19 beta and explicitly states that GA/stable-package verification does not repair older recordings. A fresh sweep of all ten documents found no stale current beta/future-GA claims or old pgcenter-testing tags; remaining beta wording is historical, resolved-debt, absence-of-beta-source, or general future-version guidance. Prior source, layout, navigation, replay, recordability, infrastructure, debt, and limitation coverage remains valid. The roadmap continues to claim only eight scripted passes and explicitly leaves manual SC-4/SC-9 and final acceptance pending.",
+  "selection": {
+    "model": "inherited",
+    "selection_mode": "inherited",
+    "requested_reviewer_tier": "standard",
+    "requested_tier": "standard"
+  },
+  "range": {
+    "base": "fd59495141aac1b190d4fbbd6c18b945233e81ad",
+    "task_start": "fd59495141aac1b190d4fbbd6c18b945233e81ad",
+    "head": "fd59495141aac1b190d4fbbd6c18b945233e81ad",
+    "range": "fd59495141aac1b190d4fbbd6c18b945233e81ad...uncommitted-working-tree",
+    "uncommitted": true,
+    "project_root": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "worktree": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "round1_report": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-08-dev-code-reviewer-round1.json",
+    "changed_files": [
+      ".kimi-code/skills/project-knowledge/references/architecture.md",
+      ".kimi-code/skills/project-knowledge/references/deployment.md",
+      ".kimi-code/skills/project-knowledge/references/patterns.md",
+      ".kimi-code/skills/project-knowledge/references/project.md",
+      "AGENTS.md",
+      "doc/development.md",
+      "doc/release-notes/v0.12.0.md",
+      "docs/features-catalog.md",
+      "docs/roadmap-0.12.0.md",
+      "docs/tech-debt.md"
+    ]
+  },
+  "finding_counts": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0,
+    "total": 0
+  },
+  "blocking_themes": [],
+  "findings": [],
+  "coverage": {
+    "task": "019 Task 08 round-2 review of the current ten-file uncommitted documentation delta after the stale GA correction, including round-1 disposition and a complete factual/evidence re-sweep.",
+    "round1_disposition": "RESOLVED. `docs/features-catalog.md:463-465` now reads that the old PG 19 WAL replay failure is `Narrow and documented in the release notes rather than fixed; PostgreSQL 19 GA and stable-package verification do not repair older recordings.` This removes the false current-beta claim while retaining the accepted compatibility limitation and avoiding any implication that GA verification fixed old archives.",
+    "requirements": [
+      "AC-37 SATISFIED: features catalog, release notes, roadmap, development documentation, root AGENTS, and Project Knowledge continue to match the implemented replslots, subscription, and recovery layouts, navigation, recordability, and replay behavior.",
+      "AC-38 SATISFIED: all ten documents were scanned for stale current beta/future-GA phrases and old image tags. Zero were found. Current facts remain PostgreSQL 19 GA on 2026-11-19, stable postgresql-19 19.0-2.pgdg22.04+1, exact 0.0.12 digest, unchanged primary endpoints, and loopback-only standby 22919.",
+      "AC-39 SATISFIED: the debt register still extends [029]/[035] without changing shared renderer/sanitizer behavior, keeps [020] and other unrelated active debts open, and supports only the evidence-backed [006]/[010]/[017] closures.",
+      "AC-40 SATISFIED: the three final documentation surfaces still distinguish zero/NULL and synthetic coverage from real faults, explicitly list uninduced subscription errors/conflicts, mem_exceeded, slot-sync skips, and promotion, and separately record real pause/resume without promotion.",
+      "Decision 10 SATISFIED: new server-controlled strings and late-arriving values remain documented as inherited [029]/[035] exposure rather than shared fixes.",
+      "SC-9 REVIEW COVERAGE COMPLETE, MANUAL VERDICT STILL PENDING: this code/documentation review finds no remaining substantive issue, but it does not substitute for the acceptance owner's manual SC-9 verdict."
+    ],
+    "stale_claim_sweep": [
+      "Zero occurrences of current claims such as `PG 19 is still beta`, `Postgres 19 is still in beta`, beta-only support verification, expected/future GA, September/October GA expectations, or a required future RC/GA verification remain in the ten documents.",
+      "Zero `lesovsky/pgcenter-testing` tags other than 0.0.12 remain in the ten documents.",
+      "The remaining beta references were individually classified as valid: the original beta implementation/probe and its historical packaging risk in features-catalog/roadmap; the resolved [017] debt title and history; statements that beta source is absent; and the general `Adding a New PostgreSQL Version` beta-channel guidance in patterns.md. None asserts that current PG 19 is beta or that its GA is still pending."
+    ],
+    "source_and_evidence": [
+      "Source spot-checks still confirm the exact PG 19 replslots layout and {6,15} range, legacy 15/{6,13} behavior, zero-filled counters, snapshot fields, and skip_reason source.",
+      "Subscription still has the documented 5/12/14 layouts, subid identity, apply_errors DESC plus subname ASC ties, and live-only registration; recovery retains its ten-field no-diff PG 19 snapshot and visibility/recordability contract.",
+      "Replay source still enforces exact ordered layouts and dimensions, PG 19+ metadata for the new layout, the legacy PG 19 override, fresh boundary baselines, rendering resets, and name-based sort re-resolution.",
+      "Recording and navigation source still support the documented pre-version live-only exclusions, sorted named INFO, replslots retention, version-aware cycle/menu, and disabled-selection behavior.",
+      "Frozen registry, apt, workflow-pin, release-dependency, full-CI, and named-test checks all pass. The exact image remains lesovsky/pgcenter-testing:0.0.12@sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2, with stable packages and no beta source.",
+      "All four named standby tests retain exactly one top-level RUN/PASS and no SKIP, preserving evidence-backed debt closure. The full saved CI gate remains green on the exact digest.",
+      "The wave-5-r1 result still contains exactly eight complete scripted passes: SC-1, SC-2, SC-3, SC-5, SC-6, SC-7, SC-8, and SC-10. SC-4 and SC-9 are absent, and roadmap lines 376-378 and 415-418 explicitly leave them plus final freeze-qa/feature acceptance pending.",
+      "All seven relative Markdown links in the changed documents resolve. `git diff --check` passes, and the tracked delta remains limited to the same ten Markdown files."
+    ]
+  },
+  "verification": {
+    "commands": [
+      {
+        "command": "git status --short && git rev-parse HEAD && git diff --stat fd59495141aac1b190d4fbbd6c18b945233e81ad && git diff --check fd59495141aac1b190d4fbbd6c18b945233e81ad && git diff --unified=5 fd59495141aac1b190d4fbbd6c18b945233e81ad -- docs/features-catalog.md",
+        "result": "PASS; CURRENT DELTA AND ROUND-1 FIX CONFIRMED",
+        "verified": true,
+        "evidence": "HEAD remains fd59495141aac1b190d4fbbd6c18b945233e81ad. The tracked diff still contains exactly ten Markdown files, now with 422 insertions and 117 deletions. No whitespace errors were reported. The catalog hunk replaces the stale beta phrase with GA-accurate old-replay wording."
+      },
+      {
+        "command": "Read-only Python sweep of all ten documents for stale current PG 19 beta/future-GA phrases and every lesovsky/pgcenter-testing:0.0.* tag, with contextual listing of remaining beta references",
+        "result": "PASS; ZERO STALE CURRENT CLAIMS OR OLD IMAGE TAGS",
+        "verified": true,
+        "evidence": "Output: `documents_scanned=10` and `stale_current_GA_or_old_image_claims=0`. Context output contained only historical beta implementation/probe wording, resolved-debt history, beta-source-absence statements, and general future-beta packaging guidance."
+      },
+      {
+        "command": "Read-only Python source-contract and documentation-limit assertions plus exact roadmap pending-status checks",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Output: `source_contract_spotcheck=pass files=9`, `documented_uninduced_event_and_promotion_limits=pass files=3`, and `manual_SC4_SC9_and_final_acceptance_pending=pass`."
+      },
+      {
+        "command": "Read-only Python relative-Markdown-link resolver over all ten changed files",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Output: `relative_links_checked=7` and `broken_relative_links=0`."
+      },
+      {
+        "command": "Read-only Python consistency assertions across Task 07 infrastructure/CI summaries, both workflow pins, named standby log, and acceptance/runs/wave-5-r1/result.json",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Output: `evidence_consistency=pass`, `scripted_pass=SC-1,SC-2,SC-3,SC-5,SC-6,SC-7,SC-8,SC-10`, and `manual_SC4_SC9_absent_from_scripted_results=pass`."
+      },
+      {
+        "command": "PYTHONDONTWRITEBYTECODE=1 python3 .../infrastructure.py registry ... && ... apt ... && ... pins ... && ... release ...",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Outputs: `registry_evidence=pass published_digest=true`, `apt_evidence=pass postgresql19=stable beta_source=false`, `workflow_pins=pass tag=0.0.12 targeted_step=exact`, and `release_dependencies=pass needs=test,docker-smoke`."
+      },
+      {
+        "command": "PYTHONDONTWRITEBYTECODE=1 python3 .../gotest.py require --log ...task-07-standby-tests.log --status 0 --test TestStandbyFixtureReady --test TestPgStatRecoveryStandby --test TestReplicationSlotsStandby --test TestOverviewReplicationStandby && PYTHONDONTWRITEBYTECODE=1 python3 .../infrastructure.py full-ci --log /tmp/pgcenter-019-evidence.uscuXF/ci-full.log --summary ...task-07-ci-summary.json --url https://github.com/lesovsky/pgcenter/actions/runs/46253331370 --digest sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2",
+        "result": "PASS; NAMED STANDBY AND FULL-CI EVIDENCE REMAINS VALID",
+        "verified": true,
+        "evidence": "Outputs: `go_test_evidence=pass tests=TestStandbyFixtureReady,TestPgStatRecoveryStandby,TestReplicationSlotsStandby,TestOverviewReplicationStandby` and `full_ci=pass quality/e2e/targeted/docker=true digest_bound=true`."
+      }
+    ],
+    "not_run": "No PostgreSQL-backed product suite or external CI/registry query was rerun for this documentation-only correction. Existing saved evidence was independently revalidated with the frozen local validators. Manual SC-4/SC-9 were not performed or marked complete.",
+    "workspace_safety": "No product, harness, workflow, supplied evidence, task/status, decisions, telemetry, or documentation file was edited by this review. No commit, push, publication, Docker operation, browser/API action, or other outward mutation occurred. No scratch files were created; only this explicitly requested round-2 report was added."
+  }
+}

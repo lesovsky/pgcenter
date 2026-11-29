@@ -45,7 +45,7 @@ Reference implementations of the single-row version-aware view: `internal/query/
 For a **multi-row hybrid view** that LEFT JOINs two stats views, see `internal/query/replication_slots.go` (the `replslots` screen). Two patterns it establishes:
 - **`coalesce(...,0)` on diffed columns fed by a LEFT JOIN.** A row present in both samples enters `diff()`/`diffPair()`; if an outer-joined diffed column is SQL NULL it scans as an empty string and `strconv.ParseInt("")` aborts the whole sample. Coalescing NULL→0 in SQL keeps such rows diff-safe (physical slots, absent from `pg_stat_replication_slots`, render `0`). Only diffed columns need this — absolute columns outside `DiffIntvl` pass NULLs through as empty.
 - **Recovery-aware WAL distance for free** via the `{{.WalFunction1}}({{.WalFunction2}}(), lsn)` template (`selectWalFunctions` in `query.go` picks `pg_current_wal_lsn` on a primary, `pg_last_wal_receive_lsn` on a standby) — no recovery branch in the query.
-A multi-row view sets `UniqueKey` to the stable row identity (slot_name, col 0) for cross-sample row matching, and may set a non-default `OrderKey` (replslots: 4 = retained,KiB desc) for a domain-appropriate default sort.
+A multi-row view sets `UniqueKey` to the stable row identity (slot_name, col 0) for cross-sample row matching, and may set a non-default `OrderKey` (replslots: 4 = retained,KiB desc) for a domain-appropriate default sort. On PG 19 replslots extends the contiguous numeric diff range from `{6,13}` to `{6,15}`; trailing timestamp/reason/age values stay outside it. `subscription` is the related identity/sort variant: display `subname` first but key rows by `subid`, and enable the view's opt-in secondary `subname` ASC comparator so equal primary values have deterministic order even when equal deltas have different cumulative bases. Leave secondary sorting disabled for views that do not explicitly need it.
 
 When the row identity is **composite** (more than one column), emit a synthetic key column and point `UniqueKey` at it — `internal/query/io.go` (the `pg_stat_io` screen) does `left(md5(backend_type||object||context),10) AS io_key` at column 0, following `statements_io`'s `queryid`. Column hiding is still not available (`internal/align` floors width at 8), so the key column is shown, not hidden. `io.go` is also the reference for splitting one wide stats view into two registered sub-views (`stat_io` count / `stat_io_time` time) navigated by a lowercase toggle (`statioNextView`) plus an uppercase menu (`menuStatIO`) — the pattern to copy when a view's columns are better presented as logically grouped screens. (Since 009-feat-horizontal-scroll the main table also scrolls horizontally; the sub-screen split is kept as a deliberate grouping choice, not because columns would otherwise be unreachable — see `architecture.md`.)
 
@@ -233,6 +233,13 @@ directly. Cover both layout directions and requested sort columns that disappear
 cannot prove same-version upgrade compatibility. Feature 018's archived SC-10 run is the reference
 evidence: `docs/features/archive/018-feat-tables-autovacuum-area/acceptance/runs/feature-r3/SC-10.log`.
 This boundary handles valid recorded layouts; it does not replace malformed-archive validation [020].
+Feature 019 adds a deliberately narrow `replslots` exception: an old-only PG 19 archive has the same
+legacy column list on every sample, so no transition can reveal it. Before baseline/diff/alignment,
+accept only the exact ordered 15-name or 19-name layout with `Ncols == len(Cols)`, require PG 19+ for
+the 19-name form, and force exact legacy PG 19 columns back to 15/`{6,13}` after normal configuration.
+Apply that override on the first sample and every boundary. Mixed old↔new tests need two samples per
+layout and must verify actual row order after name-based `-o` re-resolution, not merely successful
+formatting. Other report types keep the general [020] behavior.
 
 **Error paths in that pipeline must leave the reader unblocked.** `readTar` sends on an unbuffered
 channel and signals completion from a defer; a `processData` error that abandons both leaves the
@@ -315,6 +322,15 @@ terminal transcripts in restrictive temporary storage and delete them; commit on
 sanitized observations. The preserved runs and re-freeze rationale are under
 `docs/features/archive/018-feat-tables-autovacuum-area/acceptance/runs/` and
 `docs/features/archive/018-feat-tables-autovacuum-area/018-feat-tables-autovacuum-area-decisions.md`.
+
+For the 019 loopback-only PG 19 standby, host loopback and container loopback are different network
+namespaces. Publishing 22919 on the Docker host does not reach a server bound only to container
+127.0.0.1. Keep the listener/HBA unchanged and run Go/PostgreSQL acceptance clients inside the
+fixture's namespace over the isolated bridge network, as the re-frozen harness does; host-side
+record/report/tmux paths remain host-side. Do not recommend `--network host` on a non-isolated host:
+the existing primary fixtures use wildcard listening and trust host HBA rules, so that workaround can
+expose unauthenticated test superusers. See `doc/development.md` and deployment knowledge for the
+current 0.0.12 image and exact endpoints.
 
 ## The cmdline: one composer, transient messages, persistent state (015-feat-tui-papercuts)
 

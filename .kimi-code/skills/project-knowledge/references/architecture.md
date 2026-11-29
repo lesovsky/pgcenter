@@ -67,13 +67,64 @@ Version-specific query selectors in `internal/query/`:
 - `SelectStatWALQuery(version)` — branches at PG 18 (columns removed) and PG 19 (`fpi,KiB` from `wal_fpi_bytes` inserted right after the `fpi` counter, so 8 cols / `DiffIntvl{2,6}`; the new column lands *inside* the diffed range and pushes its upper bound out by one, while `stats_age` must stay outside it — a `date_trunc` text value inside the range aborts the whole sample in `ParseInt`)
 - `SelectStatArchiverQuery(_ int)` — version-independent: `pg_stat_archiver` is schema-identical on PG 14–19, so one query serves all, returning `(query, 9, [2]int{0,0})`
 - `SelectStatBgwriterQuery(version)` — branches at PG 17 (`pg_stat_checkpointer` split off `pg_stat_bgwriter`) and PG 18 (`slru_written` added). Returns `(query, Ncols, DiffIntvl)` — DiffIntvl also differs per version.
-- `SelectStatReplicationSlotsQuery(_ int)` — version-independent on PG 14–19 (chosen column subset is stable), returns `(query, 15, [2]int{6,13})`; the `version` param is kept for selector-signature symmetry. Single hybrid `pg_replication_slots LEFT JOIN pg_stat_replication_slots` query.
+- `SelectStatReplicationSlotsQuery(version)` — PG 14–18 return the legacy 15 columns and `DiffIntvl{6,13}`; PG 19 returns 19 columns and `{6,15}`. Both use one hybrid `pg_replication_slots LEFT JOIN pg_stat_replication_slots` query with recovery-aware retained WAL.
+- `SelectStatSubscriptionStatsQuery(version)` — PG 15–17 return 5 columns/`{2,3}`, PG 18 returns 12/`{2,10}`, and PG 19 returns 14/`{2,12}`. The conflict-counter boundary is PG 18, not PG 17.
+- `SelectStatRecoveryQuery(_ int)` — one ten-column PG 19 `pg_stat_recovery` snapshot with `DiffIntvl{0,0}`; the registry's PG 19 version gate owns availability.
 - `SelectStatProgressVacuumQuery(version)` / `SelectStatProgressAnalyzeQuery(version)` / `SelectStatProgressBasebackupQuery(version)` — branch at PG 19, which adds `started_by`+`mode` to the vacuum screen, `started_by` to analyze and `backup_type` to basebackup. All three return `(query, Ncols, DiffIntvl)`: the columns are inserted before `state`, so the diffed pairs shift (vacuum 13/`{10,11}` → 15/`{12,13}`; analyze 12 → 13, `DiffIntvl` stays `{0,0}`; basebackup 11/`{9,9}` → 12/`{10,10}`). `UniqueKey` stays 0 — `pid` remains column 0 in every layout, so the [007] 4-tuple is not needed.
 - `SelectStatIOQuery(version)` — branches at PG 18 (`op_bytes` removed → native `read_bytes`/`write_bytes`/`extend_bytes`; `object='wal'` rows added), returns `(query, 16, [2]int{4,14})`. `SelectStatIOTimeQuery(_ int)` is version-independent (timing columns are identical PG 16–19), returns `(query, 10, [2]int{4,8})`. `internal/query/query.go` gained `PostgresV15/16/17/18` constants for these.
 
 The `bgwriter` view (hotkey `b`, `internal/query/bgwriter.go`) is a single-row version-aware screen modeled on `pg_stat_wal`. Introduced as TUI-only in 0.11.0, it is now recordable: feature 008-feat-record-report-0-11-views cleared its `NotRecordable` flag and added `report -B` (replayed version-aware by the recording's PG version).
 
-The `replslots` view (hotkey `o`, `internal/query/replication_slots.go`) is a multi-row screen modeled on `replication`/`tables`; like `bgwriter` it was TUI-only in 0.11.0 and became recordable via feature 008 (`report -L`). It hybrid-joins `pg_replication_slots` (state: slot_type, active, wal_status, retained WAL via the recovery-aware `WalFunction` template, safe_wal_size) with `pg_stat_replication_slots` (logical-decoding spill/stream/total counters). Physical slots are absent from the stat view, so the 8 diffed counters are `coalesce(...,0)` — without it a physical slot's empty-string NULLs reach `diffPair`/`ParseInt` and abort the sample (`internal/stat/postgres.go`). State columns are absolute (outside `DiffIntvl=[6,13]`), counters diffed; `OrderKey=4` (retained,KiB desc) — the one multi-row view that deviates from the col-0 sort default.
+The `replslots` view (`internal/query/replication_slots.go`) is a recordable multi-row hybrid of
+`pg_replication_slots` and `pg_stat_replication_slots`, with `OrderKey=4` (`retained,KiB` DESC). PG
+14–18 preserve the 15-column query and eight-counter `{6,13}` diff. PG 19 has exactly `slot_name`,
+`slot_type`, `active`, `wal_status`, `retained,KiB`, `safe,KiB`, `spill_txns`, `spill_count`,
+`spill,KiB`, `stream_txns`, `stream_count`, `stream,KiB`, `total_txns`, `total,KiB`, `mem_exceeded`,
+`slotsync_skips`, `skip_age`, `skip_reason`, `stats_age`. Indices 6–15 are ten zero-filled deltas;
+indices 16–18 are absolute snapshots and preserve NULL. `mem_exceeded` and `slotsync_skips` come from
+`pg_stat_replication_slots`; `skip_reason` deliberately comes from `pg_replication_slots`. All ten
+numeric counters are coalesced because physical slots have no joined stats row; putting their NULLs
+inside the diff interval would abort the whole sample.
+
+The live-only `subscription` view (`internal/query/subscription.go`) emits `subname` first but uses
+`subid` at index 1 as `UniqueKey`, so rename does not break row history. Its ordered layouts are:
+
+- PG 15–17: `subname`, `subid`, `apply_errors`, `sync_table_errors`, `stats_age`;
+- PG 18: `subname`, `subid`, `apply_errors`, `sync_table_errors`, `insert_exists`,
+  `update_origin_differs`, `update_exists`, `update_missing`, `delete_origin_differs`,
+  `delete_missing`, `multiple_unique_conflicts`, `stats_age`;
+- PG 19: `subname`, `subid`, `apply_errors`, `sync_table_errors`, `sync_seq_errors`, `insert_exists`,
+  `update_origin_differs`, `update_exists`, `update_missing`, `delete_origin_differs`,
+  `delete_missing`, `multiple_unique_conflicts`, `update_deleted`, `stats_age`.
+
+Only apply/sync/conflict counters are diffed; `stats_age` and identity columns are snapshots. Rows are
+not suppressed at zero. Primary order is `apply_errors` DESC, and the opt-in secondary comparator
+orders equal primary values by `subname` ASC for both raw initial frames and deltas. Other views keep
+single-key sorting. Because counters are delta-only, a one-shot event is visible only in its interval;
+no cumulative duplicate or history is retained by the screen.
+
+The live-only `recovery` view (`internal/query/recovery.go`) selects at most one `Recovery` row with
+exactly `source`, `pause_state`, `promote_triggered`, `replayed_read`, `replayed_end`, `replayed_tli`,
+`replay_end`, `replay_end_tli`, `last_xact_age`, `chunk_age`, all outside diffing.
+PostgreSQL itself returns zero rows on a primary or without `pg_read_all_stats`; this is a valid empty
+result, not a capability-probe error. `pg_monitor` inherits the required privilege. Entering the view
+uses the existing transient `View.Msg` caption `Show recovery statistics (visible in recovery with
+pg_read_all_stats)` rather than a persistent empty-state renderer.
+
+`o` opens `replslots` from unrelated views and cycles only `replslots` on PG 14,
+`replslots ↔ subscription` on PG 15–18, and `replslots → subscription → recovery → replslots` on PG
+19. `O` always shows three menu entries with explicit PG 15/PG 19 requirement suffixes; disabled
+choices do not switch views or lift display pause. Both new views set `NotRecordable: true` and are
+removed before version filtering/query attempts with sorted named INFO lines. `replslots` remains the
+group name, tar prefix and `report -L` report type.
+
+Replay accepts only the exact ordered legacy 15-name or new 19-name `replslots` layouts, with declared
+`Ncols == len(Cols)`; the new layout also requires recorded PG 19+ metadata. Exact legacy columns
+force 15/`{6,13}` even in an old-only PG 19 archive. A column-list/version boundary creates a fresh
+baseline, resets headers/alignment/sort state, and re-resolves requested `-o` by name on the next
+sample. Thus same-version old→new and new→old archives never produce cross-layout deltas, and
+`stats_age` follows its name from index 14 to 18. This narrow compatibility guard does not implement
+general malformed-archive validation [020].
 
 The `pg_stat_io` screen (hotkey `j`/`J`, `internal/query/io.go`) is split into **two registered views** — `stat_io` (count) and `stat_io_time` (time) — for logical grouping of related counters (count vs latency), the same idiom `pg_stat_statements` uses for its sub-screens. `j` toggles between them via `statioNextView` (`top/config_view.go`), `J` opens `menuStatIO` (`top/menu.go`). Both were TUI-only in 0.11.0 and became recordable via feature 008 (`report -J c` → `stat_io`, `report -J t` → `stat_io_time`). Row identity is a composite (`backend_type × object × context`), but `view.UniqueKey` is a single column index, so the query emits a synthetic `left(md5(backend_type||object||context),10) AS io_key` as column 0 and points `UniqueKey` at it — the same trick `statements_io` uses for its `queryid`; `io_key` is displayed like the pgss `queryid`.
 
@@ -183,7 +234,7 @@ dedicated `view.View.Verbose bool` (rides `viewCh` to the collector) mirrored in
 
 View configuration happens in `internal/view/view.go: Configure(opts)` which calls these selectors and updates `QueryTmpl` plus the layout fields returned by each selector (`Ncols`, `DiffIntvl`, and `UniqueKey` where applicable) at connection time.
 
-The `view.View.NotRecordable` field and the `record/record.go:filterViews()` branch that honors it remain in production use: `autovacuum_scores` sets the flag and is deliberately live-TUI-only. `filterViews` excludes it before version/extension filtering and prints the named INFO `autovacuum_scores is not recordable (live TUI only)` rather than counting it as unsupported by the server. The generic drop branch also retains its synthetic guard test (`record.TestFilterViews_dropsExplicitNotRecordable`).
+The `view.View.NotRecordable` field and the `record/record.go:filterViews()` branch that honors it remain in production use: `autovacuum_scores`, `subscription`, and `recovery` set the flag and are deliberately live-TUI-only. `filterViews` excludes them before version/extension filtering and prints sorted named INFO lines such as `recovery is not recordable (live TUI only)` rather than counting them as unsupported by the server or attempting their queries. The generic drop branch also retains its synthetic guard test (`record.TestFilterViews_dropsExplicitNotRecordable`).
 
 ## Display Pause (016-feat-pause-display)
 
@@ -239,8 +290,9 @@ Test helpers in `internal/postgres/testing.go`:
 - `NewTestConnect()` — connects to PG 17 (port 21917, default)
 - `NewTestConnectVersion(version)` — connects to specific version; returns an error for a version with no port mapping (it used to fall back to the oldest cluster, which made a forgotten entry invisible) and for unavailable versions (callers use `t.Skipf`)
 - `SetupTestRole(db, name, pgMonitor)` (017-feat-wal-archiver) — creates a `NOLOGIN` role idempotently, optionally grants `pg_monitor`, and does `SET ROLE`; used by tests that must prove a query's privilege behaviour in both directions. It returns an `error` and takes no `*testing.T` on purpose: `testing.go` carries no build tag, so it links into the release binary and must not import `testing`. The roles are never dropped (their reusability is the point) — correct for ephemeral CI containers, worth knowing on a long-lived cluster.
+- `NewTestConnectStandby()` — connects to the separate PG 19 standby at `127.0.0.1:22919`, database `pgcenter_fixtures`. Callers may skip on an old local image, but a skip is never acceptance evidence; CI requires four named non-skipped standby tests. The standby binds container loopback only, so its clients must share that network namespace.
 
-Port map: PG14=21914, PG15=21915, PG16=21916, PG17=21917, PG18=21918, PG19=21919.
+Primary port map: PG14=21914, PG15=21915, PG16=21916, PG17=21917, PG18=21918, PG19=21919; standby PG19=22919 (not part of the primary map).
 EOL entries (PG 9.5–13) kept in map but connections will fail gracefully.
 
 Run with: `make test` (race detector, timeout 300s).

@@ -1,10 +1,11 @@
 # Release 0.12.0 — PostgreSQL 19 + Troubleshooting
 
 **Theme:** Two halves in one release. First, keep the promise pgcenter is built on — that it tracks
-current PostgreSQL statistics — by supporting **PostgreSQL 19** (beta 1 released 2026-06-04, GA
-expected September/October 2026). Second, close the gaps a DBA hits during an incident rather than
-during a metrics review: who blocks whom, who holds the xmin horizon, what is on fire on this screen
-right now, plus the interaction papercuts that make the TUI slower to drive than it should be.
+current PostgreSQL statistics — by supporting **PostgreSQL 19** (released 2026-11-19; the original
+baseline was implemented against beta and later re-verified on GA packages). Second, close the gaps a
+DBA hits during an incident rather than during a metrics review: who blocks whom, who holds the xmin
+horizon, what is on fire on this screen right now, plus the interaction papercuts that make the TUI
+slower to drive than it should be.
 
 **Audience lens:** practicing PostgreSQL DBA in the middle of an incident. Prioritize answers that
 today require leaving pgcenter for `psql`.
@@ -71,7 +72,7 @@ issue #122. TUI-first was never about saving effort — it was about not freezin
 - **Fold record/report in** where design risk is zero: **`archiver`** (7 columns, stable since
   PG 9.0 — nothing to settle).
 - **Keep `NotRecordable: true`** where the column set will only settle through use:
-  `autovacuum_scores`, `recovery`, `contention`, `subscription_stats`.
+  `autovacuum_scores`, `recovery`, `contention`, `subscription`.
 - The retrofit for those four is an **explicitly planned 0.13.0 item** (see Out of scope), not a
   surprise.
 
@@ -81,9 +82,11 @@ issue #122. TUI-first was never about saving effort — it was about not freezin
 
 - **Status:** done — archived as `docs/features/archive/012-feat-pg19-compatibility-baseline`. Probe passed 2026-07-25 on the existing `ubuntu:22.04` base:
   PG 19 beta2 installs, the cluster starts on 21919, `plperlu` loads, and the three new columns are present
-  in the live catalog. No base-image migration needed. The one non-obvious detail: the beta suite must be
-  declared with the major-version **component** (`jammy-pgdg-testing 19`) — without it the packages are
-  invisible — and installed with an explicit target release. See the feature's decisions log.
+  in the live catalog. No base-image migration needed. The one non-obvious detail from that beta probe:
+  the beta suite had to be declared with the major-version **component** (`jammy-pgdg-testing 19`) and
+  installed with an explicit target release. PostgreSQL 19 subsequently reached GA on 2026-11-19;
+  [019] migrated the fixture to stable `jammy-pgdg main` and re-ran the full gate on published image
+  `0.0.12`. See the feature's decisions log for the historical beta probe.
 - **Value:** the release's central promise. Honest framing: **pgcenter does not break on PG 19.**
   Verified against the code — version selectors are written as
   `if version >= PostgresV18 { newest } else { older }` (`internal/query/wal.go:26`,
@@ -108,12 +111,12 @@ issue #122. TUI-first was never about saving effort — it was about not freezin
   goes to [017] with the rest of the WAL area; the `pg_stat_replication_slots` columns go to [019]
   with the rest of the replication area; `stats_reset`/`stats_age` on tables/indexes/functions goes
   to [018] with the tables area. Adding them here would mean entering all three areas twice.
-- **Risk to retire on day one:** PG 19 beta packages live in a **separate PGDG repository**
-  (`pgdg-testing`), not the main one. If beta packages cannot be installed in CI, the whole PG 19
-  block needs replanning — probe this **before writing any query**, not on the third feature.
-- **Timing:** implemented against beta; a re-verification pass at RC/GA is needed but cheap (the CI
-  matrix reports it) and does not block the release. Catalog details can still move in beta 2/3/RC;
-  exposure is small given explicit column lists.
+- **Historical packaging risk, now retired:** PG 19 beta packages lived in a **separate PGDG repository**
+  (`pgdg-testing`), not the main one. The beta probe was therefore completed before query work. The GA
+  rebuild in [019] removed that source and installed `postgresql-19` `19.0-2.pgdg22.04+1` from stable
+  `jammy-pgdg main`; saved apt evidence confirms that beta source is absent.
+- **GA verification:** completed in [019] on the digest-pinned `0.0.12` image. The original beta timing
+  concern is historical, not a remaining release blocker.
 - **Open question for spec:** whether the additive columns need `PostgresV19` query branches per view
   or fit the existing newest-branch queries — decide per view, do not generalize.
 
@@ -370,38 +373,49 @@ issue #122. TUI-first was never about saving effort — it was about not freezin
 
 ### [019] Replication and recovery area — one pass
 
-- **Status:** planned — the heaviest of the area passes (candidate for a tech-spec-time split)
-- **Value:** three distinct gaps closed in one visit to the same area.
-- **Scope:**
-  - **PG 19 columns on the replslots screen:** `mem_exceeded_count` (how many times
-    `logical_decoding_work_mem` was exceeded — a direct tuning signal complementing the existing
-    spill columns), plus `slotsync_skip_count` / `slotsync_last_skip` / `slotsync_skip_reason` (also
-    on `pg_replication_slots`).
-  - **`pg_stat_subscription_stats`** — new view, one row per subscription, cycled off the existing
-    `o` hotkey (`replslots → subscription`) with `O` as the menu: publisher and subscriber side under
-    one key. Subscriber-side apply errors and conflicts are otherwise invisible in pgcenter.
-    Deferred once already, from [005-feat-replication-slots]. **`MinRequiredVersion PostgresV15`.**
-    **PG 19 branch from day one:** PG 19 renamed `sync_error_count` → `sync_table_error_count`
-    (sequence errors are now tracked separately) and added `update_deleted` (rows where updates were
-    ignored due to concurrent deletes) and `sync_seq_error_count`. Writing this without the PG 19
-    branch means writing the query twice.
-  - **`pg_stat_recovery`** (PG 19) — recovery status detail. Row shape (single- vs multi-row) settled
-    in the spec against the actual catalog. `MinRequiredVersion PostgresV19`.
-  - **Standby test fixture** for the harness, which the recovery view needs anyway.
-  - `NotRecordable: true` for `subscription` and `recovery` per the cross-cutting policy.
-- **Why these are together:** one area, one hotkey group (`o`/`O`), one help edit — and above all
-  **one standby fixture**. The harness currently has no standby cluster, which is the sole reason
-  tech-debt **[006]** (replslots `retained,KiB` standby path) and **[010]** (verbose recovery-`t`
-  WAL standby path) are both open and "verified by string substitution only". Building the fixture
-  here retires two debt items as a side effect; building `pg_stat_recovery` in isolation would
-  build the fixture and capture neither.
-- **Note on value:** `subscription_stats`' worth depends on whether **the user** runs logical
-  replication — which is an argument for shipping it, not against it. pgcenter cannot know its
-  reader's topology; a view that is empty for some deployments and essential for others belongs in
-  the tool.
-- **Plumbing:** `internal/query/replication_slots.go` (PG 19 branch), new
-  `internal/query/subscription.go` and `internal/query/recovery.go`, `o`/`O` menu group,
-  `internal/postgres/testing.go` (standby fixture) + CI.
+- **Status:** implementation complete; eight scripted acceptance scenarios passed in `wave-5-r1`.
+  Manual SC-4 and SC-9, plus final freeze-qa/feature acceptance, remain pending. This is not a claim
+  that every acceptance criterion or the whole feature has been accepted.
+- **Delivered behavior:**
+  - PG 14–18 keep the 15-column `replslots` layout and eight deltas. PG 19 has 19 columns: the new
+    `mem_exceeded` and `slotsync_skips` counters extend the contiguous delta range through index 15,
+    while `skip_age`, `skip_reason`, and trailing `stats_age` are NULL-preserving snapshots.
+  - `subscription` is live-only on PG 15+, with 5 columns on PG 15–17, 12 on PG 18, and 14 on PG 19.
+    Conflict counters therefore begin on PG 18. Rows use stable `subid` identity and sort by
+    `apply_errors` DESC with an opt-in `subname` ASC secondary key for raw/delta ties. All counters
+    are delta-only; cumulative totals are not duplicated.
+  - `recovery` is a live-only, at-most-one-row PG 19 snapshot with no diff. Primary and unprivileged
+    sessions legitimately return zero rows; visibility requires recovery and `pg_read_all_stats`
+    (inherited by `pg_monitor`).
+  - `o` cycles only available screens (`replslots` on PG 14, plus `subscription` on PG 15–18, plus
+    `recovery` on PG 19); `O` keeps all three menu entries visible with version requirements. Disabled
+    selection does not switch views or lift pause.
+  - Recording excludes `subscription` and `recovery` before version filtering/query attempts and keeps
+    `replslots`; no new report flags or tar entry types were added.
+  - `report -L` accepts exact legacy 15-name and new 19-name layouts. Legacy PG 19 uses `{6,13}`, new
+    PG 19 uses `{6,15}`, and same-version mixed replay resets baseline/rendering/sort at each boundary
+    and re-resolves `-o` by name. This narrow guard does not close general archive debt [020].
+- **Published infrastructure and evidence:** PostgreSQL 19 was released on 2026-11-19. Both workflows
+  use `lesovsky/pgcenter-testing:0.0.12@sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2`.
+  Saved Task 07 evidence proves stable `postgresql-19` `19.0-2.pgdg22.04+1` from `jammy-pgdg main`,
+  no beta source, and a green full CI/Docker gate at
+  https://github.com/lesovsky/pgcenter/actions/runs/46253331370. The four named standby tests each
+  have RUN/PASS and no SKIP, providing the named evidence for resolving tech debts [006]/[010];
+  registry/apt/workflow evidence resolves [017].
+- **Fixture topology:** primary endpoints 21914–21919 are unchanged. The PG 19 standby is
+  `127.0.0.1:22919` with loopback-only listener/HBA. Host loopback cannot reach a container-loopback
+  listener through ordinary Docker port publishing, so acceptance Go/PostgreSQL clients run in the
+  fixture network namespace over the isolated bridge. Host networking is not a safe general substitute
+  because the existing primary fixtures use wildcard listening and trust host HBA rules.
+- **Coverage limits:** real nonzero subscription errors/conflicts, `mem_exceeded`, slot-sync skips,
+  and promotion were not induced. Zero/NULL live fixtures and synthetic nonzero fixtures are not live
+  fault coverage. Pause/resume and cleanup were exercised without promotion. Shared sanitizer/width
+  debts [029]/[035] are extended to the new strings and late-arriving values, not fixed; [020]/[034]
+  remain open.
+- **Verification status:** `docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-5-r1/result.json`
+  records complete PASS results for SC-1, SC-2, SC-3, SC-5, SC-6, SC-7, SC-8, and SC-10, with valid
+  manifest and clean source SHA `43e0826c54a8d31e295e6b021928ad4aa3ff12c7`. Manual SC-4/SC-9 and
+  final freeze-qa still own the remaining verdicts.
 
 ### [020] Contention area: `pg_locks` + `pg_blocking_pids()` + `pg_stat_lock` — one pass
 
@@ -489,11 +503,10 @@ PG 19 view in [018], [019] and [020].
 
 ## Finalization
 
-- [ ] PG 19 re-verification pass at RC/GA (CI matrix) — does not block the release
-- [ ] Update `.kimi-code/skills/project-knowledge/references/project.md` (PG 19 in supported versions, new screens, new activity columns, color mode)
-- [ ] Update `features-catalog.md` per feature
-- [ ] Update `docs/decisions-log.md`; close tech debt [006] and [010] if [019]'s standby fixture
-      retires them
+- [x] PG 19 GA re-verification on stable packages and published digest-pinned image ([019], CI run 46253331370)
+- [x] Update `.kimi-code/skills/project-knowledge/references/project.md` (PG 19 GA, new replication/recovery screens and recordability)
+- [x] Update `features-catalog.md` per feature
+- [ ] Update `docs/decisions-log.md` during finalization; tech debt [006]/[010]/[017] are resolved by [019]'s saved evidence
 - [ ] Update the built-in help screen (`top/help.go`) — new hotkeys (`c`, `Space`) and the `w`/`W`,
       `t`/`T`, `o`/`O` cycles
 - [ ] Version bump — git-tag-driven via ldflags; no CHANGELOG (GoReleaser generates release notes)

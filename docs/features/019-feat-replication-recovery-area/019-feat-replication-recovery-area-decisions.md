@@ -155,3 +155,13 @@ One entry per task or significant phase. Record outcomes and deviations, not cha
 **Tech debt:** None added. Evidence-backed [006]/[010]/[017] closure belongs to Task 08.
 **Proposed follow-ups:** None beyond final acceptance.
 **Verification:** CI run `46253331370` at `81310f3d7aed862d9fda0f194e7fc6a8158a90e9` is green: https://github.com/lesovsky/pgcenter/actions/runs/46253331370. Frozen full-ci, named-test, registry, apt, pins and release validators all pass. Four standby tests each have one top-level RUN/PASS and no SKIP; test/docker-smoke jobs and all quality/E2E/Docker steps are successful. Final code round 3 and security round 2 approved with zero findings.
+
+---
+
+## Task 08: Reconcile documentation, roadmap, and evidence-gated debts
+
+**Summary:** Updated the feature catalog, release notes, roadmap, development and Project Knowledge to the implemented layouts, navigation, recordability, stable GA image/digest and loopback standby. Moved [006]/[010]/[017] to Resolved with actual CI/registry evidence and extended [029]/[035] without changing shared code.
+**Deviations:** Round 1 found one remaining beta statement in the feature catalog; it was corrected to distinguish current GA/stable verification from unrepaired pre-0.12 WAL archives. No behavior deviation.
+**Tech debt:** [020]/[034] remain active. Real nonzero subscription errors/conflicts, mem_exceeded, slot-sync skips and promotion were not induced; zero/NULL/synthetic evidence is not live fault coverage. Delta-only events remain visible only in their interval.
+**Proposed follow-ups:** None beyond approved tech-spec follow-ups and final manual SC-4/SC-9.
+**Verification:** `git diff --check`, local Markdown links, exact layouts, two workflow pins, four named standby PASS/no-SKIP and eight scripted scenario checks passed. Stale current beta/GA and old-image-tag sweep is clean. Round-2 code review approved with zero findings. Manual acceptance is explicitly pending.
