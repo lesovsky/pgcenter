@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "feature": "019-feat-replication-recovery-area",
+  "mode": "freeze",
+  "reviewType": "owner_approved_HARNESS-001_harness_only_refreeze_semantic_review",
+  "requested_tier": "strong",
+  "selection_mode": "inherited-model",
+  "status": "approved",
+  "verdict": "approved",
+  "reviewedCommit": "5d7872b2c9856c05d22c0786a5389e3c2a25ddee",
+  "reviewedParent": "80b9ff851d95ea2164b4a6b542aba218f277830f",
+  "ownerDecisionCommit": "80b9ff851d95ea2164b4a6b542aba218f277830f",
+  "reviewedWorktreeHead": "5d7872b2c9856c05d22c0786a5389e3c2a25ddee",
+  "worktreeCleanBeforeReport": true,
+  "fullBaseFeatureRevalidationMayProceed": true,
+  "acceptanceComplete": false,
+  "contractChange": false,
+  "productChangeAllowedByThisReview": false,
+  "finding_counts": {
+    "total": 0,
+    "blocking": 0,
+    "semantic": 0,
+    "manifest": 0,
+    "network_or_exposure": 0,
+    "assertion_or_skip": 0,
+    "sanitization_or_cleanup": 0,
+    "execution_bounds": 0
+  },
+  "findings": [],
+  "blocking_actions": [],
+  "scope": {
+    "triage": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-acceptance-triage-r2.json",
+    "triageGroup": "HARNESS-001",
+    "ownerDecision": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-decisions.md#phase-owner-approved-harness-001-re-freeze",
+    "originalFreeze": "docs/features/019-feat-replication-recovery-area/acceptance/freeze.json",
+    "originalFreezeReview": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-acceptance-freeze-review.json",
+    "originalReadiness": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base/readiness.json",
+    "approvedSpecification": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-tech-spec.md",
+    "approvedDecomposition": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-decomposition.md",
+    "reviewBoundary": "Exact parent-to-commit harness delta and its effect on all approved scenarios. Historical base/feature results were checked for context but were not represented as fresh validation of this commit."
+  },
+  "changed_files": [
+    "docs/features/019-feat-replication-recovery-area/acceptance/scenario-manifest.sha256",
+    "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/SC-1.sh",
+    "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/SC-10.sh",
+    "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/SC-2.sh",
+    "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/SC-3.sh",
+    "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/SC-7.sh",
+    "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/common.sh"
+  ],
+  "scenario_reviews": [
+    {
+      "id": "SC-1",
+      "acceptanceCriteria": ["AC-1", "AC-2", "AC-3", "AC-4", "AC-5"],
+      "verdict": "approved",
+      "approvedBaseCheckpoint": "pg19_replslots_extensions_missing",
+      "checkpointUnchanged": true,
+      "exactTestsUnchanged": ["Test_StatReplicationSlotsQueries", "TestAcceptanceReplicationSlots", "TestReplicationSlotsStandby"],
+      "positiveControlPreserved": "The existing real PG14-PG19 Test_StatReplicationSlotsQueries control still runs first with -race, exact RUN/PASS evidence, no SKIP, and a sanitized hash before feature absence can be classified.",
+      "semanticEffect": "Only the Go client location changes. The production query tests now execute inside the fixture container, so 127.0.0.1:22919 denotes the same loopback namespace as the loopback-only standby. Primary and standby assertions are unchanged.",
+      "freshEvidenceRequired": "Fresh base must reach the approved feature-missing checkpoint after the positive control; fresh feature QA must show both named acceptance tests with non-skipped PASS, including the real standby path."
+    },
+    {
+      "id": "SC-2",
+      "acceptanceCriteria": ["AC-6", "AC-7", "AC-8", "AC-9", "AC-10", "AC-11", "AC-12"],
+      "verdict": "approved",
+      "approvedBaseCheckpoint": "subscription_screen_unavailable",
+      "checkpointUnchanged": true,
+      "exactTestsUnchanged": ["TestAcceptanceSubscriptionStats", "TestAcceptanceSubscriptionSortFilter"],
+      "positiveControlPreserved": "Real PG15-PG19 subscription creation, ordinary-role reads, stable-OID rename, and cleanup remain before classification. The exact production query/stat tests retain their filters and no-SKIP checks.",
+      "semanticEffect": "The two Go tests move into the container. Fresh host binary construction and the production tmux subscription/filter path are unchanged.",
+      "freshEvidenceRequired": "Fresh base and feature results must re-establish the original contract after the shared runner change."
+    },
+    {
+      "id": "SC-3",
+      "acceptanceCriteria": ["AC-13", "AC-14", "AC-15", "AC-17"],
+      "verdict": "approved",
+      "approvedBaseCheckpoint": "recovery_screen_and_standby_unavailable",
+      "checkpointUnchanged": true,
+      "exactTestsUnchanged": ["TestAcceptanceRecoveryQuery", "TestPgStatRecoveryStandby"],
+      "positiveControlPreserved": "The PG19 primary must still return exactly 19|f|0 before classification, and the named production recovery/standby tests retain exact RUN/PASS/no-SKIP validation.",
+      "semanticEffect": "The Go test and final direct standby query now run in the container network namespace. The final SQL still requires exactly t|not paused; pause/resume, visibility, privilege, and cleanup assertions are unchanged.",
+      "freshEvidenceRequired": "Fresh base must reach the approved checkpoint for feature absence; fresh feature QA must show non-skipped standby execution and the final resumed-state observation."
+    },
+    {
+      "id": "SC-4",
+      "acceptanceCriteria": ["AC-16", "AC-18", "AC-19", "AC-20", "AC-21", "AC-22"],
+      "verdict": "approved_unaffected_manual_contract",
+      "semanticEffect": "No manual navigation, caption, help, geometry, or A/B requirement changed."
+    },
+    {
+      "id": "SC-5",
+      "acceptanceCriteria": ["AC-23", "AC-24"],
+      "verdict": "approved",
+      "approvedBaseCheckpoint": "new_live_only_exclusions_missing",
+      "checkpointUnchanged": true,
+      "semanticEffect": "The scenario file is unchanged. New common mounts are inert for its host-built production binary; host-side record/report execution, real PG14/PG19 archives, live-only assertions, sanitization, and cleanup remain unchanged.",
+      "freshEvidenceRequired": "The shared acc_start_environment change requires fresh base/feature regression evidence."
+    },
+    {
+      "id": "SC-6",
+      "acceptanceCriteria": ["AC-25", "AC-26", "AC-27", "AC-28", "AC-29", "AC-30"],
+      "verdict": "approved",
+      "approvedBaseCheckpoint": "pg19_new_layout_and_requested_new_sort_missing",
+      "checkpointUnchanged": true,
+      "semanticEffect": "The scenario is unchanged and does not start the fixture container or call acc_go_test. Host-built production report/describe execution, all replay fixtures, invalid controls, and output assertions remain unchanged.",
+      "freshEvidenceRequired": "Retain this scenario in complete revalidation to demonstrate that the shared harness edit caused no regression."
+    },
+    {
+      "id": "SC-7",
+      "acceptanceCriteria": ["AC-5", "AC-31", "AC-32", "AC-33", "AC-34"],
+      "verdict": "approved",
+      "approvedBaseCheckpoint": "standby_fixture_and_named_tests_missing",
+      "checkpointUnchanged": true,
+      "exactTestsUnchanged": ["TestStandbyFixtureReady", "TestPgStatRecoveryStandby", "TestReplicationSlotsStandby", "TestOverviewReplicationStandby"],
+      "positiveControlPreserved": "Six primary identity controls, the exact four-test race-enabled filter, strict local no-SKIP evidence, external registry/apt/CI gates, and final t|not paused|t|0 standby cleanup observation remain intact.",
+      "semanticEffect": "Local Go tests and the final standby psql move into the container, matching the production test helper's 127.0.0.1:22919 endpoint to the listener's namespace. Supervised child re-exec still uses os.Args[0] with the same test filter and inherited/scrubbed child-mode environment.",
+      "eligibility": "Informational until Task 07 is complete. This review does not satisfy AC-34 CI evidence, authorize publication, close debts, or make SC-7 a current feature blocker.",
+      "freshEvidenceRequired": "Fresh base must reach the approved feature-missing checkpoint. Later final acceptance still requires maintainer-supplied external evidence in addition to local named PASS results."
+    },
+    {
+      "id": "SC-8",
+      "acceptanceCriteria": ["AC-35", "AC-36"],
+      "verdict": "approved",
+      "approvedBaseCheckpoint": "complete",
+      "checkpointUnchanged": true,
+      "semanticEffect": "The scenario file is unchanged. The common environment gains mounts and host Go environment validation, but make test/lint/vuln/build, testing/e2e.sh, production Docker build/smoke, and feature publication/CI evidence gates remain on their original paths.",
+      "freshEvidenceRequired": "Fresh pre-feature base must pass the complete regression gate. No AC-35/AC-36 feature completion is inferred from that base regression or from this review."
+    },
+    {
+      "id": "SC-9",
+      "acceptanceCriteria": ["AC-37", "AC-38", "AC-39", "AC-40"],
+      "verdict": "approved_unaffected_manual_contract",
+      "semanticEffect": "No documentation, debt, release-evidence, or uninduced-event limitation changed."
+    },
+    {
+      "id": "SC-10",
+      "acceptanceCriteria": ["AC-14"],
+      "verdict": "approved",
+      "approvedBaseCheckpoint": "recovery_fixture_renderer_unavailable",
+      "checkpointUnchanged": true,
+      "exactTestsUnchanged": ["Test_printStatData_emptyResult", "TestAcceptanceRecoveryRender"],
+      "positiveControlPreserved": "The frozen nine-row fixture is still validated before Go execution, and the existing real renderer control must still RUN/PASS without SKIP before feature absence can be classified.",
+      "semanticEffect": "The scenario now starts the common disposable environment so both renderer tests can run in-container. ACC019_RECOVERY_FIXTURE retains the same absolute path because the repository is mounted at the identical path, and acc_go_test explicitly forwards that variable through docker exec. The real stat.Compare/renderDbstat path and every NULL/boolean/pause assertion are unchanged.",
+      "freshEvidenceRequired": "Fresh base must pass fixture validation and the existing renderer control before reaching the approved checkpoint; fresh feature QA must show one non-skipped TestAcceptanceRecoveryRender PASS."
+    }
+  ],
+  "verification": {
+    "commit_scope": {
+      "result": "pass",
+      "method": "Inspected git diff/name-status/summary for 5d7872b2c9856c05d22c0786a5389e3c2a25ddee^..5d7872b2c9856c05d22c0786a5389e3c2a25ddee and compared the worktree to the reviewed commit.",
+      "details": "Exactly seven acceptance harness/manifest files changed. There were no product, test-fixture implementation, testing image, workflow, task status, decision, telemetry, preserved-run, or file-mode changes. The parent is the owner-decision commit, and the worktree matched HEAD before this report was written."
+    },
+    "owner_boundary": {
+      "result": "pass",
+      "details": "The implementation uses the explicitly approved in-container Go/PostgreSQL clients over the existing bridge network. It does not use the rejected host-network alternative and does not alter the standby listener, HBA, product behavior, or testing image."
+    },
+    "network_and_host_exposure": {
+      "result": "pass",
+      "details": "The existing 127.0.0.1 host publications for 21914-21919 and 22919 are byte-for-byte unchanged. No --network host, wildcard host publication, new published port, or primary exposure change was introduced. Go acceptance clients and final standby psql now use container loopback, while primary host clients and readiness remain usable as before."
+    },
+    "mounts_and_dependencies": {
+      "result": "pass",
+      "details": "The repository, host GOROOT, and host module cache are separate read-only bind mounts. The existing temporary directory remains the only scenario bind mount without readonly. GOROOT/bin/go and GOMODCACHE are checked before container creation; concrete host paths were present during review. docker exec uses the host UID/GID, identical repository workdir, writable /tmp Go caches, CGO_ENABLED=1 for -race, GOTOOLCHAIN=local, GOPROXY=off, and GOFLAGS=-mod=readonly. This preserves the real source/toolchain/dependencies while failing closed rather than downloading or updating them."
+    },
+    "production_client_conformance": {
+      "result": "pass",
+      "details": "acc_go_test appends the original arguments directly to go test. The same internal/query, internal/stat, and top packages and production query/stat/render tests are compiled and executed; no substitute client, mock provider, copied implementation, or relaxed build flag was added. Host acc_build_current and SC-5/SC-6 record/report paths are unchanged, as are SC-2's fresh-binary tmux interactions and SC-8's quality/E2E/Docker gates. No external network provider, DTO, metadata, or HTTP method is applicable."
+    },
+    "test_identity_and_assertions": {
+      "result": "pass",
+      "method": "Read-only parent/current comparison of scenario headers, anchored -run expressions, acc_finish calls, exact test names, and the unchanged gotest.py/common evidence predicates.",
+      "details": "All AC mappings, base checkpoints, positive controls, -race -v -count=1 flags, anchored filters, exact test counts, package-success requirements, failure handling, and final assertions are unchanged. No assertion was removed or weakened."
+    },
+    "skip_rejection_controls": {
+      "result": "pass",
+      "method": "Executed gotest.py with synthetic logs through /dev/stdin without creating evidence files.",
+      "cases": [
+        {"name": "unrelated_skip_allowed", "observedExit": 0, "expectedExit": 0},
+        {"name": "targeted_skip_rejected", "observedExit": 1, "expectedExit": 1},
+        {"name": "compile_only_rejected", "observedExit": 1, "expectedExit": 1},
+        {"name": "partial_output_rejected", "observedExit": 1, "expectedExit": 1}
+      ],
+      "details": "Local acceptance calls still reject every SKIP; CI evidence permits unrelated SKIP only under the explicit flag and never permits a targeted SKIP. The wave-4 logs contain observed SKIP events, confirming that HARNESS-001 was a topology defect rather than an absent-event/predicate-recognition defect."
+    },
+    "supervised_reexec_and_fixture_paths": {
+      "result": "pass",
+      "details": "The reviewed product tests still supervise children with exec.CommandContext(ctx, os.Args[0], exact -test.run/-test.count/-test.v arguments), child-mode environment filtering, watchdogs, pre-cleanup observations, and owned cleanup. The wrapper does not replace the test binary or strip those variables from the running test process. SC-10's validated fixture exists under the read-only repository mount at the same absolute path, and a read-only Bash semantics check confirmed that the temporary function assignment is visible and forwarded as the intended docker exec --env pair."
+    },
+    "failure_classification_and_sanitization": {
+      "result": "pass",
+      "details": "acc_go_test still delegates to acc_run and records ACC_RUN_STATUS; timeout and nonzero probe handling remain fail-closed. Existing named controls, sanitization, diagnostic emission, and hashing are unchanged. New host-Go discovery failures have an explicit environment checkpoint. SC-10's newly required preparation output passes the existing sanitization check. No expected exit code was broadened and no SQL, parsing, Python, DNS/TLS, toolchain, or Docker error is converted into feature_missing or pass."
+    },
+    "cleanup_and_execution_bounds": {
+      "result": "pass",
+      "details": "acc_cleanup and all scenario cleanup functions are unchanged; SC-10 receives the same trap-owned container cleanup as other environment users. The new read-only mounts disappear with their owned container, and Go writes remain in container /tmp. Existing test timeouts (180-360 seconds), psql timeout (20 seconds), preparation/readiness bounds, supervised test watchdogs, and terminal-state assertions remain intact. No unbounded polling or test-execution path was added."
+    },
+    "manifest": {
+      "result": "pass",
+      "path": "docs/features/019-feat-replication-recovery-area/acceptance/scenario-manifest.sha256",
+      "entries": 17,
+      "expectedEntries": 17,
+      "exactFileSet": true,
+      "missingFiles": 0,
+      "unmanifestedFiles": 0,
+      "duplicateEntries": 0,
+      "allHashesMatched": true,
+      "manifestSha256": "cbf87126705cb17d5f9ccbcccebb93845984bb75c539949c9048025ec0455cd3"
+    },
+    "static_checks": [
+      {"check": "sha256sum -c scenario-manifest.sha256", "result": "pass: 17/17"},
+      {"check": "exact manifest versus scenarios filesystem set and independent hash recomputation", "result": "pass"},
+      {"check": "bash -n scenarios/SC-*.sh scenarios/lib/common.sh", "result": "pass"},
+      {"check": "ast.parse for every scenarios/lib/*.py with bytecode disabled", "result": "pass"},
+      {"check": "git diff --check reviewedParent..reviewedCommit", "result": "pass"},
+      {"check": "read-only docker ps -a filter for acc019-", "result": "pass: no residual acceptance containers listed"},
+      {"check": "container start/stop, product tests, or harness scenario execution by this review", "result": "not_performed"}
+    ],
+    "historical_evidence": {
+      "result": "consistent_but_not_fresh",
+      "originalBase": "The original clean base recorded seven exact feature-missing checkpoints and SC-8 pass/complete; original freeze/readiness reviews were approved.",
+      "wave4": "SC-1, SC-3, and SC-7 logs contain explicit host-loopback TLS/non-TLS resets and observed SKIP events after their primary controls, matching verified HARNESS-001. SC-2 and SC-10 were among the prior passes.",
+      "limitation": "These artifacts justify the approved harness correction but cannot validate the new runner. New base and feature logs are mandatory."
+    },
+    "coder_development_report": {
+      "claimed": "Development SC-1/SC-3/SC-10 PASS with real non-skipped standby paths, syntax and 17-entry manifest checks, and clean containers.",
+      "independentRuntimeVerification": "not_performed",
+      "reviewTreatment": "Context only, not acceptance evidence. Independent static/syntax/manifest/control checks passed, and read-only container inspection found no acc019 residue. Full prescribed runs remain required."
+    }
+  },
+  "required_revalidation": {
+    "beforeFinalRefreezeReadiness": [
+      "Run the complete pre-feature base with this exact 17-entry manifest on a clean checkout. Require SC-1/SC-2/SC-3/SC-5/SC-6/SC-7/SC-10 to reach their exact approved feature-missing checkpoints for the intended reasons after positive controls, and require SC-8 pass/complete with every existing quality/E2E/Docker gate.",
+      "Reject hidden setup, SQL, parsing, Python, DNS/TLS, toolchain, Docker, timeout, sanitization, cleanup, or result-marker errors even when a scenario exits with an expected code.",
+      "Run fresh feature QA under a new label. Eligible SC-1 and SC-3 are blockers and must include real non-skipped standby RUN/PASS plus final state evidence; revalidate all other eligible scripted scenarios, including SC-2 and SC-10, rather than carrying forward old passes.",
+      "Preserve sanitization, exact named-test/no-SKIP evidence, manifest validity, and clean container/resource state in the new run artifacts."
+    ],
+    "external_gates_unchanged": "SC-7 remains informational until Task 07 is complete. SC-7/SC-8 still require owner-approved publication, exact registry digest, stable apt evidence, canonical same-run CI/Docker artifacts, and all named external gates. No debt closure, publication, CI completion, full feature acceptance, or product verdict is claimed here."
+  },
+  "conclusion": "The exact reviewed commit is a semantics-preserving, owner-authorized HARNESS-001 harness correction with zero findings. Full base and feature revalidation may proceed; this approval authorizes validation, not a claim that revalidation or feature acceptance has already passed."
+}

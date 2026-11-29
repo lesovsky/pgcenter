@@ -1,0 +1,17 @@
+scenarios/SC-10.sh: ЦЕЛ
+scenarios/SC-1.sh: ЦЕЛ
+scenarios/SC-2.sh: ЦЕЛ
+scenarios/SC-3.sh: ЦЕЛ
+scenarios/SC-5.sh: ЦЕЛ
+scenarios/SC-6.sh: ЦЕЛ
+scenarios/SC-7.sh: ЦЕЛ
+scenarios/SC-8.sh: ЦЕЛ
+scenarios/fixtures/recovery-render.json: ЦЕЛ
+scenarios/lib/common.sh: ЦЕЛ
+scenarios/lib/gotest.py: ЦЕЛ
+scenarios/lib/infrastructure.py: ЦЕЛ
+scenarios/lib/recordings.py: ЦЕЛ
+scenarios/lib/recovery_render.py: ЦЕЛ
+scenarios/lib/replslots_fixtures.py: ЦЕЛ
+scenarios/lib/replslots_reports.py: ЦЕЛ
+scenarios/lib/sanitize.py: ЦЕЛ
