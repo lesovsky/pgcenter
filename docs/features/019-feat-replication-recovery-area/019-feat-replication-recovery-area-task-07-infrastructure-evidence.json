@@ -12,7 +12,30 @@
     "beta_source_absent": true
   },
   "ci": {
-    "status": "pending",
-    "run_url": null
+    "status": "success",
+    "run_id": 46253331370,
+    "run_url": "https://github.com/lesovsky/pgcenter/actions/runs/46253331370",
+    "head_sha": "81310f3d7aed862d9fda0f194e7fc6a8158a90e9",
+    "image": "lesovsky/pgcenter-testing:0.0.12@sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2",
+    "jobs": {
+      "test": "success",
+      "docker-smoke": "success"
+    },
+    "steps": {
+      "make test": "success",
+      "make lint": "success",
+      "vulnerability check": "success",
+      "make build": "success",
+      "testing/e2e.sh": "success",
+      "standby targeted": "success",
+      "docker build": "success",
+      "docker smoke": "success"
+    },
+    "standby_tests": {
+      "TestStandbyFixtureReady": {"runs": 1, "passes": 1, "skips": 0},
+      "TestPgStatRecoveryStandby": {"runs": 1, "passes": 1, "skips": 0},
+      "TestReplicationSlotsStandby": {"runs": 1, "passes": 1, "skips": 0},
+      "TestOverviewReplicationStandby": {"runs": 1, "passes": 1, "skips": 0}
+    }
   }
 }

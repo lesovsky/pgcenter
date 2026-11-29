@@ -1,0 +1,9 @@
+2026-11-29T10:43:27.7502676Z === RUN   TestStandbyFixtureReady
+2026-11-29T10:43:27.7882079Z --- PASS: TestStandbyFixtureReady (0.04s)
+2026-11-29T10:43:27.7882859Z === RUN   TestPgStatRecoveryStandby
+2026-11-29T10:43:30.8543173Z --- PASS: TestPgStatRecoveryStandby (3.07s)
+2026-11-29T10:43:30.8545072Z === RUN   TestReplicationSlotsStandby
+2026-11-29T10:43:33.9499953Z --- PASS: TestReplicationSlotsStandby (3.10s)
+2026-11-29T10:43:33.9500447Z === RUN   TestOverviewReplicationStandby
+2026-11-29T10:43:33.9576184Z --- PASS: TestOverviewReplicationStandby (0.01s)
+2026-11-29T10:43:34.9605643Z ok  	github.com/lesovsky/pgcenter/internal/query	7.219s

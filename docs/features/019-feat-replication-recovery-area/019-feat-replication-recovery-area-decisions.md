@@ -145,3 +145,13 @@ One entry per task or significant phase. Record outcomes and deviations, not cha
 **Tech debt:** None added. [017] remains open until Task 07/08 workflow and CI evidence are complete.
 **Proposed follow-ups:** None.
 **Verification:** Frozen registry and apt evidence validators pass. Stable package is `19.0-2.pgdg22.04+1`, beta source is absent, and the published digest is exact. Raw restricted evidence is outside Git under the session temporary evidence directory; only minimized sanitized facts belong in final artifacts.
+
+---
+
+## Task 07: Bind workflows to the published image and prove the full CI gate
+
+**Summary:** Both workflows use `lesovsky/pgcenter-testing:0.0.12@sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2`, include the exact four-test race step and same-run host Docker build/version smoke, and release requires both test and docker-smoke. Registry, stable apt and full CI evidence is saved in minimized sanitized artifacts.
+**Deviations:** Evidence-format review added parser-compatible registry/apt companions and a separate CI summary/named-test excerpt; full raw evidence remains outside Git. No workflow or product behavior deviation.
+**Tech debt:** None added. Evidence-backed [006]/[010]/[017] closure belongs to Task 08.
+**Proposed follow-ups:** None beyond final acceptance.
+**Verification:** CI run `46253331370` at `81310f3d7aed862d9fda0f194e7fc6a8158a90e9` is green: https://github.com/lesovsky/pgcenter/actions/runs/46253331370. Frozen full-ci, named-test, registry, apt, pins and release validators all pass. Four standby tests each have one top-level RUN/PASS and no SKIP; test/docker-smoke jobs and all quality/E2E/Docker steps are successful. Final code round 3 and security round 2 approved with zero findings.
