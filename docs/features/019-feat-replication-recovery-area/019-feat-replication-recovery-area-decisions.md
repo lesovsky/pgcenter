@@ -125,3 +125,23 @@ One entry per task or significant phase. Record outcomes and deviations, not cha
 **Tech debt:** None added.
 **Proposed follow-ups:** None.
 **Verification:** Pending harness-only commit, manifest regeneration, independent semantic review, complete pre-feature base revalidation and fresh feature QA. Previous runs remain preserved.
+
+---
+
+## Phase: HARNESS-001 re-freeze completed
+
+**Summary:** The approved in-container client correction is frozen at pre-feature+harness SHA `d0cab5367b2623e1bcdb62dd233b50ed36ca9e80`, with manifest SHA-256 `cbf87126705cb17d5f9ccbcccebb93845984bb75c539949c9048025ec0455cd3`. All seven new base scenarios retain exact feature-missing checkpoints and base SC-8 passes; fresh eligible feature SC-1/SC-2/SC-3/SC-5/SC-6/SC-10 pass.
+**Deviations:** Only the owner-approved acceptance client location changed. Product, testing image, fixture listener/HBA, scenario assertions and test filters are unchanged. Feature SC-8 remains base-mode regression evidence; noneligible SC-7 stopped at the expected external digest gate after four local PASS results.
+**Tech debt:** None added.
+**Proposed follow-ups:** None.
+**Verification:** `acceptance/runs/base-reFreeze-1/readiness.json`, `acceptance/runs/wave-4-r2/result.json`, and final independent `019-feat-replication-recovery-area-acceptance-refreeze-review.json`, all approved with zero findings. All 18 fresh logs passed sanitization and hidden-failure scans; no acceptance containers remain.
+
+---
+
+## Phase: Image 0.0.12 publication
+
+**Summary:** Following eligible feature success and explicit owner approval, tagged and pushed `lesovsky/pgcenter-testing:0.0.12`. Docker Hub and local RepoDigests confirm `sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2`.
+**Deviations:** The evidence command initially lacked `docker buildx`; no repeated push occurred. Digest was taken from the successful push and verified with `docker manifest inspect`/RepoDigests. Apt evidence was regenerated with the stable PGDG source plus installed/candidate package data to satisfy the frozen parser.
+**Tech debt:** None added. [017] remains open until Task 07/08 workflow and CI evidence are complete.
+**Proposed follow-ups:** None.
+**Verification:** Frozen registry and apt evidence validators pass. Stable package is `19.0-2.pgdg22.04+1`, beta source is absent, and the published digest is exact. Raw restricted evidence is outside Git under the session temporary evidence directory; only minimized sanitized facts belong in final artifacts.

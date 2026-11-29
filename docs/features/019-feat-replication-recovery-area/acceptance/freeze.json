@@ -1,13 +1,13 @@
 {
-  "run": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base/result.json",
-  "sha": "3051d1e8d8fc225a844279baede902a8c120f48f",
+  "run": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-reFreeze-1/result.json",
+  "sha": "d0cab5367b2623e1bcdb62dd233b50ed36ca9e80",
   "manifest": {
     "path": "docs/features/019-feat-replication-recovery-area/acceptance/scenario-manifest.sha256",
-    "sha256": "977f9f667b8c109f57527edef64f37ed4318da6a406dd5e7a4802731b58a16ef"
+    "sha256": "cbf87126705cb17d5f9ccbcccebb93845984bb75c539949c9048025ec0455cd3"
   },
-  "readiness": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base/readiness.json",
+  "readiness": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-reFreeze-1/readiness.json",
   "recorded_baselines": [],
-  "reviewer_report": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-acceptance-freeze-review.json",
+  "reviewer_report": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-acceptance-refreeze-review.json",
   "verdict": "ready",
-  "created": "2026-11-28T12:38:56Z"
+  "created": "2026-11-29T06:40:53Z"
 }

@@ -1,0 +1,54 @@
+replslots_fixture=valid kind=old ticks=2 members=6 invalid=-
+replslots_fixture=valid kind=old ticks=2 members=6 invalid=-
+replslots_fixture=valid kind=old ticks=2 members=6 invalid=-
+replslots_fixture=valid kind=old ticks=2 members=6 invalid=-
+replslots_fixture=valid kind=new ticks=2 members=6 invalid=-
+replslots_fixture=valid kind=new ticks=2 members=6 invalid=-
+replslots_fixture=valid kind=mixed ticks=4 members=12 invalid=-
+replslots_fixture=valid kind=mixed ticks=4 members=12 invalid=-
+replslots_fixture=valid kind=mixed ticks=4 members=12 invalid=-
+replslots_fixture=valid kind=mixed ticks=4 members=12 invalid=-
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=near-miss-name
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=near-miss-name
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=near-miss-order
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=near-miss-order
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=ncols-inflated
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=ncols-inflated
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=ncols-understated
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=ncols-understated
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=pg14-new
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=pg14-new
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=pg18-new
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=pg18-new
+replay=pass same=old deltas=8 order=verified widths=verified
+ACC_OBSERVATION name=old-14 sha256=83baaf55bb638333e2b0a585931bb3d2c5ea6b9715f6cbc0f9b964615fb1e947
+replay=pass same=old deltas=8 order=verified widths=verified
+ACC_OBSERVATION name=old-19 sha256=faef48f988d2c8dba26442e7ce6141807c2fbb8d08cd30bcf5c160b9ade3045e
+describe=pass feature=True four_new_fields=True
+replay=pass same=new deltas=10 order=verified widths=verified
+ACC_OBSERVATION name=new-19 sha256=87d30b7c014be804f0b0cf43567147cb35fd1ff1af336c16ffbe44c3032558bf
+replay=pass mixed=old-to-new sort=mem_exceeded boundary=baseline_only rows/headers/widths=verified
+ACC_OBSERVATION name=mixed-old-to-new-mem_exceeded sha256=69279f1bc346c39c1c628613ef17e2a95b855731d2ad8f150142a36875175263
+replay=pass mixed=old-to-new sort=skip_reason boundary=baseline_only rows/headers/widths=verified
+ACC_OBSERVATION name=mixed-old-to-new-skip_reason sha256=04d357c4f8c39b1b11f750d1aabdc3acbd48f7a1e5d000fc7dc71bd981e35685
+replay=pass mixed=old-to-new sort=stats_age boundary=baseline_only rows/headers/widths=verified
+ACC_OBSERVATION name=mixed-old-to-new-stats_age sha256=0e428467a3364a939392a5b8f08c6a65b888b38782dcfa1ae4f5ac9d0e304a52
+replay=pass mixed=new-to-old sort=mem_exceeded boundary=baseline_only rows/headers/widths=verified
+ACC_OBSERVATION name=mixed-new-to-old-mem_exceeded sha256=158c58da8ebdda04abdc598c3cede021851aca3638c61a1f8609db0eb6620937
+replay=pass mixed=new-to-old sort=skip_reason boundary=baseline_only rows/headers/widths=verified
+ACC_OBSERVATION name=mixed-new-to-old-skip_reason sha256=17fd59bab2dff7854faa071e578d3d5a25a8b869635ae73bf6f374893e1633c5
+replay=pass mixed=new-to-old sort=stats_age boundary=baseline_only rows/headers/widths=verified
+ACC_OBSERVATION name=mixed-new-to-old-stats_age sha256=c688071a061a8b0a0251568082bac77bd4503085d693d6ba26a4b2d0d224f4af
+invalid_replay=pass control=near-miss-name pre_row_diagnostic=true exit_code_not_assumed=true
+ACC_OBSERVATION name=invalid-near-miss-name sha256=2cad06ebdcfd7e76b8136d7e0260604ab8ac8aa5fb0d57c554ac2ad0e5e2b181
+invalid_replay=pass control=near-miss-order pre_row_diagnostic=true exit_code_not_assumed=true
+ACC_OBSERVATION name=invalid-near-miss-order sha256=69bbe29767c429fe8eaafb63bcc323c2381dd85d21ab828167a97d771c37f7b2
+invalid_replay=pass control=ncols-inflated pre_row_diagnostic=true exit_code_not_assumed=true
+ACC_OBSERVATION name=invalid-ncols-inflated sha256=0df88c27819190bd7731047f5069aea4c76351ccc433763fe7e9dbceadfc8a96
+invalid_replay=pass control=ncols-understated pre_row_diagnostic=true exit_code_not_assumed=true
+ACC_OBSERVATION name=invalid-ncols-understated sha256=d724e6e84be795a75d61f16c484efa4ce9f84bc35a66ec38eb2ba663cb5aa232
+invalid_replay=pass control=pg14-new pre_row_diagnostic=true exit_code_not_assumed=true
+ACC_OBSERVATION name=invalid-pg14-new sha256=849c0cf9dc91a648808cf4df21f1dfffdf5a07b279a33e0e5240b853b699d6ab
+invalid_replay=pass control=pg18-new pre_row_diagnostic=true exit_code_not_assumed=true
+ACC_OBSERVATION name=invalid-pg18-new sha256=3574dee1f3af5c0029abcc536e995b3c03e0d9df6704d8f70d92329b99ea00f6
+ACC_RESULT origin=pass checkpoint=complete
