@@ -1,0 +1,8 @@
+SC4_COMMAND make_build_fresh sha=11baab4ceddc5d0a1fe9b660eeeb9d906016e719
+go mod download
+mkdir -p ./bin
+CGO_ENABLED=0 GOOS=linux GOARCH= go build -ldflags "-X github.com/lesovsky/pgcenter/internal/version.gitTag=v0.11.0 -X github.com/lesovsky/pgcenter/internal/version.gitCommit=11baab4 -X github.com/lesovsky/pgcenter/internal/version.gitBranch=feature/019-feat-replication-recovery-area" -o bin/pgcenter ./cmd
+SC4_ENV primaries=21914-21919 image_digest=841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2 geometry=190x52,60x52
+SC4_CHECK pg14-o-replslots caption_once=true header=true
+SC4_CHECK pg14-o-stays-replslots caption_once=true header=true
+SC4_RAW_CAPTURES=/tmp/pgcenter-019-sc4-captures.ov5fNP

@@ -301,6 +301,14 @@ silently invalidates the check:
 
 Stripping ANSI from an `-e` capture for diffing: `sed 's/\x1b\[[0-9;]*m//g'`.
 
+**Do not let an older transient-message timer invalidate the next caption capture.** In feature 019's
+first SC-4 attempt, an independent two-second NOTICE clear timer fired while the driver was capturing
+the following successful menu caption. This was a driver timing artifact, not a duplicate/missing
+product caption. After disabled-choice NOTICE checks, let the old timer expire (the accepted driver
+waited 2.2 seconds) before driving and capturing the next caption. Keep the exactly-once assertions
+unchanged. Evidence: `docs/features/archive/019-feat-replication-recovery-area/019-feat-replication-recovery-area-manual-sc4.log`
+and `docs/features/archive/019-feat-replication-recovery-area/019-feat-replication-recovery-area-manual-sc4-r2.log`.
+
 **Leave the stand as you found it.** Server GUCs changed for an experiment are reset afterwards
 and the reset is verified with `SHOW`; the tmux session is killed at the end of the run.
 

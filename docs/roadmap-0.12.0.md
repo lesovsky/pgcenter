@@ -53,7 +53,7 @@ already final for whatever colour work follows.
 
 Each feature goes through the full SDLC pipeline (user-spec → tech-spec → decomposition → execution →
 freeze QA → finalization) **one at a time**, in the order below. Numbering continues from the archive
-(last archived: `017`).
+(last archived: `019`).
 
 ## Cross-cutting policy: record/report per view, by design risk
 
@@ -373,9 +373,10 @@ issue #122. TUI-first was never about saving effort — it was about not freezin
 
 ### [019] Replication and recovery area — one pass
 
-- **Status:** implementation complete; eight scripted acceptance scenarios passed in `wave-5-r1`.
-  Manual SC-4 and SC-9, plus final freeze-qa/feature acceptance, remain pending. This is not a claim
-  that every acceptance criterion or the whole feature has been accepted.
+- **Status:** done (2026-11-30) — archived as `docs/features/archive/019-feat-replication-recovery-area`.
+  All 40 acceptance criteria pass and the owner accepted Gate 3: `feature-r1` completed all eight
+  scripted scenarios, manual SC-4/SC-9 passed, and the full PG 14–19 quality gate is green, including
+  race tests, lint, vulnerability check, E2E and production Docker build/smoke.
 - **Delivered behavior:**
   - PG 14–18 keep the 15-column `replslots` layout and eight deltas. PG 19 has 19 columns: the new
     `mem_exceeded` and `slotsync_skips` counters extend the contiguous delta range through index 15,
@@ -412,10 +413,10 @@ issue #122. TUI-first was never about saving effort — it was about not freezin
   fault coverage. Pause/resume and cleanup were exercised without promotion. Shared sanitizer/width
   debts [029]/[035] are extended to the new strings and late-arriving values, not fixed; [020]/[034]
   remain open.
-- **Verification status:** `docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-5-r1/result.json`
+- **Verification status:** `docs/features/archive/019-feat-replication-recovery-area/acceptance/runs/feature-r1/result.json`
   records complete PASS results for SC-1, SC-2, SC-3, SC-5, SC-6, SC-7, SC-8, and SC-10, with valid
-  manifest and clean source SHA `43e0826c54a8d31e295e6b021928ad4aa3ff12c7`. Manual SC-4/SC-9 and
-  final freeze-qa still own the remaining verdicts.
+  manifest and clean accepted source SHA `11baab4ceddc5d0a1fe9b660eeeb9d906016e719`. The archived QA
+  report and manual logs preserve the final 40/40 result and owner-accepted Gate 3 evidence.
 
 ### [020] Contention area: `pg_locks` + `pg_blocking_pids()` + `pg_stat_lock` — one pass
 
@@ -506,7 +507,7 @@ PG 19 view in [018], [019] and [020].
 - [x] PG 19 GA re-verification on stable packages and published digest-pinned image ([019], CI run 46253331370)
 - [x] Update `.kimi-code/skills/project-knowledge/references/project.md` (PG 19 GA, new replication/recovery screens and recordability)
 - [x] Update `features-catalog.md` per feature
-- [ ] Update `docs/decisions-log.md` during finalization; tech debt [006]/[010]/[017] are resolved by [019]'s saved evidence
+- [x] Update `docs/decisions-log.md` during finalization; tech debt [006]/[010]/[017] are resolved by [019]'s saved evidence
 - [ ] Update the built-in help screen (`top/help.go`) — new hotkeys (`c`, `Space`) and the `w`/`W`,
       `t`/`T`, `o`/`O` cycles
 - [ ] Version bump — git-tag-driven via ldflags; no CHANGELOG (GoReleaser generates release notes)

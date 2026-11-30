@@ -351,10 +351,10 @@ the beta channel after GA.
 **Resolution:** PostgreSQL 19 was released on 2026-11-19. The published image is now
 `lesovsky/pgcenter-testing:0.0.12@sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2`;
 `testing/Dockerfile` installs PG 19 with the other majors from stable `jammy-pgdg main`, with no beta
-source. The [registry evidence](features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-registry-evidence.txt)
-confirms the exact published digest, and the [apt evidence](features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-apt-evidence.txt)
+source. The [registry evidence](features/archive/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-registry-evidence.txt)
+confirms the exact published digest, and the [apt evidence](features/archive/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-apt-evidence.txt)
 records installed/candidate `postgresql-19` `19.0-2.pgdg22.04+1` and `beta_source_absent=true`.
-Both workflows use the identical tag@digest pin. The [CI summary](features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-ci-summary.json)
+Both workflows use the identical tag@digest pin. The [CI summary](features/archive/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-ci-summary.json)
 and [run 46253331370](https://github.com/lesovsky/pgcenter/actions/runs/46253331370) prove the full
 quality/E2E/targeted gate and same-run Docker build/`--version` smoke on that artifact; release depends
 on both jobs.
@@ -374,8 +374,8 @@ primary.
 `OverviewReplicationLag` and `OverviewReplicationSlots` with recovery-aware options. In
 [run 46253331370](https://github.com/lesovsky/pgcenter/actions/runs/46253331370),
 `TestOverviewReplicationStandby` has one top-level RUN/PASS and no SKIP; the exact excerpt is saved in
-the [Task 07 named standby log](features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-standby-tests.log),
-with machine-readable counts in the [infrastructure evidence](features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json).
+the [Task 07 named standby log](features/archive/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-standby-tests.log),
+with machine-readable counts in the [infrastructure evidence](features/archive/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json).
 The six primary endpoints and existing E2E sequence remain unchanged.
 
 ### [006] replslots retained,KiB standby path not verified on a live standby
@@ -393,7 +393,7 @@ fixtures could not execute that branch.
 [run 46253331370](https://github.com/lesovsky/pgcenter/actions/runs/46253331370),
 `TestReplicationSlotsStandby` has one top-level RUN/PASS and no SKIP, while `TestStandbyFixtureReady`
 independently proves recovery and non-NULL received WAL. The exact RUN/PASS lines are in the
-[Task 07 named standby log](features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-standby-tests.log);
+[Task 07 named standby log](features/archive/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-standby-tests.log);
 local SKIP was not used as acceptance evidence.
 
 ### [036] `go.mod` marks `spf13/pflag` as `// indirect` although a test imports it directly

@@ -345,4 +345,32 @@ interface: [tui, cli]
 
 ## Post-implementation
 
-Заполняется только во время `/skill:done`: фактические отклонения от исходной спецификации.
+Updated: 2026-11-30
+
+Фактическое пользовательское поведение соответствует утверждённой спецификации: US-1–US-6 и
+AC-1–AC-40 приняты. Все восемь автоматических сценариев `feature-r1` и ручные SC-4/SC-9 прошли;
+полный quality gate на PG 14–19, включая build, race-тесты, lint, vulnerability check, E2E и
+production Docker build/smoke, зелёный. Пользовательских расхождений «запланировано → реализовано»
+нет.
+
+### Added during implementation
+
+- **Owner-approved HARNESS-001 re-freeze.** Acceptance Go/PostgreSQL clients перенесены в network
+  namespace fixture-контейнера, потому что host port publishing не соединяет host loopback с
+  container-loopback-only standby. Host-side record/report/tmux-пути и все product assertions
+  сохранены; host networking отклонён из-за небезопасного расширения доступа к trust fixtures.
+- **Test-only standby/image corrections.** На PG 19 primary включён `track_commit_timestamp`,
+  необходимый существующему extended replication query после появления реального WAL receiver.
+  Также исправлены ownership log directory и HBA heredoc comments для stable postgresql-common.
+  Эти изменения ограничены тестовым окружением и не меняют пользовательский контракт.
+- **Minimized evidence companions.** Для registry/apt/CI evidence добавлены parser-compatible
+  sanitized artifacts; полные raw evidence остались вне Git. Пользовательское поведение не изменилось.
+
+### Descoped / Deferred
+
+- Ничего из утверждённого объёма не выброшено и не отложено как невыполненный критерий.
+  `subscription` и `recovery` сознательно остаются live-TUI-only; record/report support — отдельный
+  пункт roadmap 0.13.0.
+- Реальные nonzero subscription errors/conflicts, `mem_exceeded`, slot-sync skips и promotion не
+  индуцировались. Это явно принятые ограничения покрытия, а не deferred acceptance criteria.
+  Общие ограничения [020], [029], [034] и [035] остаются открытым техдолгом.

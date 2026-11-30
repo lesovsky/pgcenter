@@ -175,3 +175,33 @@ One entry per task or significant phase. Record outcomes and deviations, not cha
 **Tech debt:** [006]/[010]/[017] are Resolved with CI/registry evidence. [020]/[029]/[034]/[035] and approved hardening/event-depth limitations remain follow-ups; no shared renderer/sanitizer, general malformed-archive or report exit-code fix is claimed.
 **Proposed follow-ups:** Final manual SC-4/SC-9 and fresh-context freeze-qa; optional record/report retrofit, cumulative totals, induced logical-replication/memory/slot-sync faults, general archive/renderer/CI hardening remain outside this feature.
 **Verification:** `019-feat-replication-recovery-area-feature-code-review.json` and `019-feat-replication-recovery-area-feature-security-audit.json`, both approved with zero findings. Remote CI run `46253331370`, re-frozen base readiness and every task review are recorded. No acceptance containers or generated coverage files remain. Final QA was intentionally not run in this phase.
+
+---
+
+## Phase: Freeze QA
+
+**Summary:** Final QA passed at `11baab4ceddc5d0a1fe9b660eeeb9d906016e719`. Frozen `feature-r1` passed all eight scripted scenarios with clean source, valid manifest and valid result markers; manual SC-4 and SC-9 passed. Fresh `make test` (74.2% coverage), lint, vulnerability check, build, existing E2E and production Docker evidence also passed. Gate 3 is prepared; user acceptance remains pending.
+**Deviations:** No product or frozen-harness changes. Manual SC-4 attempt 1 was a driver-only timing artifact: an older independent NOTICE clear timer fired before the next caption capture. The driver was corrected to wait after disabled NOTICE checks, and complete attempt 2 passed without weakening assertions.
+**Tech debt:** None added. [020]/[029]/[034]/[035] retain their approved boundaries. Real nonzero subscription errors/conflicts, mem_exceeded, slot-sync skips and promotion were not induced; optional operational checks are listed as deferred, non-blocking post-deploy validation in the QA report.
+**Proposed follow-ups:** User Gate 3 acceptance; only then proceed to `/skill:done`. Optional real-fault and natural slot-sync checks remain separate operational validation, not missing feature acceptance.
+**Verification:** `019-feat-replication-recovery-area-qa-report.json`, `acceptance/runs/feature-r1/result.json`, `019-feat-replication-recovery-area-quality.log`, `019-feat-replication-recovery-area-manual-sc4-r2.log`, and `019-feat-replication-recovery-area-manual-sc9.log`. All 40 acceptance criteria passed with zero QA findings and no triage report.
+
+---
+
+## Phase: User acceptance — Gate 3
+
+**Summary:** The owner explicitly accepted the passed QA and Gate 3 results after receiving a freshly built feature binary for real-use evaluation. Feature 019 is accepted and ready for the `done` phase; no further acceptance scenario is pending.
+**Deviations:** None beyond those already recorded in the QA report. Any future real-use observation is new feedback rather than a condition silently added to this acceptance decision.
+**Tech debt:** None added. Approved residual debts and optional real-fault operational checks remain as documented in the QA report.
+**Proposed follow-ups:** Start a new session and run `/skill:done 019-feat-replication-recovery-area`. Push, merge, deployment, and release remain separate explicitly approved actions.
+**Verification:** User decision: «принимаю результат». Accepted evidence: `019-feat-replication-recovery-area-qa-report.json`, final `acceptance/runs/feature-r1/result.json`, manual SC-4/SC-9 logs, quality/E2E log, and CI run 46253331370.
+
+---
+
+## Phase: Finalization — accepted feature archived
+
+**Summary:** Final reconciliation found no planned-versus-actual user-facing divergence. US-1–US-6 and AC-1–AC-40 remain accepted on the passed QA and Gate 3 evidence. Project Knowledge now records the confirmed transient-timer lesson from manual SC-4; two cross-feature ADRs cover opt-in secondary ordering and the shared GA/standby fixture. Post-implementation records the owner-approved harness re-freeze and test-only infrastructure additions. The roadmap is marked done.
+**Documentation:** Existing feature catalog, project/architecture/deployment knowledge, release notes and active/resolved debt content were verified against the accepted Task 08 versions. Finalization updated `docs/decisions-log.md`, Project Knowledge `patterns.md`, `docs/roadmap-0.12.0.md`, and stable debt evidence links. No `CHANGELOG.md` exists; `doc/Changelog` was left unchanged and no changelog was created.
+**Verification:** Accepted `feature-r1`, manual SC-4/SC-9 and fresh quality evidence remain the product verification baseline. Finalization changed documentation only. `acceptance/freeze.json` has no recorded baselines, so no baseline replacement was required.
+**Archive:** `docs/features/archive/019-feat-replication-recovery-area` with all specifications, reviews, historical runs, acceptance evidence and telemetry preserved.
+**Remaining actions:** The owner separately authorized local integration into `develop` followed by a local squash merge of `develop` into `master`. Push, branch deletion, deployment and release remain unauthorized and were not performed by finalization.
