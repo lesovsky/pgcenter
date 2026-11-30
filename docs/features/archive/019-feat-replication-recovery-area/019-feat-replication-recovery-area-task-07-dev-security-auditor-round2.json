@@ -1,0 +1,188 @@
+{
+  "reviewer": "dev-security-auditor",
+  "status": "approved",
+  "verdict": "approved",
+  "summary": "Round-1's missing-CI blocker is resolved. Independent read-only GitHub API and log checks bind run 46253331370, attempt 1, to the exact reviewed head 81310f3d7aed862d9fda0f194e7fc6a8158a90e9 and .github/workflows/default.yml. The run is completed/successful with exactly two green jobs, all required steps green, the exact approved 0.0.12 tag@digest in container initialization, one final PASS and no SKIP for each named standby test, and same-run Docker build/version success. The freshly downloaded log is byte-identical to restricted ci-full.raw; raw prefix normalization and the frozen sanitizer reproduce the saved normalized/sanitized artifacts, and the published standby log is an ordered targeted-step excerpt. No new secret/log exposure, CI bypass, mutable artifact substitution, or release-gate weakening was found.",
+  "selection_metadata": {
+    "selection": "inherited-model",
+    "requested_tier": "strong",
+    "routing_claim": false,
+    "review_round": 2,
+    "review_date": "2026-11-29"
+  },
+  "reviewed_range": {
+    "base": "9918026118893a5234e1053d6e1a7918ad3106b1",
+    "head": "81310f3d7aed862d9fda0f194e7fc6a8158a90e9",
+    "head_subject": "ci: pin GA PG19 test image and gate standby Docker checks",
+    "range": "9918026118893a5234e1053d6e1a7918ad3106b1..81310f3d7aed862d9fda0f194e7fc6a8158a90e9 plus current uncommitted Task 07 CI evidence updates",
+    "commit_range": [
+      "81310f3d7aed862d9fda0f194e7fc6a8158a90e9 ci: pin GA PG19 test image and gate standby Docker checks"
+    ],
+    "worktree": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "workflow_files": [
+      ".github/workflows/default.yml",
+      ".github/workflows/release.yml"
+    ],
+    "committed_evidence_reviewed": [
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-registry-evidence.txt",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-apt-evidence.txt",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-dev-security-auditor-round1.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-dev-code-reviewer-round1.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-dev-code-reviewer-round2.json"
+    ],
+    "uncommitted_evidence_reviewed": [
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-ci-summary.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-standby-tests.log"
+    ],
+    "restricted_evidence_root": "/tmp/pgcenter-019-evidence.uscuXF",
+    "restricted_evidence_files": [
+      "ci-full.raw",
+      "ci-full.normalized.raw",
+      "ci-full.log",
+      "ci-run.json",
+      "ci-summary.json",
+      "registry.txt",
+      "registry-inspect.txt",
+      "digest.txt",
+      "apt.txt"
+    ],
+    "planning_artifacts": [
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07.md",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-tech-spec.md#decision-9",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-tech-spec.md#acceptance-ci-and-release-safety",
+      "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/SC-7.sh",
+      "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/SC-8.sh",
+      "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py",
+      "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/gotest.py",
+      "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/sanitize.py"
+    ]
+  },
+  "findings": [],
+  "finding_counts": {
+    "total": 0,
+    "critical": 0,
+    "major": 0,
+    "minor": 0,
+    "in_scope": 0,
+    "out_of_scope": 0
+  },
+  "blocking_risks": [],
+  "resolved_findings": [
+    {
+      "title": "Round-1 required post-pin same-run CI evidence is now present and independently verified",
+      "status": "resolved",
+      "evidence": "Live GitHub API metadata returns id=46253331370, run_attempt=1, event=push, path=.github/workflows/default.yml, status=completed, conclusion=success, and the exact reviewed head_sha. The jobs API returns only docker-smoke and test, both successful at that head_sha, with Build Docker image, Run Docker smoke test, Run lint, Run vulnerability check, Run test, Build, Run E2E tests, and Run targeted standby tests all successful. A fresh gh run view --log download is byte-identical to restricted ci-full.raw (SHA-256 848b234018ce6224a145e6bac6cc66f68248c08433305e613674a57457f7bbc1), contains the exact pinned image, all required commands/endpoints, and no anchored failure marker. The targeted step has one final PASS and zero SKIP for every required test; the minimized checked-in excerpt passes the frozen named-test validator."
+    },
+    {
+      "title": "Round-1 registry and local-smoke verification limitations are materially addressed",
+      "status": "resolved",
+      "evidence": "Restricted registry, manifest-inspect, and approved-digest files all agree on the same full tag@digest, while the live CI Initialize containers step independently contains that exact reference and digest. The remote docker-smoke job, rather than coder-reported local Docker state, now supplies successful same-run build and --version evidence with non-empty version output. No local Docker operation was needed or performed in this round."
+    }
+  ],
+  "residual_risks": [
+    {
+      "title": "The published standby log is a minimized excerpt, not the complete targeted-step output",
+      "scope": "in_scope",
+      "category": "evidence interpretation",
+      "verified": true,
+      "description": "The nine-line checked-in standby log is an ordered subset of the targeted CI step, not a contiguous or complete copy. The complete raw log contains additional top-level RUN records for TestPgStatRecoveryStandby and TestReplicationSlotsStandby from their approved supervised expected-failure/watchdog self-invocations. Each required test still has exactly one final PASS and zero SKIP, the targeted step is successful, and the complete raw/normalized/sanitized logs remain available outside Git. The excerpt must not be interpreted as proof that no supervised controls ran.",
+      "attack_vector": "A future reviewer or evidence producer could treat a selectively minimized excerpt as a complete log and thereby misinterpret test multiplicity or omit relevant failure context.",
+      "location": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-standby-tests.log:1-9; /tmp/pgcenter-019-evidence.uscuXF/ci-full.raw; internal supervised standby test design reviewed in Task 06",
+      "recommendation": "Retain the complete restricted raw and sanitized logs alongside the minimized excerpt. For future evidence updates, verify the targeted job/step conclusion, no failure markers, final named PASS/SKIP counts, and excerpt fidelity against the complete log rather than relying on the excerpt alone."
+    },
+    {
+      "title": "Release gating is statically verified, not exercised by a release-branch publication",
+      "scope": "in_scope",
+      "category": "release safety / verification boundary",
+      "verified": true,
+      "description": "The successful run exercised Default's test and docker-smoke jobs. Release was not triggered on the feature branch, so this audit verifies release.yml structurally: it has the same pinned test image and required jobs/steps, and release needs [test, docker-smoke] with no added conditional bypass. No release or publication was performed.",
+      "attack_vector": "A future workflow edit could add a condition or alter job names/dependencies and weaken the gate after this evidence run.",
+      "location": ".github/workflows/release.yml:88-102; .github/workflows/default.yml:86-96",
+      "recommendation": "Preserve needs: [test, docker-smoke] and re-review any later workflow delta. Do not infer that a release was performed or that release credentials were exercised by this Default run."
+    },
+    {
+      "title": "Restricted raw evidence remains an external retention boundary",
+      "scope": "in_scope",
+      "category": "sensitive logging / evidence handling",
+      "verified": true,
+      "description": "Raw, API, normalized, and full sanitized files remain under /tmp/pgcenter-019-evidence.uscuXF outside Git. Only minimized registry/apt/CI/standby artifacts are in the supplied working-tree update. The frozen sanitizer and additional credential-pattern scans found no exposed credential in the published artifacts or full sanitized log, but raw operational logs should retain their restricted handling.",
+      "attack_vector": "A later contributor could copy raw API/log evidence into Git or publish unsanitized output from a different run, potentially exposing credentials or sensitive operational metadata not covered by the current minimized files.",
+      "location": "/tmp/pgcenter-019-evidence.uscuXF; docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/common.sh:213-223,257-267; docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/sanitize.py",
+      "recommendation": "Keep raw evidence outside Git, sanitize and check every future evidence update, and publish only minimized artifacts. Do not treat the current clean scan as a guarantee for unrelated future logs."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "git status --short && git rev-parse HEAD && git show -s --format='%H%n%s' 81310f3d7aed862d9fda0f194e7fc6a8158a90e9 && git diff --stat 9918026118893a5234e1053d6e1a7918ad3106b1 && git diff --name-status 9918026118893a5234e1053d6e1a7918ad3106b1",
+        "result": "PASS: HEAD is the requested 81310f3 commit; task_start is its ancestor and the commit range contains only the declared Task 07 commit. Current uncommitted updates are confined to the infrastructure evidence plus new CI summary/standby excerpt; workflow files exactly match committed HEAD. Separate reviewer reports also exist as supplied range artifacts."
+      },
+      {
+        "command": "gh api repos/lesovsky/pgcenter/actions/runs/46253331370 --jq '<selected run metadata>' && gh api 'repos/lesovsky/pgcenter/actions/runs/46253331370/jobs?per_page=100' --jq '<selected job/step outcomes>'",
+        "result": "PASS: read-only API returned the exact run URL and head SHA, Default workflow path, push event, attempt 1, completed/success status, exactly two successful jobs at the same head SHA, and success for every required named step. No token or credential value was included in the query output used for the report."
+      },
+      {
+        "command": "gh run view 46253331370 --repo lesovsky/pgcenter --log | python3 -c '<in-memory provenance and required-evidence assertions>'",
+        "result": "PASS: live log UTF-8 decoding succeeded; live and restricted raw logs are byte-identical with SHA-256 848b234018ce6224a145e6bac6cc66f68248c08433305e613674a57457f7bbc1. Exact image, make test/lint/build, govulncheck, E2E, exact Docker build/run commands, all PG14-19 endpoints, targeted package success, Docker version output, and no anchored failure marker were observed. No log body or secret value was copied into the report."
+      },
+      {
+        "command": "Read-only Python comparison of ci-full.raw, ci-full.normalized.raw, ci-full.log, ci-summary.json, and published standby/summary artifacts",
+        "result": "PASS: removing GitHub's job/step prefixes from raw exactly reproduces normalized raw; the frozen sanitizer in memory exactly reproduces ci-full.log from normalized raw; temporary and repository CI summaries are object-identical; all summary jobs/steps match saved API data; and all nine published standby lines occur in order in the targeted step. The standby excerpt is intentionally non-contiguous, as documented in residual risks."
+      },
+      {
+        "command": "python3 infrastructure.py classify/pins/release/registry/apt/run-url/full-ci <approved arguments> && python3 gotest.py require --log <published-standby-excerpt> --status 0 --allow-other-skips <four exact test names>",
+        "result": "PASS: feature digest classification, identical workflow pins, exact targeted command, release dependencies, registry publication, stable apt/no beta source, canonical run URL, full CI digest/same-run job/step checks, and all four named test checks passed. Commands used the repository's frozen files under docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/."
+      },
+      {
+        "command": "Targeted-step read-only Python counts from ci-full.raw",
+        "result": "PASS with documented control multiplicity: TestStandbyFixtureReady RUN/PASS/SKIP=1/1/0; TestPgStatRecoveryStandby=3/1/0; TestReplicationSlotsStandby=4/1/0; TestOverviewReplicationStandby=1/1/0. Additional RUN records are confined to the targeted step's approved supervised self-invocations, not other CI steps. Every required test has one final PASS and no SKIP, and the job/step/API outcome is success."
+      },
+      {
+        "command": "python3 sanitize.py check --input <each published evidence file and ci-full.log>; read-only enhanced token/private-key/URI-credential pattern scan",
+        "result": "PASS: every frozen sanitization check passed. Additional scans found zero GitHub token, AWS access-key, Slack token, private-key, or credentialed-URI pattern matches in both workflows, all published Task 07 evidence, and the full sanitized CI log. A separate scan of all eight committed range files also found zero credential-pattern matches. No discovered secret value was reproduced."
+      },
+      {
+        "command": "Read-only Python comparison of restricted registry.txt, registry-inspect.txt, digest.txt, published registry evidence, and live Initialize containers log",
+        "result": "PASS: the restricted registry evidence, manifest inspection, approved digest, published one-line registry fact, workflow references, CI summary, and live container initialization all agree on the exact 0.0.12 tag@digest. The digest, rather than the mutable tag alone, binds the executed test image."
+      },
+      {
+        "command": "git diff --check 9918026118893a5234e1053d6e1a7918ad3106b1 && git diff --exit-code 81310f3d7aed862d9fda0f194e7fc6a8158a90e9 -- .github/workflows/default.yml .github/workflows/release.yml",
+        "result": "PASS: no whitespace errors and no uncommitted workflow alteration. Both workflow files reviewed remotely and statically are exactly those at commit 81310f3."
+      }
+    ],
+    "source_checks": [
+      {
+        "area": "Provenance and exact revision binding",
+        "result": "The run ID/URL, attempt, workflow path, event, head SHA, job head SHAs, live log bytes, saved run metadata, CI summary, and infrastructure evidence are mutually consistent. The reviewed commit is HEAD and task_start is an ancestor. This independently closes round-1's offline-provider limitation for the present evidence; no unrelated run or umbrella-only claim is used."
+      },
+      {
+        "area": "Registry provenance and mutable substitution",
+        "result": "The maintainer-approved registry evidence and manifest inspection identify the same digest recorded in both workflows. The actual CI container initialization contains that full tag@digest. No mutable tag-only image, local substitute, or cross-run artifact replaced the approved test image."
+      },
+      {
+        "area": "Full CI and named standby evidence",
+        "result": "All required quality, race-enabled test, E2E, targeted standby, and Docker steps are green in one run. The targeted step's exact command is present. All four required names have a final PASS and no SKIP; additional RUN records are expected supervised controls and are transparently retained in restricted full logs. The minimized named-test excerpt is faithful and passes the strict frozen checker."
+      },
+      {
+        "area": "Docker smoke and release dependency",
+        "result": "The same successful run contains the exact host Docker build and run commands, successful Build Docker image/Run Docker smoke test API outcomes, and non-empty version output. The smoke tag remains local to that job and is not pushed or consumed by GoReleaser. release.yml retains needs: [test, docker-smoke], with no if expression, dependency removal, artifact import, or alternate release path added by this delta."
+      },
+      {
+        "area": "Secrets, logging, and published artifact scope",
+        "result": "No hardcoded credential or sensitive value was found in the committed range or current evidence updates. Existing release secret expressions are unchanged and are not present in docker-smoke. Raw/API/normalized files remain outside Git; published logs are minimal and sanitized. Both frozen and enhanced credential scans passed, and this report contains hashes, identifiers, and sanitized outcomes only."
+      },
+      {
+        "area": "Other OWASP and excluded surfaces",
+        "result": "The evidence-only updates add no executable entry point, dependency, deserialization path, network listener, CORS/header setting, cryptographic behavior, or command construction. Existing third-party actions/token/primary networking and unchanged mutable tool/base-image hardening remain in their previously approved boundaries; this delta introduces no new privilege or secret flow and no identified worsening."
+      }
+    ],
+    "evidence_limitations": [
+      "No Docker command, local registry/daemon inspection, push, publication, release, or remote mutation was performed. GitHub interactions were read-only API/run/log queries.",
+      "Registry provenance was established from the supplied restricted registry/manifest evidence and independently corroborated by the actual GitHub container initialization; no new direct Docker Hub request was made.",
+      "The release job itself was not executed, as expected for the feature branch; its dependency gate was statically verified at the exact commit.",
+      "No reviewed workflow or evidence file was edited. Only the requested round-2 security report was written."
+    ]
+  }
+}

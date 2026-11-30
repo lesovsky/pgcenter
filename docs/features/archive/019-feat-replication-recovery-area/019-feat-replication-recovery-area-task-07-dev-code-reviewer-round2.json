@@ -1,0 +1,117 @@
+{
+  "reviewer": "dev-code-reviewer",
+  "mode": "task",
+  "round": 2,
+  "status": "approved",
+  "verdict": "approved",
+  "summary": "Both round-1 evidence findings are resolved without changing the frozen harness. The new minimized registry companion contains the exact approved tag@digest and passes the frozen registry validator; the apt companion contains the stable PGDG source and literal postgresql-19 installed/candidate excerpt and passes the frozen apt validator. All three evidence artifacts pass the frozen sanitization checker, and companion values match the JSON summary. The workflows remain correct and limited to the approved Decision 9 delta: identical digest pins, exact targeted four-test commands, host Docker build/version jobs, release dependencies on test and docker-smoke, and unchanged pre-existing quality/E2E steps. No substantive local findings remain. The JSON honestly retains CI pending/null, so Task 07 and SC-7/SC-8 are not complete until the separately approved remote run supplies the required named same-run evidence.",
+  "selection": {
+    "model": "inherited-model",
+    "selection_mode": "inherited-model",
+    "requested_reviewer_tier": "strong",
+    "requested_tier": "strong",
+    "routing_claim": "none",
+    "dynamic_routing_claim": false
+  },
+  "reviewed_range": {
+    "base": "9918026118893a5234e1053d6e1a7918ad3106b1",
+    "task_start": "9918026118893a5234e1053d6e1a7918ad3106b1",
+    "head": "9918026118893a5234e1053d6e1a7918ad3106b1",
+    "range": "9918026118893a5234e1053d6e1a7918ad3106b1...uncommitted-working-tree",
+    "project_root": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "worktree": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "uncommitted": true,
+    "reviewed_workflow_evidence_files": [
+      ".github/workflows/default.yml",
+      ".github/workflows/release.yml",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-registry-evidence.txt",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-apt-evidence.txt"
+    ],
+    "round1_report": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-dev-code-reviewer-round1.json"
+  },
+  "finding_counts": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0,
+    "total": 0
+  },
+  "blocking_themes": [],
+  "findings": [],
+  "commit_disposition": {
+    "lead_may_commit_locally_reviewed_delta": true,
+    "scope": "The two workflow files and three Task 07 infrastructure/registry/apt evidence files listed in reviewed_range may be committed as the locally reviewed workflow/evidence delta.",
+    "conditions": [
+      "This approval does not authorize push, publication, merge, deployment, release, or a remote CI trigger; each outward action still requires its own explicit owner approval.",
+      "Do not mark Task 07, AC-34, AC-36, SC-7, or SC-8 complete from this local review. Preserve CI pending/null until a real canonical Actions run and its sanitized evidence exist.",
+      "The required CI evidence must bind the exact approved digest and show all four named standby tests with RUN/PASS and no corresponding SKIP, plus green quality/E2E and same-run host Docker build/version smoke."
+    ],
+    "rationale": "The local delta now satisfies its static workflow and minimized-evidence contracts. Pending remote CI is an explicit acceptance gate, not a local code/evidence-format defect and not a reason to fabricate a local substitute. A local commit is distinct from the separately controlled outward push/publication operations."
+  },
+  "coverage": {
+    "task": "019 Task 07 round-2 review of the current uncommitted workflow/evidence delta",
+    "requirements": [
+      "AC-34 static exact-filter coverage approved; external named CI PASS evidence remains pending",
+      "AC-35 local workflow pins and minimized registry/apt evidence approved",
+      "AC-36 static full-gate composition and release dependencies approved; full same-run CI evidence remains pending",
+      "SC-7/SC-8 external completion remains open and honestly recorded"
+    ],
+    "technical_contracts": [
+      "Tech-spec Decision 9",
+      "SC-7 exact four named tests, digest binding, registry evidence, and saved CI log requirements",
+      "SC-8 stable apt evidence, full quality/E2E gate, host Docker build/version smoke, and release dependency requirements",
+      "Project Knowledge deployment.md release ordering and test-container contract",
+      "Project Knowledge patterns.md named-test/no-skip and honest-evidence guidance"
+    ],
+    "round1_registry_finding": "RESOLVED. The new task-07-registry-evidence.txt contains exactly `published=lesovsky/pgcenter-testing:0.0.12@sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2`. The frozen registry command now exits 0 with `registry_evidence=pass published_digest=true`. The companion's reference exactly matches the JSON image plus digest and both workflow pins.",
+    "round1_apt_finding": "RESOLVED. The new task-07-apt-evidence.txt contains the stable Jammy PGDG source, literal `postgresql-19:` package header, and matching Installed/Candidate `19.0-2.pgdg22.04+1` values. The frozen apt command now exits 0 with `apt_evidence=pass postgresql19=stable beta_source=false`; source, versions, and beta-source absence match the JSON summary.",
+    "sanitization_and_source_fidelity": "PASS. Frozen sanitize.py check accepts the registry companion, apt companion, and JSON summary without credential-like values or unsafe control characters. Read-only assertions confirm the registry line is exactly the approved reference, apt fields agree with the JSON summary, and CI remains status pending/run_url null. No claim is made about unavailable external raw logs beyond these saved minimized facts.",
+    "workflow_pins": "PASS. Frozen classify reports feature mode with digest sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2, and frozen pins confirms identical 0.0.12 tag@digest references and the exact targeted step in both workflows.",
+    "targeted_standby_step": "PASS statically. Both separate steps remain byte-identical to the mandated anchored `go test -race -v ./internal/query -run '^(TestStandbyFixtureReady|TestPgStatRecoveryStandby|TestReplicationSlotsStandby|TestOverviewReplicationStandby)$' -count=1` command. No remote named-test outcome is claimed.",
+    "docker_smoke_job": "PASS statically. Each docker-smoke job remains a separate ubuntu-latest host job with no test container and executes exact `docker build --tag pgcenter:ci-smoke .` followed by `docker run --rm pgcenter:ci-smoke pgcenter --version`.",
+    "release_dependencies": "PASS. Release still declares needs test and docker-smoke; the frozen release validator passes.",
+    "unchanged_quality_and_e2e": "PASS by repeated baseline/current PyYAML whole-workflow comparison. Existing lint, vulnerability, race-test, build, install, and E2E steps remain unchanged. After normalizing only the approved pin, appended targeted step, docker-smoke job, and release needs, each workflow equals its task-start version.",
+    "external_acceptance_gate": "PENDING, NOT WAIVED. The summary's CI status remains pending and run_url remains null. There is no local or umbrella-green substitute for the canonical full CI run, four named RUN/PASS/no-SKIP observations, and same-run production Docker evidence. This gate blocks Task 07/SC-7/SC-8 completion and associated debt closure, but does not block committing the locally reviewed delta before a separately approved push."
+  },
+  "verification": {
+    "commands": [
+      {
+        "command": "git status --short && git diff --stat 9918026118893a5234e1053d6e1a7918ad3106b1 && git diff --name-status 9918026118893a5234e1053d6e1a7918ad3106b1 && git diff --check 9918026118893a5234e1053d6e1a7918ad3106b1",
+        "result": "PASS; CURRENT DELTA AND WORKSPACE INSPECTED",
+        "verified": true,
+        "evidence": "Tracked edits remain limited to the two workflows with 33 insertions and 3 deletions. The new registry and apt companions are present alongside the JSON summary and review artifacts. No whitespace errors were reported. Reviewer reports are not treated as product/workflow changes."
+      },
+      {
+        "command": "python3 docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py registry --evidence docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-registry-evidence.txt --digest sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2 && python3 docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py apt --evidence docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-apt-evidence.txt",
+        "result": "PASS; BOTH ROUND-1 BLOCKERS RESOLVED",
+        "verified": true,
+        "evidence": "Output: `registry_evidence=pass published_digest=true` and `apt_evidence=pass postgresql19=stable beta_source=false`. These commands consumed the exact saved companions rather than the JSON summary or an unspecified temporary file."
+      },
+      {
+        "command": "python3 docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py classify --repo /home/lesovsky/Git/github.com/lesovsky/pgcenter && python3 docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py pins --repo /home/lesovsky/Git/github.com/lesovsky/pgcenter --digest sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2 && python3 docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py release --repo /home/lesovsky/Git/github.com/lesovsky/pgcenter",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Output remains `feature sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2`, `workflow_pins=pass tag=0.0.12 targeted_step=exact`, and `release_dependencies=pass needs=test,docker-smoke`."
+      },
+      {
+        "command": "Read-only PyYAML baseline/current structural assertions plus JSON/companion source-fidelity assertions",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Both workflows parse and contain only the expected normalized delta. Existing steps are unchanged, host Docker commands and release needs are exact, registry/apt companion values match the summary, and the CI object is exactly status pending/run_url null."
+      },
+      {
+        "command": "python3 docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/sanitize.py check --input <registry companion> && python3 ... sanitize.py check --input <apt companion> && python3 ... sanitize.py check --input <JSON summary>",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "All three frozen sanitizer checks exited 0; the combined verification printed `sanitization=pass files=3`. No output files or scratch artifacts were created."
+      }
+    ],
+    "not_run_external_gate": {
+      "command": "Full remote GitHub Actions run, named standby log checks, and same-run Docker evidence validation",
+      "result": "PENDING",
+      "verified": false,
+      "evidence": "No canonical run URL or CI log exists in the summary. Confirmation requires a separately approved push/CI action followed by frozen SC-7/SC-8 full-CI and named-test validation against sanitized same-run artifacts. No local PASS was invented or substituted."
+    },
+    "workspace_safety": "No product, harness, workflow, evidence, task, status, decisions, or telemetry file was edited. No commit, push, remote query, Docker mutation, or other outward action was performed. No scratch files were created. Only this explicitly requested round-2 review report was written."
+  }
+}

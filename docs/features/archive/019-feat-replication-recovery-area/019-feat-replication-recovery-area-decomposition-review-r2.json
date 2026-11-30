@@ -1,0 +1,162 @@
+{
+  "reviewer": "dev-techspec-reviewer",
+  "mode": "decomposition",
+  "status": "approved",
+  "requested_tier": "strong",
+  "selection_mode": "inherited-model",
+  "summary": "All five round-1 findings are resolved. The eight-task re-slicing preserves complete US/AC/SC/Decision coverage, gives subscription and recovery direct configured-screen outcomes, uses an acyclic earlier-wave DAG with disjoint same-wave ownership, retains risk-based model tiers, and schedules scripted/manual acceptance without circular task gates. No new blocking or non-blocking findings were identified.",
+  "coverage_totals": {
+    "user_stories": {"total": 6, "covered": 6, "partial": 0, "missing": 0},
+    "acceptance_criteria": {"total": 40, "covered": 40, "partial": 0, "missing": 0},
+    "success_criteria": {"total": 10, "covered": 10, "partial": 0, "missing": 0},
+    "tech_spec_decisions": {"total": 10, "covered": 10, "partial": 0, "missing": 0},
+    "overall": {"total": 66, "covered": 66, "partial": 0, "missing": 0}
+  },
+  "finding_counts": {
+    "total": 0,
+    "critical": 0,
+    "major": 0,
+    "minor": 0,
+    "blocking": 0,
+    "in_scope": 0,
+    "out_of_scope": 0
+  },
+  "blocking_themes": [],
+  "round1_findings_resolution": [
+    {
+      "finding": "Horizontal selector/registry fragments",
+      "status": "resolved",
+      "evidence": "Task 02 now owns subscription query, registry/configuration, subid identity, secondary sorting, recording exclusion, and direct configured-screen observation. Task 03 serializes the equivalent recovery query/registry/render/record outcome. Task 04 is now the vertical report-replay outcome and Task 05 adds navigation after both screens exist.",
+      "location": "decomposition.md:10-26; task-02.md:15-37; task-03.md:15-37; task-04.md:13-35; task-05.md:13-34"
+    },
+    {
+      "finding": "Acceptance tests omitted by verification regexes",
+      "status": "resolved",
+      "evidence": "Task 01 uses ^(Test_SelectStatReplicationSlotsQuery|Test_StatReplicationSlotsQueries|TestAcceptanceReplicationSlots)$; Task 02 uses ^(Test_SelectStatSubscriptionStatsQuery|TestAcceptanceSubscriptionStats)$; Task 03 uses ^(Test_SelectStatRecoveryQuery|TestAcceptanceRecoveryQuery)$. Each requires verbose RUN/PASS evidence for every exact top-level name.",
+      "location": "task-01.md:55; task-02.md:58-60; task-03.md:57-60"
+    },
+    {
+      "finding": "Circular final SC-4/SC-9 task-completion gates",
+      "status": "resolved",
+      "evidence": "The decomposition assigns final manual verdicts to the acceptance owner after implementing tasks complete. Task 05 requires only product behavior/unit tests and non-final incremental checks; Task 08 requires documentation consistency and explicitly leaves the SC-9 verdict afterward.",
+      "location": "decomposition.md:28,47,69; task-05.md:30-34,52-60; task-08.md:30-35,56-64"
+    },
+    {
+      "finding": "Scripted SC-2 reclassified as manual",
+      "status": "resolved",
+      "evidence": "SC-2 requires fresh-binary deterministic scripted tmux filtering. The harness section states that only SC-4 and SC-9 are manual, and Task 05 leaves final scripted SC-2 execution to the acceptance owner after navigation is complete.",
+      "location": "decomposition.md:52,66-69,97; task-02.md:63-65; task-05.md:30-34,58-60"
+    },
+    {
+      "finding": "UniqueKey mutation assigned before registry ownership",
+      "status": "resolved",
+      "evidence": "Task 02 now owns internal/view/view.go, UniqueKey=1, stable-OID rename behavior, and the compiling subname-identity mutation check.",
+      "location": "task-02.md:19-21,28,34-36,50-61"
+    }
+  ],
+  "dag_wave_assessment": {
+    "status": "pass",
+    "effective_edges": [
+      "01 -> 04",
+      "02 -> 03",
+      "02,03 -> 05",
+      "01,03 -> 06",
+      "04,05,06 -> 07",
+      "07 -> 08"
+    ],
+    "acyclic": true,
+    "missing_dependencies": [],
+    "earlier_wave_rule": "pass: all declared dependencies are existing lower-wave tasks; Task 07 transitively includes Tasks 01-03 through 04-06, and Task 08 transitively includes the complete implementation",
+    "vertical_outcomes": "pass: Task 01 changes the already registered replslots screen; Tasks 02 and 03 each provide a registered configurable screen with direct collection/render observation and recording behavior; Tasks 04/05/06/07/08 provide report CLI, navigation/help, standby/image, published CI, and documentation outcomes respectively",
+    "same_wave_worktree_independence": {
+      "wave_1": "pass: Task 01 owns replication_slots.go/replication_slots_test.go; Task 02 owns new subscription query/tests plus view/stat/record files. Neither edits the other's declared files, and Task 01 adds no registry count changes that would invalidate Task 02's intermediate total 30.",
+      "wave_2": "pass: Task 03 owns recovery plus view/record/top recovery-render tests and final total 31; Task 04 owns report/describe/replay tests. Their file sets are disjoint and their dependencies are independently satisfied.",
+      "wave_3": "pass: Task 05 owns top navigation/menu/keybinding/help files; Task 06 owns standby helper/image setup and dedicated internal/query/standby_test.go. No shared production or test-helper file is declared.",
+      "waves_4_5": "single-task waves; no isolation collision"
+    },
+    "model_tiers": "pass: strong remains assigned to stateful replay, standby mutation/security, and registry/release evidence; standard assignments concern fully specified screen wiring, established navigation, or documentation and are not arbitrary cost reductions",
+    "acceptance_flow": "pass: no task requires a future whole-feature verdict; frozen fixtures are created before Task 01, incremental checks are non-final, and external publication/CI evidence is an intrinsic Task 07 output rather than a later acceptance cycle"
+  },
+  "acceptance_execution_assessment": {
+    "status": "pass",
+    "scripted_scenarios": ["SC-1", "SC-2", "SC-3", "SC-5", "SC-6", "SC-7", "SC-8", "SC-10"],
+    "manual_scenarios": ["SC-4", "SC-9"],
+    "eligibility": "SC-5/SC-6/SC-10 at wave 3; SC-1/SC-2/SC-3/SC-4 at wave 4; SC-7/SC-8 at wave 5; SC-9 at wave 6",
+    "feature_missing_checkpoints": "all seven scripted new scenarios retain their approved checkpoints; SC-8 retains its passing base regression contract and SC-4/SC-9 retain manual review",
+    "provider_and_fixture_conformance": "real PG14-19 primaries, publisher-independent subscriptions with stable OIDs and ordinary roles, deterministic recovery NULL/boolean fixtures, real loopback standby with owned cleanup, validated replay archives, exact named PASS/no-SKIP evidence, and maintainer-supplied tag/digest remain mandatory",
+    "external_gates": "no local candidate, mutable tag, umbrella green job, SKIP, or assumed publication is accepted as SC-7/SC-8 evidence"
+  },
+  "coverage": [
+    {"requirement": "US-1", "status": "covered", "designOrTasks": ["Task 01 PG19 mem_exceeded delta", "Task 04 new-layout replay"]},
+    {"requirement": "US-2", "status": "covered", "designOrTasks": ["Task 01 slotsync_skips/skip_age/skip_reason", "Task 04 replay", "Task 06 standby evidence"]},
+    {"requirement": "US-3", "status": "covered", "designOrTasks": ["Task 02 vertical subscription screen, stable subid and deterministic sort", "Task 05 navigation and scripted filter path"]},
+    {"requirement": "US-4", "status": "covered", "designOrTasks": ["Task 03 vertical recovery screen/render fixtures", "Task 05 navigation/caption", "Task 06 standby pause/resume"]},
+    {"requirement": "US-5", "status": "covered", "designOrTasks": ["Task 01 producer layouts", "Task 04 exact legacy/new/mixed replay and sort re-resolution"]},
+    {"requirement": "US-6", "status": "covered", "designOrTasks": ["Tasks 02/03 minimum-version gates", "Task 05 version-aware o/O, visible disabled reasons and help"]},
+
+    {"requirement": "AC-1", "status": "covered", "designOrTasks": ["Task 01 exact legacy constant and 15/{6,13} through PG18"]},
+    {"requirement": "AC-2", "status": "covered", "designOrTasks": ["Task 01 exact PG19 19-field layout through existing Configure path"]},
+    {"requirement": "AC-3", "status": "covered", "designOrTasks": ["Task 01 {6,15}, coalesced counters, physical-slot and ten-counter delta tests"]},
+    {"requirement": "AC-4", "status": "covered", "designOrTasks": ["Task 01 second-truncated skip_age, pg_replication_slots reason source and NULL snapshots"]},
+    {"requirement": "AC-5", "status": "covered", "designOrTasks": ["Task 01 primary retained DESC", "Task 06 real standby retained WAL", "Task 07 CI gate"]},
+    {"requirement": "AC-6", "status": "covered", "designOrTasks": ["Task 02 PG15-17=5, PG18=12, PG19=14 and PG15 minimum gate"]},
+    {"requirement": "AC-7", "status": "covered", "designOrTasks": ["Task 02 complete catalog aliases including sync_seq_errors and confl_update_deleted"]},
+    {"requirement": "AC-8", "status": "covered", "designOrTasks": ["Task 02 stable sync_table_errors over sync_error_count/sync_table_error_count"]},
+    {"requirement": "AC-9", "status": "covered", "designOrTasks": ["Task 02 version-specific {2,3}/{2,10}/{2,12} and trailing nullable stats_age"]},
+    {"requirement": "AC-10", "status": "covered", "designOrTasks": ["Task 02 all rows, SQL initial order, raw/delta apply DESC/subname ASC", "Task 05 generic / behavior and scripted SC-2 observation"]},
+    {"requirement": "AC-11", "status": "covered", "designOrTasks": ["Task 02 UniqueKey=1, live retained-OID rename and same-subid history"]},
+    {"requirement": "AC-12", "status": "covered", "designOrTasks": ["Task 02 proven restricted ordinary-role query on every PG15-19 primary"]},
+    {"requirement": "AC-13", "status": "covered", "designOrTasks": ["Task 03 ten ordered no-diff fields and registration", "Task 06 privileged standby one-row proof"]},
+    {"requirement": "AC-14", "status": "covered", "designOrTasks": ["Task 03 every/all NULL and both booleans through real renderer", "Task 06 live catalog/pause values"]},
+    {"requirement": "AC-15", "status": "covered", "designOrTasks": ["Task 03 primary empty without SQL error", "Task 06 plain-role standby empty without SQL error"]},
+    {"requirement": "AC-16", "status": "covered", "designOrTasks": ["Task 03 exact View.Msg", "Task 05 one caption per successful hotkey/menu entry"]},
+    {"requirement": "AC-17", "status": "covered", "designOrTasks": ["Task 06 bounded pause/resume with owned cleanup and final resumed check"]},
+    {"requirement": "AC-18", "status": "covered", "designOrTasks": ["Task 05 unrelated-screen default and PG14/PG15-18/PG19 cycle matrix"]},
+    {"requirement": "AC-19", "status": "covered", "designOrTasks": ["Tasks 02/03 registry gates", "Task 05 three-item menu and version availability"]},
+    {"requirement": "AC-20", "status": "covered", "designOrTasks": ["Task 05 suffixes and refusal without switch/viewCh send/pause lift/generic error"]},
+    {"requirement": "AC-21", "status": "covered", "designOrTasks": ["Task 05 exactly one caption per successful o/O path"]},
+    {"requirement": "AC-22", "status": "covered", "designOrTasks": ["Task 05 keybindingsList and matching hand-written help"]},
+    {"requirement": "AC-23", "status": "covered", "designOrTasks": ["Tasks 02/03 NotRecordable registration and final exact pre-version sorted INFO/query-attempt tests"]},
+    {"requirement": "AC-24", "status": "covered", "designOrTasks": ["Tasks 02/03 tar membership, retained replslots and no new record/report surface"]},
+    {"requirement": "AC-25", "status": "covered", "designOrTasks": ["Task 04 legacy PG14-18 replay regressions"]},
+    {"requirement": "AC-26", "status": "covered", "designOrTasks": ["Task 04 exact old-only PG19 15-name override to 15/{6,13}"]},
+    {"requirement": "AC-27", "status": "covered", "designOrTasks": ["Task 04 new-only PG19 19/{6,15} with ten distinct nonzero deltas"]},
+    {"requirement": "AC-28", "status": "covered", "designOrTasks": ["Task 04 bidirectional baseline/header/width/sort boundaries"]},
+    {"requirement": "AC-29", "status": "covered", "designOrTasks": ["Task 04 both directions x mem_exceeded/skip_reason/stats_age with two post-boundary samples and actual row order"]},
+    {"requirement": "AC-30", "status": "covered", "designOrTasks": ["Task 04 four describe fields with delta/snapshot semantics"]},
+    {"requirement": "AC-31", "status": "covered", "designOrTasks": ["Task 06 loopback 22919 standby, unchanged primary endpoints and fail-closed readiness"]},
+    {"requirement": "AC-32", "status": "covered", "designOrTasks": ["Task 06 owned physical slot, non-NULL restart_lsn, recovery-aware replslots and owned drop"]},
+    {"requirement": "AC-33", "status": "covered", "designOrTasks": ["Task 06 both recovery-aware overview aggregates execute/scan"]},
+    {"requirement": "AC-34", "status": "covered", "designOrTasks": ["Task 06 exact four tests/local non-skip PASS", "Task 07 exact CI step and saved RUN/PASS/no-SKIP log"]},
+    {"requirement": "AC-35", "status": "covered", "designOrTasks": ["Task 06 stable 0.0.12 candidate", "Task 07 maintainer digest, stable apt/source evidence and identical workflow pins"]},
+    {"requirement": "AC-36", "status": "covered", "designOrTasks": ["Task 07 full quality/E2E/targeted gate on approved digest plus same-run Docker smoke and release needs"]},
+    {"requirement": "AC-37", "status": "covered", "designOrTasks": ["Task 05 built-in help", "Task 04 describe", "Task 08 catalog/release/roadmap/Project Knowledge/development docs"]},
+    {"requirement": "AC-38", "status": "covered", "designOrTasks": ["Task 07 actual published evidence", "Task 08 GA/tag/digest/22919 documentation"]},
+    {"requirement": "AC-39", "status": "covered", "designOrTasks": ["Task 08 extends debts 029/035 only and leaves shared code unchanged"]},
+    {"requirement": "AC-40", "status": "covered", "designOrTasks": ["Task 08 explicit uninduced-event/promotion and one-interval limitations"]},
+
+    {"requirement": "SC-1", "status": "covered", "designOrTasks": ["Tasks 01,06; wave 4", "named non-skipped primary and real standby retained-WAL evidence"]},
+    {"requirement": "SC-2", "status": "covered", "designOrTasks": ["Tasks 02,05; wave 4", "scripted fresh-binary deterministic tmux filtering plus synthetic tie and live OID/role checks"]},
+    {"requirement": "SC-3", "status": "covered", "designOrTasks": ["Tasks 03,06; wave 4", "primary/monitor/plain visibility and bounded cleanup-safe pause/resume"]},
+    {"requirement": "SC-4 (manual)", "status": "covered", "designOrTasks": ["Tasks 02,03,05; wave 4", "acceptance-owner post-task fresh-build 190x52/narrow PG14/15/18/19 manual matrix"]},
+    {"requirement": "SC-5", "status": "covered", "designOrTasks": ["Tasks 02,03; wave 3", "real PG14/PG19 record CLI, INFO/query/tar checks and retained replslots"]},
+    {"requirement": "SC-6", "status": "covered", "designOrTasks": ["Tasks 01,04; wave 3", "validated old/new/mixed archives, requested sorts and invalid controls"]},
+    {"requirement": "SC-7", "status": "covered", "designOrTasks": ["Tasks 01,03,06,07; wave 5", "published GA image and exact four-test CI PASS/no-SKIP evidence"]},
+    {"requirement": "SC-8", "status": "covered", "designOrTasks": ["Base full regression; feature Tasks 06,07 at wave 5", "maintainer digest/stable packages/full CI/same-run Docker job"]},
+    {"requirement": "SC-9 (manual)", "status": "covered", "designOrTasks": ["Task 08; wave 6", "acceptance-owner documentation/debt verdict after Task 08"]},
+    {"requirement": "SC-10", "status": "covered", "designOrTasks": ["Task 03; wave 3", "frozen deterministic every/all NULL and boolean real-render fixture"]},
+
+    {"requirement": "Decision 1", "status": "covered", "designOrTasks": ["Tasks 01,04"]},
+    {"requirement": "Decision 2", "status": "covered", "designOrTasks": ["Task 02 exact three subscription branches"]},
+    {"requirement": "Decision 3", "status": "covered", "designOrTasks": ["Task 02 subid identity and opt-in secondary sort"]},
+    {"requirement": "Decision 4", "status": "covered", "designOrTasks": ["Tasks 03,05,06"]},
+    {"requirement": "Decision 5", "status": "covered", "designOrTasks": ["Tasks 02,03,05"]},
+    {"requirement": "Decision 6", "status": "covered", "designOrTasks": ["Tasks 01,04"]},
+    {"requirement": "Decision 7", "status": "covered", "designOrTasks": ["Tasks 02,03"]},
+    {"requirement": "Decision 8", "status": "covered", "designOrTasks": ["Tasks 06,07"]},
+    {"requirement": "Decision 9", "status": "covered", "designOrTasks": ["Tasks 06,07,08"]},
+    {"requirement": "Decision 10", "status": "covered", "designOrTasks": ["Tasks 04,05,08"]}
+  ],
+  "findings": [],
+  "review_limits": "This was a static read-only decomposition review against the approved contracts and current source seams. No implementation, PostgreSQL fixture, image publication, or CI execution is claimed; those remain scheduled execution gates rather than reasons to withhold decomposition approval."
+}

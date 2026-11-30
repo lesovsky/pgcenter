@@ -1,0 +1,2 @@
+go_test_evidence=pass tests=TestStandbyFixtureReady,TestPgStatRecoveryStandby,TestReplicationSlotsStandby,TestOverviewReplicationStandby
+ACC_RESULT origin=environment checkpoint=missing_ACC019_TEST_IMAGE_DIGEST

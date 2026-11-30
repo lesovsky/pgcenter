@@ -47,6 +47,7 @@ func keybindingsList(app *app) []key {
 		{"sysstat", 'd', switchViewTo(app, "databases")},
 		{"sysstat", 'r', switchViewTo(app, "replication")},
 		{"sysstat", 'o', switchViewTo(app, "replslots")},
+		{"sysstat", 'O', menuOpen(menuReplication, app.config, "")},
 		{"sysstat", 't', switchViewTo(app, "tables")},
 		{"sysstat", 'T', menuOpen(menuTables, app.config, "")},
 		{"sysstat", 'i', switchViewTo(app, "indexes")},

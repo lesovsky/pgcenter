@@ -1,0 +1,131 @@
+{
+  "reviewer": "dev-code-reviewer",
+  "mode": "task",
+  "round": 1,
+  "status": "changes_required",
+  "verdict": "changes_required",
+  "summary": "The implementation matches Decision 8 and the pre-publication half of Decision 9 on inspection: readiness fails closed, the six-primary map is unchanged, exactly four standby tests exist, pause/slot ownership and cleanup ordering are structurally sound, both overview aggregates are executed and scanned, and the candidate image contains stable PGDG configuration without a beta source. The PG19 track_commit_timestamp, log-ownership, and HBA-comment deviations are minimal and test-only. Acceptance is nevertheless blocked because the four success-path tests do not exercise failure cleanup or collision refusal: each explicitly resumes/drops before its cleanup callback, and the reported timeout-after-pause and dynamic-collision controls were inconclusive. A regression removing those safety behaviors would stay green.",
+  "selection": {
+    "model": "inherited-model",
+    "selection_mode": "inherited-model",
+    "requested_reviewer_tier": "strong",
+    "requested_tier": "strong",
+    "routing_claim": "none",
+    "dynamic_routing_claim": false
+  },
+  "reviewed_range": {
+    "base": "c66c2b4cbe201095a265a80ad2a1f4752a40d7f3",
+    "head": "ec98222eabeb16ba52ea0626625264d7a01b4501",
+    "range": "c66c2b4cbe201095a265a80ad2a1f4752a40d7f3...ec98222eabeb16ba52ea0626625264d7a01b4501",
+    "project_root": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "worktree": "/home/lesovsky/Git/github.com/lesovsky/pgcenter/.worktrees/019-task-06",
+    "changed_files": [
+      "internal/postgres/testing.go",
+      "internal/query/standby_test.go",
+      "testing/Dockerfile",
+      "testing/prepare-test-environment.sh"
+    ]
+  },
+  "finding_counts": {
+    "critical": 0,
+    "major": 1,
+    "minor": 0,
+    "total": 1
+  },
+  "blocking_themes": [
+    "Failure-path pause/slot ownership and cleanup controls lack discriminating executed coverage."
+  ],
+  "findings": [
+    {
+      "severity": "major",
+      "scope": "in_scope",
+      "category": "tests",
+      "file": "internal/query/standby_test.go",
+      "line": 185,
+      "issue": "The required failure-safe cleanup and collision-refusal behavior has no regression control. TestPgStatRecoveryStandby explicitly resumes and verifies not-paused on its success path (lines 193-198), so deleting cleanupStandbyPause or weakening its pauseAttempted ownership would not fail the four-test run. TestReplicationSlotsStandby likewise explicitly drops the slot and clears created on success (lines 241-244); removing its cleanup callback or adding an unowned pre-drop would not be caught. No test forces a failure after pause, a creation collision, or a post-creation assertion failure. This leaves the shared standby vulnerable to a future cleanup regression and does not satisfy Task 06's timeout/failure cleanup-control verification, even though the present callback structure looks correct.",
+      "verified": false,
+      "evidence": "Static inspection found only success-path pause/resume and slot create/drop sequences; t.Cleanup is armed but never deliberately exercised by a failing path. The coder explicitly reports timeout-after-pause and dynamic slot-collision controls as inconclusive and not claimed. The independent host command `go test -race -v ./internal/query -run '^(TestStandbyFixtureReady|TestPgStatRecoveryStandby|TestReplicationSlotsStandby|TestOverviewReplicationStandby)$' -count=1` compiled and emitted RUN for all four tests but SKIP for all four because 127.0.0.1:22919 was unavailable; it is not live cleanup evidence. Confirmation requires controlled live expected-failure/collision runs followed by independent catalog checks that owned state is removed, final pause_state is not paused, and unowned state survives.",
+      "recommendation": "Add discriminating failure-path coverage without adding top-level test names: use subtests/helpers inside the existing four tests, or mandatory supervised expected-failure controls. Force a failure after a successful pause and after slot creation, then independently verify resumed state and owned-slot removal. Create a separate owned sentinel slot to force a collision and verify the failed creation neither drops nor alters that unowned sentinel. Preserve initial not-paused refusal, advisory serialization, RESET ROLE, created/attempted ownership flags, and final successful cleanup evidence."
+    }
+  ],
+  "coverage": {
+    "task": "019 Task 06",
+    "requirements": [
+      "AC-5",
+      "AC-17",
+      "AC-31",
+      "AC-32",
+      "AC-33",
+      "AC-34",
+      "AC-35 pre-publication scope"
+    ],
+    "technical_contracts": [
+      "Tech-spec Decision 8",
+      "Tech-spec Decision 9 pre-publication side",
+      "SC-1 standby retained-WAL integration point",
+      "SC-3 standby recovery/pause integration point",
+      "SC-7 local fixture and exact four-test contract",
+      "SC-8 stable-image preparation only",
+      "Project Knowledge patterns.md beta-channel and destructive-fixture guidance",
+      "Project Knowledge architecture.md test-helper and PostgreSQL version contracts"
+    ],
+    "readiness_and_primary_map": "PASS by inspection and image/script review. Preparation requires pg_is_in_recovery() AND non-NULL pg_last_wal_receive_lsn() within 60 iterations and exits nonzero otherwise; listener/HBA checks also exit nonzero. NewTestConnectStandby is a separate 127.0.0.1:22919 helper, while NewTestConnectVersion retains 21914-21919 and its legacy entries unchanged. TestStandbyFixtureReady checks recovery identity, PG19, received LSN, NOLOGIN roles, and all six non-recovery primary endpoints.",
+    "exact_four_tests_and_queries": "PASS by inspection. standby_test.go declares exactly TestStandbyFixtureReady, TestPgStatRecoveryStandby, TestReplicationSlotsStandby, and TestOverviewReplicationStandby. The frozen SC-1/SC-3/SC-7 filters name these tests exactly. The slot test reserves a physical slot immediately, checks non-NULL restart_lsn, formats with recovery=t, executes/scans the 19-column replslots row, and checks retained WAL. The overview test executes and scans both OverviewReplicationLag and OverviewReplicationSlots with recovery=t and permits NULL/empty aggregate values.",
+    "pause_slot_ownership_static_review": "PASS structurally, with the blocking test-evidence gap above. The recovery test takes feature-scoped session advisory lock 19006, requires initial not-paused before arming pauseAttempted, resets roles, and registers pause cleanup after lock cleanup so LIFO order is resume -> unlock -> close. The slot test uses a parameterized feature-prefixed UnixNano identifier, sets created only after successful creation, never pre-drops, and registers slot cleanup after lock cleanup so LIFO order is owned drop -> unlock -> close. Neither test calls t.Parallel or promotion. Final success-path state is checked.",
+    "loopback_and_fixture_provisioning": "PASS by inspection. The standby uses same-major pg_basebackup -R -X stream from explicit 127.0.0.1:21919 after fixtures and primary-side NOLOGIN role provisioning, a separate Debian config/data skeleton, port 22919, a distinct log filename, listen_addresses=127.0.0.1, and only IPv4/IPv6 loopback host HBA entries. The effective listener and host-rule addresses are smoke-checked. fixtures.sql is not rerun on the standby.",
+    "stable_image_and_prepublication_boundary": "PASS for local preparation only. Dockerfile metadata/CMD are 0.0.12; PG19 is installed with the other stable packages; no pgdg-testing source or -t jammy-pgdg-testing install remains. Independent read-only image inspection found only etc/apt/sources.list.d/pgdg.list containing jammy-pgdg main. The embedded preparation script SHA-256 exactly matches the reviewed worktree script. No workflow pin, publication, approved registry digest, CI completion, or debt closure is claimed; those remain SC-7 external evidence/SC-8 and Task 07 gates.",
+    "deviations": "The new track_commit_timestamp=on is confined to the PG19 test primary and is a minimal response to its new WAL receiver activating the existing extended replication query; it does not alter production behavior or another primary endpoint. The shared log-directory ownership fix is fixture-only and precedes cluster startup. The HBA heredoc change only removes backticks that would otherwise be shell command substitution. All three deviations are minimal and test-only.",
+    "limitations": [
+      "No candidate container was running during review. The reviewer did not start/stop Docker or mutate any fixture; independent live four-test PASS, final pause/slot catalog state, and failure-path controls therefore remain unverified here.",
+      "The coder-reported local four RUN/PASS/no-SKIP, full make test at 73.8%, build/vet, loopback/HBA/primary/cleanup evidence was evaluated as supplied context, not independently reproduced. Independent vet and host compilation succeeded, but host tests skipped.",
+      "SC-1 and SC-3 standby integration points are present, but this is not a final SC-1/SC-3 verdict. SC-7 external CI/registry evidence and all SC-8 publication/digest/workflow gates remain future work."
+    ]
+  },
+  "verification": {
+    "commands": [
+      {
+        "command": "go test -race -v ./internal/query -run '^(TestStandbyFixtureReady|TestPgStatRecoveryStandby|TestReplicationSlotsStandby|TestOverviewReplicationStandby)$' -count=1",
+        "result": "COMPILE/PACKAGE PASS; FOUR HOST SKIPS; NOT ACCEPTANCE EVIDENCE",
+        "verified": true,
+        "evidence": "Each exact test emitted === RUN followed by --- SKIP due to connection refused at 127.0.0.1:22919; package reported PASS. No non-skipped live result is claimed."
+      },
+      {
+        "command": "go vet ./internal/postgres ./internal/query && go test -race ./internal/query -run '^(TestStandbyFixtureReady|TestPgStatRecoveryStandby|TestReplicationSlotsStandby|TestOverviewReplicationStandby)$' -count=1",
+        "result": "PASS FOR VET/COMPILATION ONLY",
+        "verified": true,
+        "evidence": "Vet succeeded and the package reported ok in 1.021s; the focused tests remained environment-skipped as shown by the verbose run."
+      },
+      {
+        "command": "docker image inspect pgcenter-testing:0.0.12-candidate --format '{{json .RepoTags}} {{json .Config.Labels}} {{json .Config.Cmd}} {{.Id}} {{.Created}}' && docker image history --no-trunc --format '{{.CreatedBy}}' pgcenter-testing:0.0.12-candidate",
+        "result": "PASS FOR LOCAL IMAGE PREPARATION",
+        "verified": true,
+        "evidence": "Image sha256:14ae94326f99a98056895c2a68cfbf4093fad60a038c8668d60bd9343fe47508 has version=0.0.12 and the 0.0.12 CMD. History shows one stable jammy-pgdg main source and postgresql-19/postgresql-plperl-19 installed alongside PG14-18, with no beta source/install command."
+      },
+      {
+        "command": "docker image save pgcenter-testing:0.0.12-candidate | tar -xOf - blobs/sha256/d2b61f40229e8f8596b1af6c4aa20e8c6c8d305725557474ddba1612a4d5964d | tar -tf - etc/apt/sources.list.d/; read-only stream extraction of pgdg.list",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "The image apt directory contains only pgdg.list; its content is `deb [signed-by=/usr/share/keyrings/pgdg.gpg] https://apt.postgresql.org/pub/repos/apt jammy-pgdg main`. No pgdg-testing.list exists. Streaming inspection created no files or containers."
+      },
+      {
+        "command": "sha256sum testing/prepare-test-environment.sh && docker image save pgcenter-testing:0.0.12-candidate | tar -xOf - blobs/sha256/c68337d91fdb94f03cb5e97c35f7c06d8e12e753cbfd71371f7bd0b15899542f | tar -xOf - usr/local/bin/prepare-test-environment.sh | sha256sum",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Both reviewed and image-embedded scripts have SHA-256 a2b48c51b1aabf23f62cbfcfa8ed271c6a306598e0e2e1fc7f83d8530ee51232."
+      },
+      {
+        "command": "gofmt -d internal/postgres/testing.go internal/query/standby_test.go && bash -n testing/prepare-test-environment.sh && git diff --check c66c2b4cbe201095a265a80ad2a1f4752a40d7f3...ec98222eabeb16ba52ea0626625264d7a01b4501",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "No formatting diff, shell syntax error, or whitespace error was produced. The task worktree remained clean."
+      }
+    ],
+    "not_independently_rerun": [
+      "Live candidate four-test PASS/no-SKIP run",
+      "Full make test/build and coder loopback/HBA/primary/final-cleanup controls",
+      "Timeout-after-pause and dynamic slot-collision controls",
+      "Publication, registry digest, workflow pins, and CI evidence"
+    ],
+    "workspace_safety": "No product, harness, task, status, decisions, telemetry, image, or fixture state was modified. No Docker container was created, started, stopped, or removed. Only this requested report was written."
+  }
+}

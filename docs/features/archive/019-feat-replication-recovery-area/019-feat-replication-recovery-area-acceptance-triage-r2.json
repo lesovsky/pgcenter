@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "feature": "019-feat-replication-recovery-area",
+  "mode": "triage",
+  "requested_tier": "strong",
+  "selection_mode": "inherited-model",
+  "routingClaim": false,
+  "status": "harness_approval_required",
+  "run": "acceptance/runs/wave-4-r1/result.json",
+  "runContext": {
+    "label": "wave-4-r1",
+    "sha": "88a3aa1d852de096821de86fca2f85f805db5f1b",
+    "started": "2026-11-28T18:04:54Z",
+    "dirty": false,
+    "manifestValid": true,
+    "failedScenarios": ["SC-1", "SC-3", "SC-7"],
+    "eligibleFailedScenarios": ["SC-1", "SC-3"],
+    "informationalFailedScenarios": ["SC-7"],
+    "passedScenarios": ["SC-2", "SC-5", "SC-6", "SC-8", "SC-10"],
+    "newlyEligibleScriptedScenarios": ["SC-1", "SC-2", "SC-3"],
+    "currentWaveBlockingFailures": ["SC-1", "SC-3"],
+    "note": "Tasks 01-06 are complete and Task 07 remains planned. SC-1 and SC-3 are eligible and blocking; SC-7 has the same verified symptom but is not feature-eligible until Task 07 is complete. SC-8 finished pass/complete on its base regression path and is not part of the failed batch or feature AC-35/AC-36 evidence."
+  },
+  "groups": [
+    {
+      "id": "HARNESS-001",
+      "class": "harness",
+      "verified": true,
+      "rootCause": "The frozen common runner starts a bridge-network container and publishes 127.0.0.1:22919 on the Docker host, but then runs Go tests and psql on that host. Host loopback is not the container's loopback: Docker port publishing forwards to the container's non-loopback bridge address. Task 06 deliberately binds the standby only to container 127.0.0.1 and permits only loopback HBA addresses, so the published host endpoint cannot reach that listener; the observed TLS-attempt and non-TLS connection resets are transport symptoms, not evidence of a pgcenter query or recovery-behavior defect. Preparation did complete and the standby was reachable over loopback inside each container: prepare-test-environment.sh is executed by docker exec and must successfully query recovery=true with non-NULL received LSN and validate effective loopback listener/HBA state before acc_start_environment returns. Every affected scenario instead progressed to later primary/test controls and its named expectation checkpoint. The mismatch is therefore between the frozen harness's bridge/port-publishing topology and the approved loopback-only fixture topology. The Go-log predicate correctly recognized observed SKIP events; this is not an absent-test or SKIP-recognition defect.",
+      "scenarios": ["SC-1", "SC-3", "SC-7"],
+      "acceptanceCriteria": ["AC-1", "AC-2", "AC-3", "AC-4", "AC-5", "AC-13", "AC-14", "AC-15", "AC-17", "AC-31", "AC-32", "AC-33", "AC-34"],
+      "evidence": [
+        "acceptance/runs/wave-4-r1/result.json records SC-1 exit=1/expectation/replslots_acceptance_contract_violation, SC-3 exit=1/expectation/recovery_acceptance_contract_violation, and SC-7 exit=1/expectation/standby_local_contract_violation. It also records SC-2 and final SC-8 as pass/complete.",
+        "acceptance/runs/wave-4-r1/SC-1.log shows Test_StatReplicationSlotsQueries and TestAcceptanceReplicationSlots passing, including all six primary layouts, while TestReplicationSlotsStandby emits RUN followed by SKIP after TLS and non-TLS reads from host 127.0.0.1:22919 are reset.",
+        "acceptance/runs/wave-4-r1/SC-3.log shows TestAcceptanceRecoveryQuery passing while TestPgStatRecoveryStandby emits RUN/SKIP for the same host-endpoint resets. The final direct standby assertion is never reached.",
+        "acceptance/runs/wave-4-r1/SC-7.log shows all four exact named tests emitting RUN/SKIP for the same host-endpoint resets, followed by package PASS; no targeted standby product assertion executes.",
+        "acceptance/scenarios/lib/common.sh:123-162 publishes 21914-21919 and 22919 as host 127.0.0.1 ports on a default bridge container, runs preparation through docker exec, and returns only after successful preparation and primary readiness. SC-1.sh:25-44, SC-3.sh:26-45, and SC-7.sh:24-44 then invoke go test directly on the host, not inside the container network namespace.",
+        "testing/prepare-test-environment.sh:97-107 sets standby listen_addresses=127.0.0.1 and host HBA only for 127.0.0.1/32 and ::1/128. Lines 109-133 start it, perform in-container psql queries to 127.0.0.1:22919, require recovery plus non-NULL received LSN, and require effective loopback-only listener/HBA; lines 122-125 and 130-133 fail preparation otherwise. The later observed scenario checkpoints therefore prove that preparation and in-container loopback reachability succeeded.",
+        "internal/postgres/testing.go:58-64 correctly implements the approved client endpoint as 127.0.0.1:22919. Under the harness's bridge topology, that address in the host Go process denotes host loopback, not the container loopback where the standby listens.",
+        "The approved tech-spec Decision 8 and AC-31 explicitly require a loopback-only listener/HBA and fail-closed recovery/received-LSN readiness. Changing the standby to a wildcard listener or non-loopback HBA to satisfy this harness would violate the approved contract.",
+        "The actual Task 06 range ec98222eabeb16ba52ea0626625264d7a01b4501..ea1c95dec96d1cae3724bee33a054b23032699ad changes only internal/postgres/testing.go, internal/query/standby_test.go, testing/Dockerfile, and testing/prepare-test-environment.sh; no later Task 06 file delta exists at HEAD. The diff preserves the loopback-only design and adds no published-port client alternative.",
+        "019-feat-replication-recovery-area-task-06-dev-code-reviewer-round4.json records the same candidate image sha256:14ae94326f99a98056895c2a68cfbf4093fad60a038c8668d60bd9343fe47508 preparing successfully with --network host and no published ports, followed by four non-skipped RUN/PASS results and verified recovery, listener/HBA, and cleanup state.",
+        "Read-only docker ps during the still-running SC-8 observed acc019-sc-8-3809642-13982 using that exact candidate image on bridge networking with 127.0.0.1:21914-21919 and 127.0.0.1:22919 published. It had progressed beyond preparation into source gates. The container was subsequently removed by normal scenario cleanup; no triage operation changed it.",
+        "Read-only docker network inspect bridge confirmed the default NAT bridge subnet 172.17.0.0/16. This is a distinct network namespace/address domain from host loopback.",
+        "acceptance/scenarios/lib/gotest.py:51-65 parses top-level RUN/PASS/SKIP separately and rejects any SKIP in these local acceptance calls. The diagnostic logs contain explicit observed SKIP lines, so the predicate did not miss or misclassify a passing standby event.",
+        "The frozen 17-entry scenario manifest passed sha256sum -c during triage, and git diff from the freeze base to HEAD showed no acceptance scenario or manifest changes. Thus this is a newly exposed frozen-harness topology defect, not an unrecorded harness edit."
+      ],
+      "allowedAction": "Obtain owner approval for one batch harness re-freeze limited to correcting the shared acceptance network topology and its manifest. The minimal concrete repair is to use --network host for the disposable acceptance container instead of per-port 127.0.0.1 publishing, as independently proven by Task 06, on an appropriately isolated acceptance host; keep the approved standby listener/HBA and all product code unchanged. Re-run the complete base/freeze validation because common.sh affects every scripted scenario, then obtain fresh independent QA under a new run label. Re-run eligible SC-1 and SC-3 as blockers. SC-7 remains informational until Task 07 and its publication/CI gates are complete. Do not classify the old wave-4-r1 failures as product passes or repair them through environment changes.",
+      "contractChange": false
+    }
+  ],
+  "verifiedAnalysis": {
+    "preparationCompleted": true,
+    "standbyReachableInsideContainerOverLoopback": true,
+    "standbyReachableThroughPublishedHostLoopback": false,
+    "loopbackOnlyListenAndHbaCompatibleWithDockerBridgePortPublishing": false,
+    "primaryControlsPassed": true,
+    "targetedStandbyProductBehaviorObserved": false,
+    "tlsOrPostgresServerFaultEstablished": false,
+    "skipPredicateWorkedAsDesigned": true,
+    "sharedRootCause": "HARNESS-001",
+    "basis": "Observed host-side resets plus frozen source control-flow prove successful in-container preparation/readiness and an incompatible host-to-container loopback assumption. Task 06 host-network execution supplies the positive control that the same fixture and tests pass when both client and server share loopback."
+  },
+  "scenarioClassifications": [
+    {
+      "scenario": "SC-1",
+      "acceptanceCriteria": ["AC-1", "AC-2", "AC-3", "AC-4", "AC-5"],
+      "group": "HARNESS-001",
+      "class": "harness",
+      "verified": true,
+      "eligible": true,
+      "blockingTasks": [],
+      "checkpoint": "replslots_acceptance_contract_violation",
+      "primaryProductBehaviorObserved": true,
+      "standbyProductBehaviorObserved": false,
+      "note": "Primary replslots acceptance passed. Only the standby retained-WAL observation was prevented by the harness network topology.",
+      "evidence": ["acceptance/runs/wave-4-r1/SC-1.log", "acceptance/scenarios/SC-1.sh", "acceptance/scenarios/lib/common.sh"]
+    },
+    {
+      "scenario": "SC-3",
+      "acceptanceCriteria": ["AC-13", "AC-14", "AC-15", "AC-17"],
+      "group": "HARNESS-001",
+      "class": "harness",
+      "verified": true,
+      "eligible": true,
+      "blockingTasks": [],
+      "checkpoint": "recovery_acceptance_contract_violation",
+      "primaryProductBehaviorObserved": true,
+      "standbyProductBehaviorObserved": false,
+      "note": "Primary recovery acceptance passed. Standby visibility, pause/resume, and final cleanup remain unobserved because the host client cannot reach the container-loopback listener.",
+      "evidence": ["acceptance/runs/wave-4-r1/SC-3.log", "acceptance/scenarios/SC-3.sh", "acceptance/scenarios/lib/common.sh"]
+    },
+    {
+      "scenario": "SC-7",
+      "acceptanceCriteria": ["AC-5", "AC-31", "AC-32", "AC-33", "AC-34"],
+      "group": "HARNESS-001",
+      "class": "harness",
+      "verified": true,
+      "eligible": false,
+      "blockingTasks": ["07"],
+      "checkpoint": "standby_local_contract_violation",
+      "primaryProductBehaviorObserved": true,
+      "standbyProductBehaviorObserved": false,
+      "note": "Same informational network symptom across all four named tests. This failure is not an implementation verdict and does not advance or satisfy Task 07 external evidence gates.",
+      "evidence": ["acceptance/runs/wave-4-r1/SC-7.log", "acceptance/scenarios/SC-7.sh", "019-feat-replication-recovery-area-task-07.md"]
+    }
+  ],
+  "passesNotRetriagedAsFailures": [
+    {
+      "scenario": "SC-2",
+      "acceptanceCriteria": ["AC-6", "AC-7", "AC-8", "AC-9", "AC-10", "AC-11", "AC-12"],
+      "eligible": true,
+      "result": "pass",
+      "checkpoint": "complete",
+      "evidence": ["acceptance/runs/wave-4-r1/SC-2.log"]
+    },
+    {
+      "scenario": "SC-5",
+      "acceptanceCriteria": ["AC-23", "AC-24"],
+      "eligible": true,
+      "result": "pass",
+      "checkpoint": "complete",
+      "evidence": ["acceptance/runs/wave-4-r1/SC-5.log"]
+    },
+    {
+      "scenario": "SC-6",
+      "acceptanceCriteria": ["AC-25", "AC-26", "AC-27", "AC-28", "AC-29", "AC-30"],
+      "eligible": true,
+      "result": "pass",
+      "checkpoint": "complete",
+      "evidence": ["acceptance/runs/wave-4-r1/SC-6.log"]
+    },
+    {
+      "scenario": "SC-8",
+      "acceptanceCriteria": ["AC-35", "AC-36"],
+      "eligible": false,
+      "result": "pass",
+      "checkpoint": "complete",
+      "note": "Final result is base-mode regression only because workflows still reference 0.0.11; it is not feature publication/CI acceptance and is excluded from the failed batch.",
+      "evidence": ["acceptance/runs/wave-4-r1/SC-8.log", "acceptance/scenarios/SC-8.sh", ".github/workflows/default.yml"]
+    },
+    {
+      "scenario": "SC-10",
+      "acceptanceCriteria": ["AC-14"],
+      "eligible": true,
+      "result": "pass",
+      "checkpoint": "complete",
+      "evidence": ["acceptance/runs/wave-4-r1/SC-10.log"]
+    }
+  ],
+  "classificationSummary": {
+    "failedScenarios": 3,
+    "eligibleFailedScenarios": 2,
+    "informationalFailedScenarios": 1,
+    "groups": 1,
+    "environment": 0,
+    "implementation": 0,
+    "harness": 3,
+    "contract": 0,
+    "verifiedGroups": 1,
+    "unverifiedGroups": 0
+  },
+  "blockingActions": [
+    "Obtain owner approval for the single HARNESS-001 batch re-freeze; do not modify Task 06 product/fixture code, listener/HBA, task statuses, decisions, telemetry, or preserved runs.",
+    "Revalidate the complete frozen harness/base after the shared network repair and manifest update, then run fresh independent QA for eligible SC-1 and SC-3 under a new label. Keep SC-7 non-blocking until Task 07 is complete."
+  ],
+  "implementationFixAllowed": false,
+  "environmentRepairRequired": false,
+  "harnessRefreezeRequired": true,
+  "contractDecisionRequired": false
+}

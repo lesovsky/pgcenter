@@ -8,27 +8,30 @@ import (
 
 // View describes how stats received from Postgres should be displayed.
 type View struct {
-	Name               string                 // View name
-	MinRequiredVersion int                    // Minimum required Postgres version
-	QueryTmpl          string                 // Query template used for making particular query.
-	Query              string                 // Query based on template and runtime options.
-	DiffIntvl          [2]int                 // Columns interval for diff
-	Cols               []string               // Columns names
-	Ncols              int                    // Number of columns returned by query, used as a right border for OrderKey
-	OrderKey           int                    // Index of column used for order
-	OrderDesc          bool                   // Order direction: descending (true) or ascending (false)
-	UniqueKey          int                    // index of column used as unique key when comparing rows during diffs, by default it's zero which is OK in almost all views
-	ColsWidth          map[int]int            // Width used for columns and control an aligning
-	Aligned            bool                   // Flag shows aligning is calculated or not
-	Msg                string                 // Show this text in Cmdline when switching to this view
-	Filters            map[int]*regexp.Regexp // Filter patterns: key is the column index, value - regexp pattern
-	Refresh            time.Duration          // Number of seconds between update view.
-	ShowExtra          int                    // Specifies extra stats should be enabled on the view.
-	CollectExtra       int                    // Specifies non-SQL enrichment kind for Collector.Update(); 0 means no enrichment.
-	Verbose            bool                   // When true, the system/Postgres summary panels render in verbose mode. Rides viewCh to the collector; zero value (false) keeps the compact layout.
-	IOAvailable        bool                   // True when /proc/[pid]/io is readable; carries the capability flag to the Collector.
-	DelayAcctAvailable bool                   // True when /proc/sys/kernel/task_delayacct == "1"; enables iodelay columns in procpidstat view.
-	NotRecordable      bool                   // When true, record/record.go:filterViews() skips this view.
+	Name                  string                 // View name
+	MinRequiredVersion    int                    // Minimum required Postgres version
+	QueryTmpl             string                 // Query template used for making particular query.
+	Query                 string                 // Query based on template and runtime options.
+	DiffIntvl             [2]int                 // Columns interval for diff
+	Cols                  []string               // Columns names
+	Ncols                 int                    // Number of columns returned by query, used as a right border for OrderKey
+	OrderKey              int                    // Index of column used for order
+	OrderDesc             bool                   // Order direction: descending (true) or ascending (false)
+	OrderSecondaryEnabled bool                   // When true, equal primary keys are ordered by OrderSecondaryKey.
+	OrderSecondaryKey     int                    // Index of the optional secondary sort column.
+	OrderSecondaryDesc    bool                   // Secondary order direction: descending (true) or ascending (false).
+	UniqueKey             int                    // index of column used as unique key when comparing rows during diffs, by default it's zero which is OK in almost all views
+	ColsWidth             map[int]int            // Width used for columns and control an aligning
+	Aligned               bool                   // Flag shows aligning is calculated or not
+	Msg                   string                 // Show this text in Cmdline when switching to this view
+	Filters               map[int]*regexp.Regexp // Filter patterns: key is the column index, value - regexp pattern
+	Refresh               time.Duration          // Number of seconds between update view.
+	ShowExtra             int                    // Specifies extra stats should be enabled on the view.
+	CollectExtra          int                    // Specifies non-SQL enrichment kind for Collector.Update(); 0 means no enrichment.
+	Verbose               bool                   // When true, the system/Postgres summary panels render in verbose mode. Rides viewCh to the collector; zero value (false) keeps the compact layout.
+	IOAvailable           bool                   // True when /proc/[pid]/io is readable; carries the capability flag to the Collector.
+	DelayAcctAvailable    bool                   // True when /proc/sys/kernel/task_delayacct == "1"; enables iodelay columns in procpidstat view.
+	NotRecordable         bool                   // When true, record/record.go:filterViews() skips this view.
 }
 
 // Views is a list of all used context units.
@@ -186,6 +189,36 @@ func New() Views {
 			ColsWidth:          map[int]int{},
 			Msg:                "Show replication slots statistics",
 			Filters:            map[int]*regexp.Regexp{},
+		},
+		"subscription": {
+			Name:                  "subscription",
+			MinRequiredVersion:    query.PostgresV15,
+			QueryTmpl:             query.PgStatSubscriptionStatsPG15,
+			DiffIntvl:             [2]int{2, 3},
+			Ncols:                 5,
+			OrderKey:              2,
+			OrderDesc:             true,
+			OrderSecondaryEnabled: true,
+			OrderSecondaryKey:     0,
+			OrderSecondaryDesc:    false,
+			UniqueKey:             1,
+			ColsWidth:             map[int]int{},
+			Msg:                   "Show subscription statistics",
+			Filters:               map[int]*regexp.Regexp{},
+			NotRecordable:         true,
+		},
+		"recovery": {
+			Name:               "recovery",
+			MinRequiredVersion: query.PostgresV19,
+			QueryTmpl:          query.PgStatRecoveryPG19,
+			DiffIntvl:          [2]int{0, 0},
+			Ncols:              10,
+			OrderKey:           0,
+			OrderDesc:          true,
+			ColsWidth:          map[int]int{},
+			Msg:                "Show recovery statistics (visible in recovery with pg_read_all_stats)",
+			Filters:            map[int]*regexp.Regexp{},
+			NotRecordable:      true,
 		},
 		"stat_io": {
 			Name:               "stat_io",
@@ -438,6 +471,12 @@ func (v Views) Configure(opts query.Options) error {
 			v[k] = view
 		case "replslots":
 			view.QueryTmpl, view.Ncols, view.DiffIntvl = query.SelectStatReplicationSlotsQuery(opts.Version)
+			v[k] = view
+		case "subscription":
+			view.QueryTmpl, view.Ncols, view.DiffIntvl = query.SelectStatSubscriptionStatsQuery(opts.Version)
+			v[k] = view
+		case "recovery":
+			view.QueryTmpl, view.Ncols, view.DiffIntvl = query.SelectStatRecoveryQuery(opts.Version)
 			v[k] = view
 		case "stat_io":
 			view.QueryTmpl, view.Ncols, view.DiffIntvl = query.SelectStatIOQuery(opts.Version)

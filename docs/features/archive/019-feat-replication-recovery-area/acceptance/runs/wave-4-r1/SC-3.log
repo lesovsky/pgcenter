@@ -1,0 +1,15 @@
+go test evidence rejected: SKIP evidence is forbidden for this acceptance run
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestPgStatRecoveryStandby
+ACC_DIAGNOSTIC name=go-test text=    standby_test.go:370: PostgreSQL 19 standby not available in test environment: failed to connect to `user=postgres database=pgcenter_fixtures`:
+ACC_DIAGNOSTIC name=go-test text=        	127.0.0.1:22919 (127.0.0.1): tls error: read tcp 127.0.0.1:38152->127.0.0.1:22919: read: connection reset by peer
+ACC_DIAGNOSTIC name=go-test text=        	127.0.0.1:22919 (127.0.0.1): failed to receive message: read tcp 127.0.0.1:38160->127.0.0.1:22919: read: connection reset by peer
+ACC_DIAGNOSTIC name=go-test text=--- SKIP: TestPgStatRecoveryStandby (0.00s)
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestAcceptanceRecoveryQuery
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestAcceptanceRecoveryQuery/pg19_primary_is_empty_without_error
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestAcceptanceRecoveryQuery/no_diff_preserves_nullable_fields
+ACC_DIAGNOSTIC name=go-test text=--- PASS: TestAcceptanceRecoveryQuery (0.02s)
+ACC_DIAGNOSTIC name=go-test text=    --- PASS: TestAcceptanceRecoveryQuery/pg19_primary_is_empty_without_error (0.01s)
+ACC_DIAGNOSTIC name=go-test text=    --- PASS: TestAcceptanceRecoveryQuery/no_diff_preserves_nullable_fields (0.00s)
+ACC_DIAGNOSTIC name=go-test text=PASS
+ACC_DIAGNOSTIC name=go-test text=ok  	github.com/lesovsky/pgcenter/internal/query	1.039s
+ACC_RESULT origin=expectation checkpoint=recovery_acceptance_contract_violation

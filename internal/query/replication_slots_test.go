@@ -2,28 +2,60 @@ package query
 
 import (
 	"fmt"
+	"strings"
+	"testing"
+
 	"github.com/lesovsky/pgcenter/internal/postgres"
 	"github.com/stretchr/testify/assert"
-	"testing"
+	"github.com/stretchr/testify/require"
 )
+
+var statReplicationSlotsLegacyColumns = []string{
+	"slot_name", "slot_type", "active", "wal_status", "retained,KiB", "safe,KiB",
+	"spill_txns", "spill_count", "spill,KiB", "stream_txns", "stream_count", "stream,KiB",
+	"total_txns", "total,KiB", "stats_age",
+}
+
+func expectedStatReplicationSlotsColumns(version int) []string {
+	columns := append([]string(nil), statReplicationSlotsLegacyColumns[:14]...)
+	if version >= PostgresV19 {
+		columns = append(columns, "mem_exceeded", "slotsync_skips", "skip_age", "skip_reason")
+	}
+	return append(columns, "stats_age")
+}
+
+func expectedPgStatReplicationSlotsPG19() string {
+	const statsAge = "date_trunc('seconds', now() - ss.stats_reset)::text AS stats_age "
+	const pg19Fields = "coalesce(ss.mem_exceeded_count, 0) AS mem_exceeded, " +
+		"coalesce(ss.slotsync_skip_count, 0) AS slotsync_skips, " +
+		"date_trunc('seconds', now() - ss.slotsync_last_skip)::text AS skip_age, " +
+		"s.slotsync_skip_reason AS skip_reason, "
+
+	return strings.Replace(PgStatReplicationSlots, statsAge, pg19Fields+statsAge, 1)
+}
 
 func Test_SelectStatReplicationSlotsQuery(t *testing.T) {
 	testcases := []struct {
 		version       int
+		wantQuery     string
 		wantNcols     int
 		wantDiffIntvl [2]int
 	}{
-		{version: 140000, wantNcols: 15, wantDiffIntvl: [2]int{6, 13}},
-		{version: 150000, wantNcols: 15, wantDiffIntvl: [2]int{6, 13}},
-		{version: 160000, wantNcols: 15, wantDiffIntvl: [2]int{6, 13}},
-		{version: 170000, wantNcols: 15, wantDiffIntvl: [2]int{6, 13}},
-		{version: 180000, wantNcols: 15, wantDiffIntvl: [2]int{6, 13}},
-		{version: 190000, wantNcols: 15, wantDiffIntvl: [2]int{6, 13}},
+		{version: 0, wantQuery: PgStatReplicationSlots, wantNcols: 15, wantDiffIntvl: [2]int{6, 13}},
+		{version: 140000, wantQuery: PgStatReplicationSlots, wantNcols: 15, wantDiffIntvl: [2]int{6, 13}},
+		{version: 150000, wantQuery: PgStatReplicationSlots, wantNcols: 15, wantDiffIntvl: [2]int{6, 13}},
+		{version: 160000, wantQuery: PgStatReplicationSlots, wantNcols: 15, wantDiffIntvl: [2]int{6, 13}},
+		{version: 170000, wantQuery: PgStatReplicationSlots, wantNcols: 15, wantDiffIntvl: [2]int{6, 13}},
+		{version: 180000, wantQuery: PgStatReplicationSlots, wantNcols: 15, wantDiffIntvl: [2]int{6, 13}},
+		{version: 189999, wantQuery: PgStatReplicationSlots, wantNcols: 15, wantDiffIntvl: [2]int{6, 13}},
+		{version: 190000, wantQuery: expectedPgStatReplicationSlotsPG19(), wantNcols: 19, wantDiffIntvl: [2]int{6, 15}},
+		{version: 200000, wantQuery: expectedPgStatReplicationSlotsPG19(), wantNcols: 19, wantDiffIntvl: [2]int{6, 15}},
 	}
 
 	for _, tc := range testcases {
 		t.Run(fmt.Sprintf("version/%d", tc.version), func(t *testing.T) {
-			_, gotNcols, gotDiffIntvl := SelectStatReplicationSlotsQuery(tc.version)
+			gotQuery, gotNcols, gotDiffIntvl := SelectStatReplicationSlotsQuery(tc.version)
+			assert.Equal(t, tc.wantQuery, gotQuery)
 			assert.Equal(t, tc.wantNcols, gotNcols)
 			assert.Equal(t, tc.wantDiffIntvl, gotDiffIntvl)
 		})
@@ -40,7 +72,7 @@ func Test_StatReplicationSlotsQueries(t *testing.T) {
 
 			opts := NewOptions(version, "f", "off", 256, "public")
 			q, err := Format(tmpl, opts)
-			assert.NoError(t, err)
+			require.NoError(t, err)
 
 			conn, err := postgres.NewTestConnectVersion(version)
 			if err != nil {
@@ -49,14 +81,18 @@ func Test_StatReplicationSlotsQueries(t *testing.T) {
 			defer conn.Close()
 
 			rows, err := conn.Query(q)
-			assert.NoError(t, err)
+			require.NoError(t, err)
 
-			// Assert the live column count matches the declared Ncols. The hybrid
-			// pg_replication_slots LEFT JOIN pg_stat_replication_slots subset is stable across
-			// PG 14-18, so this gate verifies no schema divergence broke the 15-column shape.
-			assert.Len(t, rows.FieldDescriptions(), wantNcols)
+			descs := rows.FieldDescriptions()
+			names := make([]string, len(descs))
+			for i, d := range descs {
+				names[i] = string(d.Name)
+			}
 			rows.Close()
-			assert.NoError(t, rows.Err())
+			require.NoError(t, rows.Err())
+
+			assert.Len(t, names, wantNcols)
+			assert.Equal(t, expectedStatReplicationSlotsColumns(version), names)
 		})
 	}
 }

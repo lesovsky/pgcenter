@@ -1919,3 +1919,38 @@ func Test_repaintLogtail_noFileAccess(t *testing.T) {
 
 	assert.Equal(t, int64(1), app.config.logtail.Size, "the repaint must not advance the logfile size bookkeeping")
 }
+
+func Test_printStatData_subscriptionFilter(t *testing.T) {
+	config := newConfig()
+	config.view = config.views["subscription"]
+	config.view.OrderKey = 0
+	config.view.ColsWidth = map[int]int{0: 10, 1: 8, 2: 12, 3: 18, 4: 12}
+	result := stat.Stat{Pgstat: stat.Pgstat{Result: stat.PGresult{
+		Valid: true,
+		Ncols: 5,
+		Nrows: 2,
+		Cols:  []string{"subname", "subid", "apply_errors", "sync_table_errors", "stats_age"},
+		Values: [][]sql.NullString{
+			{
+				{String: "alpha", Valid: true}, {String: "1", Valid: true}, {String: "0", Valid: true},
+				{String: "0", Valid: true}, {String: "", Valid: false},
+			},
+			{
+				{String: "zeta", Valid: true}, {String: "2", Valid: true}, {String: "0", Valid: true},
+				{String: "0", Valid: true}, {String: "", Valid: false},
+			},
+		},
+	}}}
+	win := visibleColumns(result.Result.Ncols, config.view.ColsWidth, 200, 0)
+
+	var unfiltered bytes.Buffer
+	assert.NoError(t, printStatData(&unfiltered, result, config, false, win))
+	assert.Contains(t, unfiltered.String(), "alpha")
+	assert.Contains(t, unfiltered.String(), "zeta", "zero-activity subscription rows must not be suppressed")
+
+	assert.Equal(t, "Filters: ok", setFilter("^alpha$", config.view))
+	var filtered bytes.Buffer
+	assert.NoError(t, printStatData(&filtered, result, config, isFilterRequired(config.view.Filters), win))
+	assert.Contains(t, filtered.String(), "alpha")
+	assert.NotContains(t, filtered.String(), "zeta")
+}

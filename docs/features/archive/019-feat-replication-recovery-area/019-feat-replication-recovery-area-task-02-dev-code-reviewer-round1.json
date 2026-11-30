@@ -1,0 +1,73 @@
+{
+  "reviewer": "dev-code-reviewer",
+  "mode": "task",
+  "status": "approved",
+  "verdict": "approved",
+  "selection_mode": "inherited-model",
+  "requested_tier": "standard",
+  "dynamic_routing_claim": false,
+  "summary": "Task 02 implements the specified PG15-19 subscription layouts, stable subid identity, opt-in raw/delta secondary ordering, live-only registration/filtering, ordinary-role access, and publisher-independent guarded cleanup. The discriminating synthetic tests and live PG15-19 checks pass; no substantive findings remain.",
+  "reviewed_commit": "1001dc5943f941aeff50b02c45cb7a5c2f36722f",
+  "reviewed_range": "a96af084c0a67cca9fdd9cbf2cc53718c571e4c2...1001dc5943f941aeff50b02c45cb7a5c2f36722f",
+  "reviewed_worktree": "/home/lesovsky/Git/github.com/lesovsky/pgcenter/.worktrees/019-task-02",
+  "findings": [],
+  "verification": {
+    "commands": [
+      {
+        "command": "In a fresh disposable lesovsky/pgcenter-testing:0.0.11 container with PG14-19 fixture ports published: go test -race -v ./internal/query -run '^(Test_SelectStatSubscriptionStatsQuery|TestAcceptanceSubscriptionStats)$' -count=1",
+        "result": "PASS",
+        "evidence": "TestAcceptanceSubscriptionStats ran and passed PG15, PG16, PG17, PG18, and PG19 subtests with no SKIP. This executed the configured screen query, exact FieldDescriptions, zero-activity rows, rename/OID checks, and restricted ordinary-role query on every version. The container was removed afterward."
+      },
+      {
+        "command": "go test -race -v ./internal/stat -run '^(TestAcceptanceSubscriptionSortFilter|TestSubscriptionAllLayoutDeltas)$' -count=1",
+        "result": "PASS",
+        "evidence": "Equal-delta alpha-before-zeta, unequal-delta primary order, raw-frame primary/secondary order, same-subid rename, disabled-secondary stability, and every counter delta in all three layouts passed."
+      },
+      {
+        "command": "go test -race ./internal/view -count=1",
+        "result": "PASS",
+        "evidence": "Registry total, version availability, per-version configuration, non-nil maps, caption, NotRecordable, and subscription-only secondary-sort registration passed."
+      },
+      {
+        "command": "go test -race -v ./record -run '^(Test_filterViews|TestFilterViews_.*|Test_app_recordPG19SubscriptionExclusion)$' -count=1",
+        "result": "PASS",
+        "evidence": "Pre-version named/sorted live-only filtering passed on the PG14/PG19 unit cases. The real PG19 recording run retained one replslots entry and produced zero subscription entries for a one-sample recording."
+      },
+      {
+        "command": "go test -race ./internal/stat -run '^(TestAcceptanceSubscriptionSortFilter|TestSubscriptionAllLayoutDeltas|Test_calculateDelta|TestCompare_NoDiffAllowsEmptyCells|Test_diff|Test_DiffZeroFilledCells|Test_sort.*)$' -count=1 && go test -race ./record -run '^(Test_filterViews|TestFilterViews_.*)$' -count=1",
+        "result": "PASS",
+        "evidence": "Focused existing delta/sort and recording-filter regressions passed."
+      },
+      {
+        "command": "go vet ./internal/query ./internal/stat ./internal/view ./record && go build ./...",
+        "result": "PASS",
+        "evidence": "Vet and the full package build completed successfully."
+      }
+    ],
+    "limitations": [
+      "An additional full go test -race ./... attempt could not start its disposable fixture container because another process transiently held host port 21914. This was an environment/port conflict, not a test failure; the required focused live and regression runs above completed successfully.",
+      "make lint could not run because golangci-lint is not installed in the review environment. make vuln was not chained after that missing-tool failure. No lint or vulnerability result is claimed by this review.",
+      "Mutation assertions were inspected for discrimination but not independently reapplied because this review does not edit product or test code. The PG18 branch, secondary comparator, subname-keyed identity, and PG19 source-map assertions each have a direct failure path under the specified compiling mutation."
+    ]
+  },
+  "coverage": {
+    "changed_files": [
+      "internal/query/subscription.go",
+      "internal/query/subscription_acceptance_test.go",
+      "internal/query/subscription_test.go",
+      "internal/stat/postgres.go",
+      "internal/stat/stat.go",
+      "internal/stat/subscription_test.go",
+      "internal/view/view.go",
+      "internal/view/view_test.go",
+      "record/record_test.go"
+    ],
+    "layouts_and_sources": "PASS: PG15-17 return five columns with DiffIntvl {2,3}; PG18 returns twelve with {2,10}; PG19 returns fourteen with {2,12}. Aliases and sources match Decisions 2/3, including sync_error_count through PG18, PG19 sync_table_error_count/sync_seq_error_count, and confl_update_deleted. stats_age is trailing and nullable.",
+    "identity_and_rename": "PASS: UniqueKey=1 (subid), live OID stability and rename execution pass on PG15-19, and the nonzero synthetic same-OID rename fixture produces 90->100 and 4->9 deltas of 10 and 5 rather than raw current values.",
+    "raw_delta_and_disabled_sort": "PASS: apply_errors remains the descending primary key and subname is the opt-in ascending secondary key on raw and delta frames. The zeta 90->100 / alpha 45->55 reverse-input fixture is discriminating. The no-secondary path preserves stable primary ties, and the production comparator checks OrderSecondaryEnabled before changing behavior.",
+    "registry_config_and_recording": "PASS: intermediate registry total is 30, PG14 is gated out, PG15 is gated in, maps are non-nil, caption and NotRecordable are set, Configure carries every selector result, and recording excludes subscription before version filtering with named output and no tar entry while retaining replslots.",
+    "ordinary_role_and_cleanup": "PASS: a restricted NOSUPERUSER role without pg_monitor executes and sees both fixture subscriptions on every PG15-19 primary. Fixture-name collision guards and createdA/createdB ownership flags prevent unowned drops; RESET ROLE precedes cleanup; connect=false, slot_name=NONE subscriptions drop successfully without a publisher connection or remote slot.",
+    "acceptance_reachability": "PASS for Task 02 scope: frozen SC-2 invokes the exact TestAcceptanceSubscriptionStats and TestAcceptanceSubscriptionSortFilter names and rejects SKIP evidence; both tests execute meaningful configured-screen/catalog and comparator behavior. SC-5's real record path reaches the new registry exclusion. Full SC-2 terminal navigation and complete SC-5 recovery expectations remain cross-task work as planned, not Task 02 defects.",
+    "worktree_cleanliness": "PASS: the task worktree remained clean at HEAD 1001dc5943f941aeff50b02c45cb7a5c2f36722f, review containers were removed, and no product, harness, task, status, decisions, or telemetry files were changed."
+  }
+}

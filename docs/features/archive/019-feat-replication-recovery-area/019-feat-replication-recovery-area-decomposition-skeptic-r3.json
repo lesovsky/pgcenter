@@ -1,0 +1,12 @@
+{
+  "reviewer": "dev-skeptic",
+  "status": "approved",
+  "requested_tier": "strong",
+  "selection_mode": "inherited-model",
+  "claims_checked": 12,
+  "mismatches": 0,
+  "blocking_mismatches": 0,
+  "prior_findings_resolved": 1,
+  "summary": "Checked 12 claims, found 0 mismatches; the round-2 test-package mismatch is resolved with no new factual regression",
+  "findings": []
+}

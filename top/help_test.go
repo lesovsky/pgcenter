@@ -182,3 +182,19 @@ func Test_helpTemplate_tablesEntry(t *testing.T) {
 	assert.Equal(t, descColumn(wal), descColumn(entry))
 	assert.NotContains(t, sizes, "'t' tables,")
 }
+
+func Test_helpTemplate_replicationNavigationEntry(t *testing.T) {
+	entryIdx, entry := helpEntryLine(t, "'o' replication screens switch")
+	replicationIdx, replication := helpEntryLine(t, "'r' replication,")
+	_, sizes := helpEntryLine(t, "'s' tables sizes")
+	_, general := helpEntryLine(t, "'a' activity")
+
+	assert.True(t, strings.HasPrefix(entry, "    o,O"), "entry line is %q", entry)
+	assert.Equal(t, "'o' replication screens switch, 'O' replication menu.", entry[descColumn(entry):])
+	assert.Equal(t, replicationIdx+1, entryIdx)
+	assert.Equal(t, descColumn(replication), descColumn(entry))
+	assert.Equal(t, descColumn(sizes), descColumn(entry))
+	assert.LessOrEqual(t, len(entry), 80)
+	assert.True(t, strings.HasPrefix(general, "    a,b,f "), "entry line is %q", general)
+	assert.NotContains(t, general, "'o'")
+}

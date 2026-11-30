@@ -1,0 +1,289 @@
+{
+  "reviewer": "dev-techspec-reviewer",
+  "mode": "design",
+  "status": "approved",
+  "summary": "Round 3 final review: approved. Round-1 subscription tie sorting, CI evidence structure, and Project Knowledge findings remain resolved through the opt-in secondary comparator and alpha/zeta tests, tag@digest workflow pins plus same-run host Docker job/release dependency, and explicit patterns documentation. The round-2 smoke defect is fixed: docker run --rm pgcenter:ci-smoke pgcenter --version correctly overrides the Dockerfile's CMD with an executable plus argument and matches the registered Cobra version flag. Security/skeptic controls remain covered. The final replay guard rejects exact new-19 layouts carrying PG14–18 metadata before baseline/diff/alignment/report rows, includes PG14/PG18 changing-counter rejection fixtures, and does not alter valid legacy PG14–18 or PG19 replay. All 6 US, 40 AC, and 10 SC have concrete coverage and executable acceptance planning; no blocking or non-blocking findings remain.",
+  "coverage": [
+    {
+      "requirement": "US-1",
+      "status": "covered",
+      "designOrTasks": ["Decision 1: PG19 mem_exceeded at index 14 within DiffIntvl{6,15}", "SC-1 synthetic deltas and live ordered-field checks"]
+    },
+    {
+      "requirement": "US-2",
+      "status": "covered",
+      "designOrTasks": ["Decision 1 and replslots Data Model: slotsync_skips, skip_age, skip_reason with exact sources and NULL handling", "SC-1"]
+    },
+    {
+      "requirement": "US-3",
+      "status": "covered",
+      "designOrTasks": ["Decisions 2–3: all corrected versioned counters, subid identity, and opt-in subname ASC secondary ordering for raw/delta ties", "SC-2 alpha/zeta equal-delta fixture, rename, filtering, and ordinary-role checks"]
+    },
+    {
+      "requirement": "US-4",
+      "status": "covered",
+      "designOrTasks": ["Decisions 4 and 8: ten-field no-diff recovery snapshot and real pause/resume standby", "SC-3 and SC-10"]
+    },
+    {
+      "requirement": "US-5",
+      "status": "covered",
+      "designOrTasks": ["Decision 6: exact legacy/new list, Ncols, and version/layout validation; first/boundary override; baseline/rendering reset; name-based sort re-resolution", "SC-6 old-only/new-only/bidirectional replay and invalid-version controls"]
+    },
+    {
+      "requirement": "US-6",
+      "status": "covered",
+      "designOrTasks": ["Decision 5: version-aware cycle, visible disabled menu entries, refusal without switch or pause lift", "SC-4"]
+    },
+    {
+      "requirement": "AC-1",
+      "status": "covered",
+      "designOrTasks": ["Architecture and Decision 1 preserve the PG14–18 query constant, 15 fields, and DiffIntvl{6,13}", "selector/live regression tests and valid legacy replay"]
+    },
+    {
+      "requirement": "AC-2",
+      "status": "covered",
+      "designOrTasks": ["replslots Data Model specifies exactly 19 ordered fields with new counters at 14/15 and stats_age at 18"]
+    },
+    {
+      "requirement": "AC-3",
+      "status": "covered",
+      "designOrTasks": ["DiffIntvl{6,15}, coalesced numeric counters, trailing snapshots outside diff", "synthetic physical-row and ten-counter delta tests"]
+    },
+    {
+      "requirement": "AC-4",
+      "status": "covered",
+      "designOrTasks": ["Second-truncated ss.slotsync_last_skip age, s.slotsync_skip_reason, and NULL passthrough", "query-source guards"]
+    },
+    {
+      "requirement": "AC-5",
+      "status": "covered",
+      "designOrTasks": ["OrderKey=4 DESC and recovery-aware WAL template", "TestReplicationSlotsStandby and SC-1/SC-7"]
+    },
+    {
+      "requirement": "AC-6",
+      "status": "covered",
+      "designOrTasks": ["Corrected selector matrix PG15–17=5, PG18=12, PG19=14", "PG14 registry gate and exact per-major live fields"]
+    },
+    {
+      "requirement": "AC-7",
+      "status": "covered",
+      "designOrTasks": ["Complete source mapping includes sync_seq_error_count and confl_update_deleted on PG19"]
+    },
+    {
+      "requirement": "AC-8",
+      "status": "covered",
+      "designOrTasks": ["Stable sync_table_errors display alias over sync_error_count and sync_table_error_count"]
+    },
+    {
+      "requirement": "AC-9",
+      "status": "covered",
+      "designOrTasks": ["Version-specific DiffIntvl upper bounds 3/10/12 and trailing nullable stats_age", "synthetic delta tests for every layout"]
+    },
+    {
+      "requirement": "AC-10",
+      "status": "covered",
+      "designOrTasks": ["Zero-activity rows and generic subname filtering remain covered", "Opt-in secondary subname ASC handles equal raw counts or deltas with different cumulative bases; disabled views retain existing behavior", "Alpha/zeta, unequal-delta, initial/raw, and disabled-default tests"]
+    },
+    {
+      "requirement": "AC-11",
+      "status": "covered",
+      "designOrTasks": ["UniqueKey=1 with retained-OID live rename and synthetic same-subid delta fixtures"]
+    },
+    {
+      "requirement": "AC-12",
+      "status": "covered",
+      "designOrTasks": ["Restricted-session ordinary-role query checks on every PG15–19 primary"]
+    },
+    {
+      "requirement": "AC-13",
+      "status": "covered",
+      "designOrTasks": ["Ten recovery columns in exact order, DiffIntvl{0,0}, and one privileged standby row"]
+    },
+    {
+      "requirement": "AC-14",
+      "status": "covered",
+      "designOrTasks": ["Deterministic PGresult/real render-core checks for each/all nullable fields and both booleans", "live standby catalog and pause observations", "SC-10"]
+    },
+    {
+      "requirement": "AC-15",
+      "status": "covered",
+      "designOrTasks": ["Primary and plain-role standby empty-result checks rely on PostgreSQL visibility without capability probes"]
+    },
+    {
+      "requirement": "AC-16",
+      "status": "covered",
+      "designOrTasks": ["Exact View.Msg caption, one write per hotkey/menu path, and no persistent renderer"]
+    },
+    {
+      "requirement": "AC-17",
+      "status": "covered",
+      "designOrTasks": ["Real not paused → paused → not paused sequence with initial precondition, pause-attempt ownership, advisory serialization, independent failure-safe resume, and final verification"]
+    },
+    {
+      "requirement": "AC-18",
+      "status": "covered",
+      "designOrTasks": ["replslotsNextView default and PG14/PG15–18/PG19 cycle matrix"]
+    },
+    {
+      "requirement": "AC-19",
+      "status": "covered",
+      "designOrTasks": ["Three-item menuReplication with explicit availability matrix"]
+    },
+    {
+      "requirement": "AC-20",
+      "status": "covered",
+      "designOrTasks": ["Version suffix and NOTICE refusal without viewCh send, switch, pause lift, or collector error"]
+    },
+    {
+      "requirement": "AC-21",
+      "status": "covered",
+      "designOrTasks": ["Single caption call per successful hotkey and menu branch with unit and tmux observations"]
+    },
+    {
+      "requirement": "AC-22",
+      "status": "covered",
+      "designOrTasks": ["keybindingsList verifies actual o/O handlers and hand-written help is updated to match"]
+    },
+    {
+      "requirement": "AC-23",
+      "status": "covered",
+      "designOrTasks": ["NotRecordable on both views uses the existing pre-version sorted named INFO filter without recorder changes"]
+    },
+    {
+      "requirement": "AC-24",
+      "status": "covered",
+      "designOrTasks": ["Record/tar membership and query-attempt assertions retain replslots and add no report flags"]
+    },
+    {
+      "requirement": "AC-25",
+      "status": "covered",
+      "designOrTasks": ["Legacy PG14–18 selector preservation and exact-list replay regressions keep valid old archives unchanged", "Only invalid new-19 layouts with PG14–18 metadata are rejected"]
+    },
+    {
+      "requirement": "AC-26",
+      "status": "covered",
+      "designOrTasks": ["Exact old PG19 15-name/Ncols=15 validation and override to DiffIntvl{6,13} on the first sample"]
+    },
+    {
+      "requirement": "AC-27",
+      "status": "covered",
+      "designOrTasks": ["New PG19+ exact 19-name/Ncols=19 layout with DiffIntvl{6,15} and ten-delta fixtures", "PG14/PG18 metadata with the same list is rejected before consumers"]
+    },
+    {
+      "requirement": "AC-28",
+      "status": "covered",
+      "designOrTasks": ["Column-list boundary plus legacy override resets baseline, alignment, headers, and sort in both directions", "Version/layout validation occurs before boundary state is consumed"]
+    },
+    {
+      "requirement": "AC-29",
+      "status": "covered",
+      "designOrTasks": ["Bidirectional mem_exceeded/skip_reason/stats_age sort fixtures with at least two post-boundary samples and discriminating stale-index values"]
+    },
+    {
+      "requirement": "AC-30",
+      "status": "covered",
+      "designOrTasks": ["Four new report/describe.go field descriptions with explicit delta/snapshot semantics"]
+    },
+    {
+      "requirement": "AC-31",
+      "status": "covered",
+      "designOrTasks": ["Dedicated loopback-only PG19 standby at 22919, unchanged primary map, explicit loopback basebackup source, and bounded fail-closed readiness"]
+    },
+    {
+      "requirement": "AC-32",
+      "status": "covered",
+      "designOrTasks": ["Reserved per-run standby physical slot with collision refusal and current-test creation ownership", "recovery-t replslots execution/scan and owned drop cleanup"]
+    },
+    {
+      "requirement": "AC-33",
+      "status": "covered",
+      "designOrTasks": ["Recovery-t execution/scan of OverviewReplicationLag and OverviewReplicationSlots with empty aggregates allowed"]
+    },
+    {
+      "requirement": "AC-34",
+      "status": "covered",
+      "designOrTasks": ["Four exact top-level test names, verbatim separate verbose race-enabled CI step, and saved RUN/PASS/no-SKIP evidence before debt closure"]
+    },
+    {
+      "requirement": "AC-35",
+      "status": "covered",
+      "designOrTasks": ["Stable Dockerfile migration and maintainer-confirmed 0.0.12 publication", "Both workflow test containers use identical 0.0.12@sha256:<maintainer-approved-digest> references with registry/apt/source evidence"]
+    },
+    {
+      "requirement": "AC-36",
+      "status": "covered",
+      "designOrTasks": ["Digest-pinned test jobs, full quality/E2E/targeted gates, same-run host Docker job, and release dependency", "Corrected smoke command docker run --rm pgcenter:ci-smoke pgcenter --version matches Dockerfile CMD-only semantics and the Cobra version flag"]
+    },
+    {
+      "requirement": "AC-37",
+      "status": "covered",
+      "designOrTasks": ["Built-in help, describe, feature catalog, release notes, roadmap, decisions, development documentation, and Project Knowledge architecture/project/patterns/deployment updates", "SC-9 documentation review"]
+    },
+    {
+      "requirement": "AC-38",
+      "status": "covered",
+      "designOrTasks": ["Roadmap GA language and deployment/project documentation must use the evidenced tag@digest image and loopback-only 22919 standby"]
+    },
+    {
+      "requirement": "AC-39",
+      "status": "covered",
+      "designOrTasks": ["Debt 029/035 scope extensions only; shared sanitizer and alignment code remain untouched"]
+    },
+    {
+      "requirement": "AC-40",
+      "status": "covered",
+      "designOrTasks": ["Acceptance and documentation explicitly exclude induced nonzero events and promotion from claimed coverage"]
+    },
+    {
+      "requirement": "SC-1",
+      "status": "covered",
+      "designOrTasks": ["Acceptance Design SC-1 has real fixtures, two samples, standby retained WAL, and pg19_replslots_extensions_missing base checkpoint"]
+    },
+    {
+      "requirement": "SC-2",
+      "status": "covered",
+      "designOrTasks": ["Acceptance Design SC-2 covers layouts, rows, rename, filtering, privileges, slot_name=NONE cleanup, and subscription_screen_unavailable", "Unequal cumulative bases/equal deltas and alpha-before-zeta are explicit observables"]
+    },
+    {
+      "requirement": "SC-3",
+      "status": "covered",
+      "designOrTasks": ["Acceptance Design SC-3 covers primary/standby/roles, pause terminal states, owned cleanup, and recovery_screen_and_standby_unavailable"]
+    },
+    {
+      "requirement": "SC-4",
+      "status": "covered",
+      "designOrTasks": ["Acceptance Design SC-4 covers deterministic tmux, both entry paths, disabled pause preservation, captions, help, and version_aware_replication_menu_unavailable"]
+    },
+    {
+      "requirement": "SC-5",
+      "status": "covered",
+      "designOrTasks": ["Acceptance Design SC-5 covers both versions, named INFO, unsupported/query-attempt observations, tar entries, and new_live_only_exclusions_missing"]
+    },
+    {
+      "requirement": "SC-6",
+      "status": "covered",
+      "designOrTasks": ["Acceptance Design SC-6 covers all valid archive classes, requested sorts, two samples per layout, and pg19_new_layout_and_requested_new_sort_missing", "Invalid dimensions/lists and PG14/PG18 new-19 fixtures with changing indices 14/15 must fail before baseline/diff/alignment/report rows without panic or hang; existing doReport draining supports the no-hang path"]
+    },
+    {
+      "requirement": "SC-7",
+      "status": "covered",
+      "designOrTasks": ["Acceptance Design SC-7 covers GA image, valid loopback standby, exact named CI evidence, owned/serialized cleanup, and standby_fixture_and_named_tests_missing"]
+    },
+    {
+      "requirement": "SC-8",
+      "status": "covered",
+      "designOrTasks": ["Publication, digest pins, stable-package evidence, full CI, host Docker job, and release dependency are explicit", "The corrected explicit pgcenter --version invocation provides an executable same-run smoke observation"]
+    },
+    {
+      "requirement": "SC-9",
+      "status": "covered",
+      "designOrTasks": ["Acceptance Design SC-9 reviews final documentation/debt evidence, including Project Knowledge patterns, and uses feature_documentation_missing"]
+    },
+    {
+      "requirement": "SC-10",
+      "status": "covered",
+      "designOrTasks": ["Acceptance Design SC-10 uses deterministic recovery rows, the real render core, both booleans, and recovery_fixture_renderer_unavailable"]
+    }
+  ],
+  "findings": []
+}

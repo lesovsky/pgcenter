@@ -1,0 +1,2 @@
+record assertion failed: existing replslots report flag missing
+ACC_RESULT origin=expectation checkpoint=record_contract_pg14_violation

@@ -1,0 +1,28 @@
+replslots_fixture=valid kind=old ticks=2 members=6 invalid=-
+replslots_fixture=valid kind=old ticks=2 members=6 invalid=-
+replslots_fixture=valid kind=old ticks=2 members=6 invalid=-
+replslots_fixture=valid kind=old ticks=2 members=6 invalid=-
+replslots_fixture=valid kind=new ticks=2 members=6 invalid=-
+replslots_fixture=valid kind=new ticks=2 members=6 invalid=-
+replslots_fixture=valid kind=mixed ticks=4 members=12 invalid=-
+replslots_fixture=valid kind=mixed ticks=4 members=12 invalid=-
+replslots_fixture=valid kind=mixed ticks=4 members=12 invalid=-
+replslots_fixture=valid kind=mixed ticks=4 members=12 invalid=-
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=near-miss-name
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=near-miss-name
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=near-miss-order
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=near-miss-order
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=ncols-inflated
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=ncols-inflated
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=ncols-understated
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=ncols-understated
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=pg14-new
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=pg14-new
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=pg18-new
+replslots_fixture=valid kind=invalid ticks=2 members=6 invalid=pg18-new
+replay=pass same=old deltas=8 order=verified widths=verified
+ACC_OBSERVATION name=old-14 sha256=83baaf55bb638333e2b0a585931bb3d2c5ea6b9715f6cbc0f9b964615fb1e947
+replay=pass same=old deltas=8 order=verified widths=verified
+ACC_OBSERVATION name=old-19 sha256=faef48f988d2c8dba26442e7ce6141807c2fbb8d08cd30bcf5c160b9ade3045e
+describe=pass feature=False four_new_fields=False
+ACC_RESULT origin=feature_missing checkpoint=pg19_new_layout_and_requested_new_sort_missing

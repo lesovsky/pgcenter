@@ -1381,3 +1381,63 @@ opaque and false); add public counters for every exclusion category (rejected as
 **Consequences:** `NotRecordable` and its filtering branch remain live production behavior rather than
 a synthetic-only compatibility remnant. Future deliberate live-only views inherit the same truthful,
 deterministic exclusion message; record/report support for this screen remains a separate 0.13.0 item.
+
+---
+
+## [019-feat-replication-recovery-area] Secondary row ordering is an opt-in view contract
+
+**Date:** 2026-11-30
+**Feature:** 019-feat-replication-recovery-area
+**Status:** Accepted
+
+**Context:** Subscription rows must order equal `apply_errors` values by `subname` ascending in both
+raw initial frames and per-interval deltas. SQL ordering alone cannot guarantee that invariant: rows
+with equal deltas can have different cumulative bases and arrive in an order that does not match the
+required tie-break.
+
+**Decision:** Add `OrderSecondaryEnabled`, `OrderSecondaryKey`, and `OrderSecondaryDesc` to the
+internal view/sort contract. Apply the secondary comparator only after primary values compare equal,
+with stable input order as the final fallback. Only `subscription` enables it, selecting `subname` at
+index 0 ascending; every other view retains its previous single-key behavior.
+
+**Rationale:** An explicit per-view contract handles raw and delta frames without a view-name special
+case in the collector and without changing ordering across unrelated screens.
+
+**Alternatives considered:** SQL-only ordering (rejected — equal deltas with different cumulative
+bases bypass it); secondary sorting for every view (rejected — unrelated ordering changes); keying by
+`subname` instead of `subid` (rejected — rename breaks row identity).
+
+**Consequences:** Existing screens are unchanged by default. A future screen needing deterministic
+ties must opt in explicitly and test both raw and delta frames with unequal cumulative bases.
+
+---
+
+## [019-feat-replication-recovery-area] The shared GA test image uses a loopback-only PG 19 standby
+
+**Date:** 2026-11-30
+**Feature:** 019-feat-replication-recovery-area
+**Status:** Accepted
+
+**Context:** The shared PostgreSQL 14–19 fixture previously had no real standby, leaving recovery-aware
+WAL paths verified only by substitution. The mandatory image rebuild also had to move PG 19 from its
+former beta package channel to stable packages after GA.
+
+**Decision:** Publish and digest-pin `lesovsky/pgcenter-testing:0.0.12` with stable PG 19 packages,
+unchanged primary endpoints 21914–21919, and a separate PG 19 standby at container
+`127.0.0.1:22919`. Keep its listener/HBA loopback-only, require recovery plus non-NULL received WAL,
+and run the four named standby tests without skips in both workflows. Acceptance Go/PostgreSQL clients
+execute inside the fixture network namespace; host-side record/report/tmux paths remain host-side.
+
+**Rationale:** A real standby closes the shared verification gaps [006]/[010], while stable packages
+close [017]. Host loopback and container loopback are different network namespaces, so ordinary port
+publishing cannot reach this listener. Host networking on a non-isolated host would also expose the
+pre-existing wildcard/trust primary fixtures.
+
+**Alternatives considered:** Substitution-only tests (rejected — not live standby evidence); host port
+publishing (rejected — wrong network namespace); host networking (rejected — unsafe fixture exposure);
+six primary/standby pairs (rejected — unnecessary fixture expansion).
+
+**Consequences:** All future fixture users inherit the stable GA image and an additional isolated
+standby. The exact published digest is
+`sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2`; full CI and Docker
+smoke evidence is preserved in CI run 46253331370 and the archived feature artifacts.

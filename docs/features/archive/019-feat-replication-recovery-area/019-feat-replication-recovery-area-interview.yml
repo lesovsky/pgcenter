@@ -1,0 +1,66 @@
+# Resumable adaptive interview journal. Update after each Q&A batch.
+
+meta:
+  feature_name: "Replication and recovery area — one pass"
+  feature_base: "/home/lesovsky/Git/github.com/lesovsky/pgcenter/docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area"
+  work_type: "feature"
+  size: "L"
+  interface: "TUI, CLI (existing report -L)"
+  status: "completed"
+  started: "2026-11-28"
+  last_updated: "2026-11-28"
+
+# Empty notes mean the topic is not covered. Optional topics apply when relevant.
+topics:
+  feature_description: {required: true, notes: "One area pass: PG19 replslots additions, subscription on PG15+, recovery on PG19, version-aware o/O navigation, one PG19 standby and GA test image."}
+  user_problem: {required: true, notes: "DBA currently leaves pgcenter for psql to diagnose logical-decoding memory pressure, slot-sync skips, subscription apply errors/conflicts and standby recovery state."}
+  target_users: {required: false, notes: "Practicing PostgreSQL DBA troubleshooting primary, standby and logical-replication incidents."}
+  success_criteria: {required: true, notes: "Batch 3 confirmed strict done gate: incident questions answered in TUI; old/new/mixed replslots replay safe; PG14-18 navigation preserved; new GA image published; required standby tests observed PASS; debt 006/010 closed with evidence."}
+  constraints: {required: true, notes: "Active PG14-19; three subscription layouts; recovery at most one row and hidden without pg_read_all_stats; replslots recorded compatibility is mandatory; new screens NotRecordable."}
+  testing_strategy: {required: true, notes: "PG14-19 primary matrix plus one real PG19 standby. Recovery pause/resume is real. Nonzero subscription conflicts/errors, mem_exceeded and slotsync events are excluded. Required tests must be observed PASS, not SKIP."}
+  user_stories: {required: true, notes: "Draft stories: ongoing decoding memory pressure; slot-sync skip attribution; current subscription errors/conflicts; recovery replay/pause state; safe replslots postmortem."}
+  acceptance_criteria: {required: true, notes: "Draft has AC-1 through AC-40 and SC-1 through SC-10. Review round 1 added stats_age re-resolution/order checks, exact verbose standby test names and CI evidence, maintainer publication artifacts, two-subscription sort/filter coverage, PG14 recording exclusion, corrected SC mappings and deterministic recovery NULL/boolean rendering."}
+  edge_cases: {required: true, notes: "Physical slots zero-fill diffed counters; nullable ages/reasons blank; primary/unprivileged recovery empty with hint; subscription rename keeps subid identity; counter reset behavior unchanged."}
+  error_scenarios: {required: true, notes: "No special query-error recovery beyond existing table error path. Empty recovery is not an SQL error. Disabled menu items refuse without switching or unsupported-version error."}
+  verification_strategy: {required: true, notes: "Unit/integration/replay tests, real standby checks, deterministic tmux TUI checks and full quality gate in newly published GA-based image. Nonzero optional event depth rejected."}
+  interface: {required: true, notes: "Batch 2 confirmed names subscription/recovery; short pgcenter column names; all subscription rows; subname first and subid identity; apply_errors DESC default. Full version-aware o cycle and O visible-disabled menu. Recovery empty on primary/unprivileged with persistent visibility hint. Exact proposed layouts recorded in conversation for spec."}
+  risks: {required: true, notes: "Old-only PG19 replslots archive can reach unsafe diff indexing without legacy handling. Nullable fields inside DiffIntvl abort samples. Green skips can fake fixture coverage. Shared unsanitized renderer and width-freezing debts remain out of scope."}
+  technical_decisions: {required: false, notes: "Batch 1: diff both new replslot counters with explicit legacy replay; expose all subscription counters as deltas; derive second-precision ages; one PG19 standby plus stable PG19 packages."}
+  integration_points: {required: true, notes: "query selectors, view registry/configure, o/O/help, record exclusions, report -L/describe/replay, testing helper and prepare script, Dockerfile, both CI workflows and deployment knowledge."}
+  dependencies: {required: false, notes: "No new Go dependency. Requires newly published pgcenter-testing image before CI can prove standby coverage."}
+  data_requirements: {required: false, notes: "PostgreSQL catalogs only; connect=false subscription rows for baseline, physical standby slot and received WAL, real recovery pause/resume."}
+  migration_needs: {required: false, notes: "No database migration or archive-format migration. Legacy replslots layout remains recognized during replay."}
+
+qa_log:
+  - batch: 1
+    asked: "Replslot counter semantics and replay strategy; subscription completeness/delta semantics; timestamp presentation; standby/event depth and GA image scope."
+    decided: "Selected per-interval deltas for both new replslot counters with explicit legacy replay; all subscription counters as deltas with apply errors DESC default; second-precision ages; one PG19 standby with real pause/resume, nonzero subscription/mem_exceeded/slotsync events excluded, and PG19 stable apt migration. Rejected cumulative counters, reduced subscription scope, raw/duplicated timestamps, six standby pairs and broader live-event acceptance."
+  - batch: 2
+    asked: "Navigation matrix; primary/unprivileged recovery UX; zero versus nonzero subscription row filtering; short versus catalog-exact column names."
+    decided: "Confirmed full version-aware o cycle and O menu; empty recovery with visibility hint; all subscriptions including zero-delta rows; short stable pgcenter names including sync_table_errors across versions and conflict names without confl_. Rejected recovery-only-menu navigation, version-blind cycle, dynamic capability gating, silent empty recovery, nonzero-only rows and catalog-exact headers."
+  - batch: 3
+    asked: "Definition of success and whether published GA image plus non-skipped standby tests are mandatory completion gates."
+    decided: "Confirmed strict gate. Completion requires all five incident outcomes, full replay matrix, published GA-based image, observed PASS for standby tests and evidence-backed closure of debt 006/010. Rejected accepting implementation with infrastructure and verification deferred."
+  - batch: 4
+    asked: "Code check found View.Msg is a two-second entry message, not persistent text; choose static entry caption versus new persistent empty-state renderer."
+    decided: "Chose existing static View.Msg behavior at every recovery entry, following archiver and pg_stat_io. No new empty-state renderer. Persistent-hint wording narrowed explicitly."
+  - batch: 5
+    asked: "Independent review round 1 returned changes_required: stats_age mixed-replay gap, unexecutable non-SKIP evidence and unowned image publication; also asked who publishes the image and supplies tag/digest."
+    decided: "Maintainer (user) owns publication of lesovsky/pgcenter-testing:0.0.12 after separate confirmation and supplies registry tag/digest. Agent prepares and verifies but never pushes before confirmation. Spec fixes all review findings: stats_age both-direction ordering, four exact verbose test names with CI run/log evidence, publication artifacts, two subscriptions and filter/sort, PG14 record exclusion, corrected SC mappings, deterministic recovery render. Internal identifiers moved out of observable AC into implementation notes."
+  - batch: 6
+    asked: "User challenged whether US-5 accidentally requires the 0.13 record/report retrofit. Verified current replslots record/report -L support and explained the distinct legacy-PG19 compatibility work. Then requested final approval."
+    decided: "US-5 wording clarified to name existing report -L explicitly; no behavioral change and no new record/report scope for subscription/recovery. Independent review round 2 verdict approved with zero findings. User explicitly approved the specification on 2026-11-28."
+# - batch: 1
+#   asked: "Decisions requested from the user"
+#   decided: "Decisions, rationale, and rejected alternatives"
+
+notes: |
+  Research completed 2026-11-28; see 019-feat-replication-recovery-area-code-research.md.
+  Verified catalog corrections: subscription needs PG15/16, PG17/18 and PG19 layouts;
+  PG19 field is confl_update_deleted, not update_deleted. pg_stat_recovery is at most
+  one row and returns no rows on a primary or without pg_read_all_stats, without error.
+  Existing replslots is recordable. Widening its diff interval requires explicit handling
+  of old-only pre-feature PG19 archives; the 018 mixed-layout boundary alone is insufficient.
+  One PG19 standby is the minimal fixture and can close debt 006/010 only through actual
+  non-skipped tests of replslots and both overview templates. PG19 GA was 2026-11-19;
+  the mandatory test-image rebuild should also move PG19 from beta to stable packages.

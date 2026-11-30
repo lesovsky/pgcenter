@@ -1,0 +1,149 @@
+{
+  "reviewer": "dev-code-reviewer",
+  "mode": "task",
+  "round": 3,
+  "status": "approved",
+  "verdict": "approved",
+  "summary": "Task 07's committed workflow delta and current uncommitted CI evidence satisfy AC-34, AC-35, and AC-36 with no substantive findings. Live read-only GitHub API metadata confirms Default run 46253331370 completed successfully at the exact reviewed full head SHA 81310f3d7aed862d9fda0f194e7fc6a8158a90e9, with successful test and docker-smoke jobs and every required step green. The exact approved 0.0.12 digest was pulled by that run. The frozen full-ci, strict gotest, pins, release, registry, and apt validators all pass. The saved full log is exactly the raw log with job/step prefixes removed and deterministic credential sanitization applied; the feature-local CI summary is byte-identical to its source, and the standby excerpt contains the exact targeted top-level RUN/PASS/package-success lines. All four tests ran and passed once with no SKIP. The same run built the production image and printed a version identifying 81310f3. Feature-local JSON and companions match their sources and contain no pending/null CI placeholders. The former external CI gate is now satisfied by real evidence.",
+  "selection": {
+    "model": "inherited-model",
+    "selection_mode": "inherited-model",
+    "requested_reviewer_tier": "strong",
+    "requested_tier": "strong",
+    "routing_claim": "none",
+    "dynamic_routing_claim": false
+  },
+  "reviewed_range": {
+    "task_start": "9918026118893a5234e1053d6e1a7918ad3106b1",
+    "base": "9918026118893a5234e1053d6e1a7918ad3106b1",
+    "committed_head": "81310f3d7aed862d9fda0f194e7fc6a8158a90e9",
+    "head": "81310f3d7aed862d9fda0f194e7fc6a8158a90e9",
+    "committed_range": "9918026118893a5234e1053d6e1a7918ad3106b1..81310f3d7aed862d9fda0f194e7fc6a8158a90e9",
+    "evidence_range": "81310f3d7aed862d9fda0f194e7fc6a8158a90e9...uncommitted-working-tree",
+    "project_root": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "worktree": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "committed_workflow_files": [
+      ".github/workflows/default.yml",
+      ".github/workflows/release.yml"
+    ],
+    "committed_publication_evidence_files": [
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-registry-evidence.txt",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-apt-evidence.txt"
+    ],
+    "uncommitted_ci_evidence_files": [
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-ci-summary.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-standby-tests.log"
+    ],
+    "source_evidence_directory": "/tmp/pgcenter-019-evidence.uscuXF",
+    "ci_run": {
+      "id": 46253331370,
+      "url": "https://github.com/lesovsky/pgcenter/actions/runs/46253331370",
+      "head_sha": "81310f3d7aed862d9fda0f194e7fc6a8158a90e9",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  },
+  "finding_counts": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0,
+    "total": 0
+  },
+  "blocking_themes": [],
+  "findings": [],
+  "coverage": {
+    "task": "019 Task 07 final round-3 review of committed workflows plus uncommitted CI evidence",
+    "requirements": [
+      "AC-34 SATISFIED: exact separate verbose race step and four explicit non-skipped CI PASS results",
+      "AC-35 SATISFIED: maintainer-publication/registry digest and stable apt evidence match both workflow pins",
+      "AC-36 SATISFIED: full quality/E2E and same-run host Docker gate green on the exact reviewed commit/digest; release needs both jobs"
+    ],
+    "technical_contracts": [
+      "Tech-spec Decision 9",
+      "SC-7 named standby CI evidence and exact image binding",
+      "SC-8 stable publication/apt evidence, full quality/E2E/Docker gate, and release dependency",
+      "Project Knowledge deployment.md release ordering",
+      "Project Knowledge patterns.md named-test/no-skip and honest-evidence guidance"
+    ],
+    "run_identity_and_live_api": "PASS. A fresh read-only `gh run view 46253331370` query returned workflow Default, event push, branch feature/019-feat-replication-recovery-area, full head SHA 81310f3d7aed862d9fda0f194e7fc6a8158a90e9, status completed, conclusion success, and canonical URL https://github.com/lesovsky/pgcenter/actions/runs/46253331370. Programmatic comparison found the saved ci-run.json URL, SHA, branch, status, conclusion, and complete jobs/steps metadata identical to the live response. The run head equals the reviewed committed workflow HEAD and current repository HEAD.",
+    "required_jobs_and_steps": "PASS. Live API job conclusions are test=success and docker-smoke=success. Required test-job steps Run lint, Run vulnerability check, Run test, Build, Install, Run E2E tests, and Run targeted standby tests are all successful; required docker-smoke steps Build Docker image and Run Docker smoke test are successful. The local summaries' eight required step outcomes exactly match their API counterparts rather than relying only on the umbrella run conclusion.",
+    "full_quality_and_e2e": "PASS. Frozen full-ci reports `full_ci=pass quality/e2e/targeted/docker=true digest_bound=true`. The log shows `make lint` with golangci-lint 0 issues and gosec, `govulncheck ./...` with no reachable vulnerabilities, race-enabled `go test -race -p 1 -timeout 300s ... ./...`, all packages successful with 74.2% total coverage, `make build`, `make install`, and `./testing/e2e.sh` across endpoints 21914 through 21919. API success and log evidence agree.",
+    "ac34_named_standby_tests": "PASS. Frozen strict gotest validation of the exact feature-local standby-tests.log reports `go_test_evidence=pass` for TestStandbyFixtureReady, TestPgStatRecoveryStandby, TestReplicationSlotsStandby, and TestOverviewReplicationStandby. Each has exactly one top-level `=== RUN` and `--- PASS`, zero top-level SKIP, and the package ends `ok github.com/lesovsky/pgcenter/internal/query 7.219s`. The excerpt's nine lines are exact source lines from the targeted section of ci-full.log. Indented child FAIL lines in the full log are explicitly logged supervised watchdog/expected-failure/collision controls; each parent subsequently PASSes and the package succeeds, so these deliberate negative controls are not hidden top-level CI failures.",
+    "exact_targeted_command": "PASS. Both committed workflows retain the byte-exact anchored command `go test -race -v ./internal/query -run '^(TestStandbyFixtureReady|TestPgStatRecoveryStandby|TestReplicationSlotsStandby|TestOverviewReplicationStandby)$' -count=1`. The same command appears in run 46253331370's targeted step immediately before the four named results.",
+    "ac35_registry_digest": "PASS. Frozen registry validation reports `registry_evidence=pass published_digest=true`. Raw registry-inspect.json metadata identifies docker.io/lesovsky/pgcenter-testing:0.0.12 and Descriptor.digest sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2; digest.txt and the saved registry companion agree. Both workflows and CI summaries use that exact tag@digest. The actual test-job initialization log executes docker pull and docker create with the identical reference, binding CI to the approved artifact rather than a mutable tag.",
+    "ac35_stable_apt": "PASS. Frozen apt validation reports `apt_evidence=pass postgresql19=stable beta_source=false`. The minimized companion consists of exact lines from raw apt.txt: stable jammy-pgdg main source, literal postgresql-19 package header, Installed and Candidate 19.0-2.pgdg22.04+1, and beta_source_absent=true. These values agree with the feature-local JSON summary.",
+    "ac36_same_run_docker_smoke": "PASS. The docker-smoke job in run 46253331370 checks out 81310f3d7aed862d9fda0f194e7fc6a8158a90e9, executes exact `docker build --tag pgcenter:ci-smoke .`, completes the production image build, and executes exact `docker run --rm pgcenter:ci-smoke pgcenter --version`. Its output is `pgcenter  81310f3-feature/019-feat-replication-recovery-area`, and the API marks both steps and the job successful. This is same-run remote evidence, not a local smoke substitute.",
+    "workflow_and_release_contract": "PASS. Frozen classify identifies feature mode with the approved digest; pins reports exact 0.0.12 pins and targeted steps; release reports `release_dependencies=pass needs=test,docker-smoke`. The committed task-start-to-81310f3 workflow diff remains limited to image pins, targeted steps, host docker-smoke jobs, and release needs. Existing quality/build/install/E2E sequencing is unchanged. Current workflow files remain identical to the committed versions.",
+    "evidence_fidelity": "PASS. All 1,468 raw ci-full.raw lines become ci-full.normalized.raw solely by removing the leading job and step tab-separated fields. Applying the frozen sanitizer to that normalized text reproduces ci-full.log exactly. The only content changes are deterministic redactions of already masked token/authorization fields; line count is preserved. Feature-local task-07-ci-summary.json is byte-for-byte identical to /tmp source ci-summary.json. The feature-local standby log is exactly extracted from the targeted section, and registry/apt companions match their raw source facts.",
+    "evidence_honesty_and_pending_state": "PASS. Infrastructure JSON now records ci.status success, numeric run_id 46253331370, canonical run_url, exact full head_sha, exact image, matching successful jobs/steps, and one run/one pass/zero skips for each required test. All of these values match the live API, source summary, and strict named-test observations. No pending status or null run_url remains in the current Task 07 CI evidence. Pending language in historical round-1/round-2 reports remains an accurate record of those earlier reviews and is not current evidence.",
+    "sanitization": "PASS. Frozen sanitize.py check accepts the full normalized log, CI summary, updated infrastructure JSON, standby excerpt, registry companion, and apt companion with no diagnostics. No credentials were exposed by the review or written to the report.",
+    "acceptance_boundary": "The former pending remote-CI blocker is CLOSED by run 46253331370 and its verified same-run evidence. No code-review blocker remains for AC-34 through AC-36. This report does not itself edit task status, decisions, debt registers, or other finalization artifacts."
+  },
+  "verification": {
+    "commands": [
+      {
+        "command": "git status --short && git rev-parse HEAD && git show --stat --oneline 81310f3d7aed862d9fda0f194e7fc6a8158a90e9 && git diff --name-status 9918026118893a5234e1053d6e1a7918ad3106b1..81310f3d7aed862d9fda0f194e7fc6a8158a90e9 && git diff 81310f3d7aed862d9fda0f194e7fc6a8158a90e9",
+        "result": "PASS; COMMITTED AND UNCOMMITTED DELTAS IDENTIFIED",
+        "verified": true,
+        "evidence": "HEAD is 81310f3d7aed862d9fda0f194e7fc6a8158a90e9. The committed range contains the approved workflow and publication-evidence delta. Current uncommitted changes are limited to the infrastructure JSON update and new CI summary/standby excerpt before this report. Current default.yml blob hash bfcd14d5bda5625a1d087d06dd8052ed399332c6 equals the committed blob; no workflow file is modified in the worktree."
+      },
+      {
+        "command": "gh run view 46253331370 --repo lesovsky/pgcenter --json databaseId,url,headSha,headBranch,event,status,conclusion,workflowName,createdAt,updatedAt,jobs",
+        "result": "PASS; LIVE REMOTE METADATA CONFIRMED READ-ONLY",
+        "verified": true,
+        "evidence": "Returned run URL https://github.com/lesovsky/pgcenter/actions/runs/46253331370, headSha 81310f3d7aed862d9fda0f194e7fc6a8158a90e9, status completed, conclusion success, workflow Default, and successful test/docker-smoke jobs. Every required step conclusion is success. A second programmatic read-only query exactly matched saved ci-run.json fields and jobs metadata."
+      },
+      {
+        "command": "python3 docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py full-ci --log /tmp/pgcenter-019-evidence.uscuXF/ci-full.log --summary docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-ci-summary.json --url https://github.com/lesovsky/pgcenter/actions/runs/46253331370 --digest sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Output: `full_ci=pass quality/e2e/targeted/docker=true digest_bound=true`."
+      },
+      {
+        "command": "python3 docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/gotest.py require --log docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-standby-tests.log --status 0 --test TestStandbyFixtureReady --test TestPgStatRecoveryStandby --test TestReplicationSlotsStandby --test TestOverviewReplicationStandby",
+        "result": "PASS; EXACTLY FOUR NON-SKIPPED TOP-LEVEL TESTS",
+        "verified": true,
+        "evidence": "Output: `go_test_evidence=pass tests=TestStandbyFixtureReady,TestPgStatRecoveryStandby,TestReplicationSlotsStandby,TestOverviewReplicationStandby`. Each named count in infrastructure JSON is runs=1, passes=1, skips=0."
+      },
+      {
+        "command": "Frozen infrastructure.py classify, pins, release, registry, and apt subcommands against the current repository and exact saved companions",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Outputs: `feature sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2`; `workflow_pins=pass tag=0.0.12 targeted_step=exact`; `release_dependencies=pass needs=test,docker-smoke`; `registry_evidence=pass published_digest=true`; `apt_evidence=pass postgresql19=stable beta_source=false`."
+      },
+      {
+        "command": "Read-only Python source-fidelity comparison of ci-full.raw -> ci-full.normalized.raw -> ci-full.log, source/local CI summary, targeted-log extraction, live/saved API metadata, and JSON summary fields",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Final assertions printed: `full_log_fidelity=pass raw_job_step_prefixes_only=true sanitizer_output_exact=true`; `ci_summary_copy=byte_exact`; `standby_excerpt=exact_source_lines targeted_section_only=true package_success=true`; `live_api_matches_saved_metadata=true head_sha=exact jobs=success`; `feature_summary_fidelity=pass required_api_steps=success named_counts=exact pending_absent=true`. The comparison used all 1,468 lines and exact byte/text equality, not token sampling."
+      },
+      {
+        "command": "Read-only registry-inspect/digest/companion and apt raw/companion comparison",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "Outputs: `registry_source_fidelity=pass descriptor_and_saved_digest=exact` and `apt_companion=exact_minimized_source_lines=true`. Descriptor.digest equals digest.txt and the workflow/summary digest; apt companion lines are an exact minimized subset of apt.txt."
+      },
+      {
+        "command": "Frozen sanitize.py check on ci-full.log and all five feature-local Task 07 evidence files",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "All six checks exited 0 without diagnostics. Direct sanitizer reproduction also proved ci-full.log is exactly the sanitized normalized source."
+      },
+      {
+        "command": "Targeted Read/Grep inspection of image initialization, quality/test/E2E output, four-test section, and Docker build/smoke section in ci-full.log",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "The run pulled and created the exact approved digest; quality and race suite passed; four parent tests passed with package ok; production Docker smoke printed `pgcenter  81310f3-feature/019-feat-replication-recovery-area`. No named standby SKIP exists. Indented expected child failures are surrounded by explicit supervised-control PASS messages and successful parent/package results."
+      },
+      {
+        "command": "git diff --check 9918026118893a5234e1053d6e1a7918ad3106b1 && git status --short",
+        "result": "PASS",
+        "verified": true,
+        "evidence": "No whitespace errors. Before this report, status contained only the supplied infrastructure JSON modification and two new CI evidence files. A Python import-cache directory created during in-memory sanitizer fidelity checking was immediately removed; no scratch artifact remains."
+      }
+    ],
+    "workspace_safety": "No product, harness, workflow, supplied evidence, task, status, decisions, or telemetry file was edited. No commit, push, Docker operation, or remote mutation occurred. GitHub access was limited to read-only gh run view queries. Temporary Python bytecode created by the review was removed, and the final working tree contains only the supplied CI evidence updates plus this requested round-3 report."
+  }
+}

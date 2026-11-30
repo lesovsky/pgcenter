@@ -1,0 +1,17 @@
+{
+  "Values": [
+    [{"String":"Recovery","Valid":true},{"String":"not paused","Valid":true},{"String":"false","Valid":true},{"String":"0/100","Valid":true},{"String":"0/200","Valid":true},{"String":"1","Valid":true},{"String":"0/300","Valid":true},{"String":"1","Valid":true},{"String":"00:00:10","Valid":true},{"String":"00:00:20","Valid":true}],
+    [{"String":"Recovery","Valid":true},{"String":"pause requested","Valid":true},{"String":"true","Valid":true},{"String":"","Valid":false},{"String":"0/200","Valid":true},{"String":"1","Valid":true},{"String":"0/300","Valid":true},{"String":"1","Valid":true},{"String":"00:00:10","Valid":true},{"String":"00:00:20","Valid":true}],
+    [{"String":"Recovery","Valid":true},{"String":"paused","Valid":true},{"String":"false","Valid":true},{"String":"0/100","Valid":true},{"String":"","Valid":false},{"String":"1","Valid":true},{"String":"0/300","Valid":true},{"String":"1","Valid":true},{"String":"00:00:10","Valid":true},{"String":"00:00:20","Valid":true}],
+    [{"String":"Recovery","Valid":true},{"String":"not paused","Valid":true},{"String":"true","Valid":true},{"String":"0/100","Valid":true},{"String":"0/200","Valid":true},{"String":"","Valid":false},{"String":"0/300","Valid":true},{"String":"1","Valid":true},{"String":"00:00:10","Valid":true},{"String":"00:00:20","Valid":true}],
+    [{"String":"Recovery","Valid":true},{"String":"pause requested","Valid":true},{"String":"false","Valid":true},{"String":"0/100","Valid":true},{"String":"0/200","Valid":true},{"String":"1","Valid":true},{"String":"","Valid":false},{"String":"1","Valid":true},{"String":"00:00:10","Valid":true},{"String":"00:00:20","Valid":true}],
+    [{"String":"Recovery","Valid":true},{"String":"paused","Valid":true},{"String":"true","Valid":true},{"String":"0/100","Valid":true},{"String":"0/200","Valid":true},{"String":"1","Valid":true},{"String":"0/300","Valid":true},{"String":"","Valid":false},{"String":"00:00:10","Valid":true},{"String":"00:00:20","Valid":true}],
+    [{"String":"Recovery","Valid":true},{"String":"not paused","Valid":true},{"String":"false","Valid":true},{"String":"0/100","Valid":true},{"String":"0/200","Valid":true},{"String":"1","Valid":true},{"String":"0/300","Valid":true},{"String":"1","Valid":true},{"String":"","Valid":false},{"String":"00:00:20","Valid":true}],
+    [{"String":"Recovery","Valid":true},{"String":"pause requested","Valid":true},{"String":"true","Valid":true},{"String":"0/100","Valid":true},{"String":"0/200","Valid":true},{"String":"1","Valid":true},{"String":"0/300","Valid":true},{"String":"1","Valid":true},{"String":"00:00:10","Valid":true},{"String":"","Valid":false}],
+    [{"String":"Recovery","Valid":true},{"String":"paused","Valid":true},{"String":"false","Valid":true},{"String":"","Valid":false},{"String":"","Valid":false},{"String":"","Valid":false},{"String":"","Valid":false},{"String":"","Valid":false},{"String":"","Valid":false},{"String":"","Valid":false}]
+  ],
+  "Cols": ["source","pause_state","promote_triggered","replayed_read","replayed_end","replayed_tli","replay_end","replay_end_tli","last_xact_age","chunk_age"],
+  "Ncols": 10,
+  "Nrows": 9,
+  "Valid": true
+}

@@ -84,20 +84,21 @@ Used by spec-writer to understand existing functionality and avoid duplication o
 
 ### [005-feat-replication-slots] Replication Slots Screen
 
-**What it does:** Adds a new multi-row TUI screen (`replslots`, hotkey `o`) showing one row per replication slot — physical and logical — from a hybrid `pg_replication_slots` + `pg_stat_replication_slots` query. Lets a DBA find which slot is retaining WAL (the classic disk-fill incident) and watch logical-decoding spill/stream pressure without dropping to `psql`. Same 15 columns on PostgreSQL 14–18.
+**What it does:** Adds a multi-row TUI screen (`replslots`, hotkey `o`) showing one row per replication slot — physical and logical — from a hybrid `pg_replication_slots` + `pg_stat_replication_slots` query. Lets a DBA find which slot is retaining WAL (the classic disk-fill incident) and watch logical-decoding spill/stream pressure without dropping to `psql`. PostgreSQL 14–18 keep the original 15 columns; [019-feat-replication-recovery-area] extends PostgreSQL 19 to 19 columns.
 
 **Key scenarios:**
 - Press `o` to open the screen, sorted by `retained,KiB` descending — the slot holding the most WAL is on top. Columns: `slot_name`, `slot_type`, `active`, `wal_status` (reserved/extended/unreserved/lost), `retained,KiB`, `safe,KiB` (absolute state); `spill_txns/count`, `spill,KiB`, `stream_txns/count`, `stream,KiB`, `total_txns`, `total,KiB` (per-interval deltas); `stats_age`.
 - Diagnose a disk-fill incident: a slot with high `retained,KiB` and `active=false` (a disconnected standby or subscription) is the culprit — revive the consumer or drop the slot.
 - Catch a slot before it breaks: watch `wal_status` move to `unreserved`/`lost`.
-- Tune logical decoding: rising `spill,KiB` per interval means decoding spills to disk — raise `logical_decoding_work_mem`.
+- Tune logical decoding: rising `spill,KiB` per interval means decoding spills to disk — raise `logical_decoding_work_mem`. On PG 19, `mem_exceeded` also shows memory-limit exceedances per interval.
+- On PG 19, inspect slot synchronization with the `slotsync_skips` delta and the absolute `skip_age`/`skip_reason` snapshots. The exact 19-column order and replay semantics are documented under [019-feat-replication-recovery-area].
 - Re-sort (arrows) and filter (`/`) like the other multi-row screens.
 
 **Limitations:**
 - Recordable since [008-feat-record-report-0-11-views] — `pgcenter record` captures it and `pgcenter report -L` replays it, which matters most for this feature (disk-fill incidents are often forensic).
-- Physical slots show `0` (not blank) in the spill/stream/total columns — those metrics are logical-decoding-only; the adjacent `slot_type=physical` disambiguates.
-- Invalidation **cause** is not shown (`conflicting`/`invalidation_reason` omitted to keep one query across PG 14–18); `wal_status` conveys the state (`lost`/`unreserved`).
-- `pg_stat_subscription_stats` (subscriber-side) is out of scope — a separate future feature.
+- Physical slots show `0` (not blank) in all ten PG 19 spill/stream/total/memory/slot-sync delta columns (eight on PG 14–18) — those metrics are logical-decoding-only; the adjacent `slot_type=physical` disambiguates.
+- Invalidation **cause** is not shown (`conflicting`/`invalidation_reason` omitted); `wal_status` conveys the state (`lost`/`unreserved`).
+- `pg_stat_subscription_stats` (subscriber-side) is provided by [019-feat-replication-recovery-area] as a separate live-only screen.
 
 **Touches:** Shares the multi-row sort/filter/diff view model with the `pg_stat_replication` and `tables` screens. Record/report support added later in [008-feat-record-report-0-11-views].
 
@@ -286,7 +287,7 @@ or autovacuum's, and is it aggressive?" without leaving for psql.
 - Archives recorded on PG 19 need pgcenter 0.12.0 or newer; older binaries do not know the new layout and
   would print nonsense rather than an error.
 - PG 14–18 are untouched: same columns, same numbers, same layout as before.
-- Support is verified against PG 19 beta; a catalog change before GA would be fixed by a patch release.
+- The baseline was implemented against PG 19 beta. PostgreSQL 19 was subsequently released on 2026-11-19; [019-feat-replication-recovery-area] re-verified it in the GA-based `pgcenter-testing:0.0.12` image using stable PGDG packages.
 - The two progress views new in PG 19 (`pg_stat_progress_repack`, `pg_stat_progress_data_checksums`) are
   not shown — they are separate features in the roadmap backlog. Nothing breaks without them: the
   compatibility view `pg_stat_progress_cluster` still reports REPACK operations.
@@ -460,8 +461,8 @@ full-page images actually cost, and the verbose panel's archiving backlog now wo
   own three information lines — and exits 0. There is no "no data" notice; exactly one screen
   (`procpidstat`) has one.
 - A `wal` recording made **on PG 19 by a pre-0.12 pgcenter** replays against the new 8-column layout
-  and fails with `diff failed: …`. Narrow (PG 19 is still beta) and documented in the release notes
-  rather than fixed.
+  and fails with `diff failed: …`. Narrow and documented in the release notes rather than fixed;
+  PostgreSQL 19 GA and stable-package verification do not repair older recordings.
 - The `.ready` directory is listed on every tick, in the TUI and in `record`, with no throttling. The
   cost is ~5.5 µs per file: unnoticeable at a five-thousand-segment backlog, and it halves the refresh
   rate at 200 000 (≈3.1 TB of unarchived WAL). Since the verbose panel rides every screen, that cost is
@@ -522,3 +523,75 @@ relation's `stats_reset`.
 reset data. [009-feat-horizontal-scroll] — the new wide screen keeps `relation` frozen while its
 remaining columns scroll. Record/report replay handles valid relation-layout boundaries without
 claiming to fix malformed-archive validation [020] or the shared renderer/sanitizer debts [035]/[029].
+
+
+---
+
+### [019-feat-replication-recovery-area] Replication Slots, Subscription Statistics, and Recovery
+
+**What it does:** Extends `replslots` on PostgreSQL 19 with logical-decoding memory and slot-sync
+signals, adds live-only `subscription` (PG 15+) and `recovery` (PG 19+) screens, and groups all three
+under the version-aware `o` cycle and `O` menu. `report -L` remains compatible with exact legacy and
+new `replslots` layouts, including old-only and mixed PG 19 archives.
+
+**Key scenarios:**
+
+- On PG 19, watch `mem_exceeded` and `slotsync_skips` as per-interval deltas and read `skip_age`,
+  `skip_reason`, and `stats_age` as absolute snapshots. The exact ordered layout is `slot_name`,
+  `slot_type`, `active`, `wal_status`, `retained,KiB`, `safe,KiB`, `spill_txns`, `spill_count`,
+  `spill,KiB`, `stream_txns`, `stream_count`, `stream,KiB`, `total_txns`, `total,KiB`, `mem_exceeded`,
+  `slotsync_skips`, `skip_age`, `skip_reason`, `stats_age`. Indices 6–15 are ten zero-filled deltas;
+  indices 16–18 preserve NULL snapshots. `skip_reason` comes from `pg_replication_slots`; the two new
+  counters come from `pg_stat_replication_slots`. PG 14–18 retain the 15-column layout and only the
+  eight deltas at indices 6–13. Default order remains `retained,KiB` DESC.
+- Open `subscription` to see every subscription, including rows with zero deltas. Rows are matched by
+  `subid`, so rename preserves identity. Sorting is `apply_errors` DESC with `subname` ASC as the
+  secondary key for ties in both raw initial frames and deltas. Layouts are:
+  - PG 15–17 (5 columns): `subname`, `subid`, `apply_errors`, `sync_table_errors`, `stats_age`;
+  - PG 18 (12 columns): `subname`, `subid`, `apply_errors`, `sync_table_errors`, `insert_exists`,
+    `update_origin_differs`, `update_exists`, `update_missing`, `delete_origin_differs`,
+    `delete_missing`, `multiple_unique_conflicts`, `stats_age`;
+  - PG 19 (14 columns): `subname`, `subid`, `apply_errors`, `sync_table_errors`, `sync_seq_errors`,
+    `insert_exists`, `update_origin_differs`, `update_exists`, `update_missing`,
+    `delete_origin_differs`, `delete_missing`, `multiple_unique_conflicts`, `update_deleted`,
+    `stats_age`.
+  Only apply/sync/conflict counters are deltas; identity and trailing `stats_age` are snapshots.
+- Open `recovery` on a privileged PG 19 standby to see at most one no-diff snapshot row: `source`,
+  `pause_state`, `promote_triggered`, `replayed_read`, `replayed_end`, `replayed_tli`, `replay_end`,
+  `replay_end_tli`, `last_xact_age`, `chunk_age`. Nullable LSN/TI/age values remain blank rather than
+  becoming zero. PostgreSQL returns zero rows without SQL error on a primary or without
+  `pg_read_all_stats`; `pg_monitor` inherits that privilege. The transient entry caption explains both
+  visibility conditions.
+- Navigate with `o`: from an unrelated screen it opens `replslots`; PG 14 stays on `replslots`, PG
+  15–18 cycles `replslots ↔ subscription`, and PG 19 cycles `replslots → subscription → recovery →
+  replslots`. `O` lists all three sources. Unavailable entries remain visible with their PostgreSQL
+  version requirement; selecting one does not switch views or lift display pause.
+- Replay `report -L` from PG 14–18, old-only PG 19, new PG 19, or same-version mixed archives. Exact
+  15-name input uses 15 columns/`DiffIntvl{6,13}` even when recorded on PG 19; exact 19-name input
+  requires PG 19+ metadata and uses `{6,15}`. At every column-list/version boundary the first sample
+  establishes a fresh baseline, headers/alignment/sort state reset, and requested `-o` is re-resolved
+  by name on the next sample. Thus no cross-layout delta is emitted and `stats_age` follows its name
+  between indices 14 and 18.
+
+**Limitations:**
+
+- `subscription` and `recovery` are deliberately **live TUI only**. Recording excludes them before
+  version filtering or query attempts, prints sorted named `not recordable (live TUI only)` INFO
+  lines, creates no tar entries for them, and still records `replslots`. They have no report flags.
+- Subscription and new replslots counters are delta-only. A one-shot event is visible only in its own
+  refresh interval; cumulative totals are not duplicated. The live-only `subscription` screen retains
+  no event history; `replslots` history exists only when it is separately recorded.
+- Real nonzero subscription errors/conflicts, `mem_exceeded`, slot-sync skips, and promotion were not
+  induced during acceptance. Live zero/NULL catalog checks and synthetic nonzero diff fixtures do not
+  constitute live fault coverage. Recovery pause/resume was exercised; promotion was not.
+- Exact-layout replay validation is specific to `replslots`; it does not close general malformed
+  archive debt [020]. Server-controlled strings and late-arriving values retain the shared terminal
+  sanitization/width debts [029]/[035]; no shared renderer or sanitizer fix is included.
+
+**Touches:** [005-feat-replication-slots] extends the PG 19 layout and preserves `report -L`;
+[008-feat-record-report-0-11-views] supplies the record/replay path; [006-feat-pg-stat-io] and
+[017-feat-wal-archiver] supply the cycle/menu pattern. The GA-based test image is
+`lesovsky/pgcenter-testing:0.0.12` with stable PG 19 packages, unchanged primary endpoints
+21914–21919, and a separate loopback-only PG 19 standby at `127.0.0.1:22919` for in-namespace test
+clients. Evidence-backed standby execution resolves tech debts [006]/[010], and the published stable
+image resolves [017].

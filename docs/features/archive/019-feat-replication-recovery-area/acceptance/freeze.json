@@ -1,0 +1,13 @@
+{
+  "run": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-reFreeze-1/result.json",
+  "sha": "d0cab5367b2623e1bcdb62dd233b50ed36ca9e80",
+  "manifest": {
+    "path": "docs/features/019-feat-replication-recovery-area/acceptance/scenario-manifest.sha256",
+    "sha256": "cbf87126705cb17d5f9ccbcccebb93845984bb75c539949c9048025ec0455cd3"
+  },
+  "readiness": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-reFreeze-1/readiness.json",
+  "recorded_baselines": [],
+  "reviewer_report": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-acceptance-refreeze-review.json",
+  "verdict": "ready",
+  "created": "2026-11-29T06:40:53Z"
+}

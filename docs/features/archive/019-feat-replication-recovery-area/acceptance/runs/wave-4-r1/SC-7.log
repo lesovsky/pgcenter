@@ -1,0 +1,24 @@
+go test evidence rejected: SKIP evidence is forbidden for this acceptance run
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestStandbyFixtureReady
+ACC_DIAGNOSTIC name=go-test text=    standby_test.go:308: PostgreSQL 19 standby not available in test environment: failed to connect to `user=postgres database=pgcenter_fixtures`:
+ACC_DIAGNOSTIC name=go-test text=        	127.0.0.1:22919 (127.0.0.1): tls error: read tcp 127.0.0.1:39462->127.0.0.1:22919: read: connection reset by peer
+ACC_DIAGNOSTIC name=go-test text=        	127.0.0.1:22919 (127.0.0.1): failed to receive message: read tcp 127.0.0.1:39476->127.0.0.1:22919: read: connection reset by peer
+ACC_DIAGNOSTIC name=go-test text=--- SKIP: TestStandbyFixtureReady (0.00s)
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestPgStatRecoveryStandby
+ACC_DIAGNOSTIC name=go-test text=    standby_test.go:370: PostgreSQL 19 standby not available in test environment: failed to connect to `user=postgres database=pgcenter_fixtures`:
+ACC_DIAGNOSTIC name=go-test text=        	127.0.0.1:22919 (127.0.0.1): tls error: read tcp 127.0.0.1:39494->127.0.0.1:22919: read: connection reset by peer
+ACC_DIAGNOSTIC name=go-test text=        	127.0.0.1:22919 (127.0.0.1): failed to receive message: read tcp 127.0.0.1:39506->127.0.0.1:22919: read: connection reset by peer
+ACC_DIAGNOSTIC name=go-test text=--- SKIP: TestPgStatRecoveryStandby (0.00s)
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestReplicationSlotsStandby
+ACC_DIAGNOSTIC name=go-test text=    standby_test.go:459: PostgreSQL 19 standby not available in test environment: failed to connect to `user=postgres database=pgcenter_fixtures`:
+ACC_DIAGNOSTIC name=go-test text=        	127.0.0.1:22919 (127.0.0.1): tls error: read tcp 127.0.0.1:39522->127.0.0.1:22919: read: connection reset by peer
+ACC_DIAGNOSTIC name=go-test text=        	127.0.0.1:22919 (127.0.0.1): failed to receive message: read tcp 127.0.0.1:39528->127.0.0.1:22919: read: connection reset by peer
+ACC_DIAGNOSTIC name=go-test text=--- SKIP: TestReplicationSlotsStandby (0.00s)
+ACC_DIAGNOSTIC name=go-test text==== RUN   TestOverviewReplicationStandby
+ACC_DIAGNOSTIC name=go-test text=    standby_test.go:569: PostgreSQL 19 standby not available in test environment: failed to connect to `user=postgres database=pgcenter_fixtures`:
+ACC_DIAGNOSTIC name=go-test text=        	127.0.0.1:22919 (127.0.0.1): tls error: read tcp 127.0.0.1:39548->127.0.0.1:22919: read: connection reset by peer
+ACC_DIAGNOSTIC name=go-test text=        	127.0.0.1:22919 (127.0.0.1): failed to receive message: read tcp 127.0.0.1:39556->127.0.0.1:22919: read: connection reset by peer
+ACC_DIAGNOSTIC name=go-test text=--- SKIP: TestOverviewReplicationStandby (0.00s)
+ACC_DIAGNOSTIC name=go-test text=PASS
+ACC_DIAGNOSTIC name=go-test text=ok  	github.com/lesovsky/pgcenter/internal/query	1.022s
+ACC_RESULT origin=expectation checkpoint=standby_local_contract_violation

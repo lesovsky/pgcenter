@@ -35,9 +35,7 @@ var ansiRE = regexp.MustCompile("\x1b\\[[0-9;]*m")
 func stripANSI(s string) string { return ansiRE.ReplaceAllString(s, "") }
 
 // Test_app_doReport_ReplSlots exercises the full doReport pipeline for the
-// version-independent replslots report against a synthetic in-memory tar. The
-// selector SelectStatReplicationSlotsQuery ignores the PostgreSQL version, so a
-// single recorded version (PG14) suffices. The tar carries two cumulative ticks
+// legacy replslots report against a synthetic in-memory PG14 tar. The tar carries two cumulative ticks
 // (meta + replslots per tick); the first tick is discarded by processData as
 // the prev snapshot and the second becomes curr, producing the data rows.
 //
@@ -59,8 +57,7 @@ func Test_app_doReport_ReplSlots(t *testing.T) {
 	const ncols = 15
 
 	// Meta result mirrors SelectCommonProperties (7-column shape; readMeta only
-	// consumes column index 1 for version_num). replslots is version-independent
-	// so PG14 is an arbitrary-but-fixed choice.
+	// consumes column index 1 for version_num). PG14 selects the legacy layout.
 	metaRes := stat.PGresult{
 		Valid: true, Ncols: 7, Nrows: 1,
 		Cols: []string{"version", "version_num", "track_commit_timestamp", "max_connections", "autovacuum_max_workers", "recovery", "start_time_unix"},

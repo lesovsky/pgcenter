@@ -24,6 +24,7 @@ func Test_selectMenuStyle(t *testing.T) {
 		{menu: menuStatIO, want: 2},
 		{menu: menuWAL, want: 2},
 		{menu: menuTables, want: 2},
+		{menu: menuReplication, want: 3},
 	}
 
 	for _, tc := range testcases {

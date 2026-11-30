@@ -1,0 +1,95 @@
+{
+  "status": "passed",
+  "created": "2026-11-29T17:31:08Z",
+  "sha": "11baab4ceddc5d0a1fe9b660eeeb9d906016e719",
+  "environment": {
+    "status": "healthy",
+    "services": [
+      "postgresql14: healthy on 127.0.0.1:21914",
+      "postgresql15: healthy on 127.0.0.1:21915",
+      "postgresql16: healthy on 127.0.0.1:21916",
+      "postgresql17: healthy on 127.0.0.1:21917",
+      "postgresql18: healthy on 127.0.0.1:21918",
+      "postgresql19: healthy on 127.0.0.1:21919",
+      "postgresql19-standby: healthy on container 127.0.0.1:22919, recovery=true, received_wal=true, resumed=true"
+    ],
+    "image": "lesovsky/pgcenter-testing:0.0.12@sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2",
+    "fixCommits": [],
+    "residue": "No acc019 containers remain; disposable environments were removed after checks."
+  },
+  "testSuite": {
+    "status": "passed",
+    "details": "Fresh current-SHA environment and checks passed: make test (go test -race -p 1 -timeout 300s ./..., total coverage 74.2%), make lint (golangci-lint and gosec), make vuln (govulncheck), make build, testing/e2e.sh (record on all six primaries and the complete existing report selector loop), and a second fresh make build for manual TUI verification. Frozen feature-r1 separately passed all eight scripted scenarios with 0/pass/complete, contractValid=true, dirty=false, manifestValid=true, eight matching result markers, and nine sanitized logs. SC-8 also passed production Docker build and pgcenter --version smoke and validated the published-image full CI evidence. Logs: docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-quality.log and acceptance/runs/feature-r1/."
+  },
+  "freeze": "docs/features/019-feat-replication-recovery-area/acceptance/freeze.json",
+  "acceptanceRun": "docs/features/019-feat-replication-recovery-area/acceptance/runs/feature-r1/result.json",
+  "triageReport": null,
+  "manualScenarios": {
+    "SC-4": {
+      "status": "passed",
+      "evidence": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-manual-sc4-r2.log",
+      "attempts": 2,
+      "attempt1Classification": "Manual-driver timing artifact, not a product or frozen-harness failure. The first successful menu caption was captured as an older independent two-second NOTICE clear timer fired. The first attempt and raw captures were retained during diagnosis; the corrected driver waits 2.2 seconds after disabled NOTICE checks without weakening any product assertion. No product or harness edit was made.",
+      "attempt1Evidence": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-manual-sc4.log"
+    },
+    "SC-9": {
+      "status": "passed",
+      "evidence": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-manual-sc9.log"
+    }
+  },
+  "acceptanceCriteria": [
+    {"requirement": "AC-1 | user-spec", "criterion": "PG14-18 replslots retains the legacy 15-column layout and eight deltas.", "status": "passed", "evidence": "feature-r1/SC-1.log: existing control and TestAcceptanceReplicationSlots PASS."},
+    {"requirement": "AC-2 | user-spec", "criterion": "PG19 replslots has the exact 19 ordered columns.", "status": "passed", "evidence": "feature-r1/SC-1.log: strict named acceptance evidence PASS."},
+    {"requirement": "AC-3 | user-spec", "criterion": "PG19 has ten zero-filled numeric deltas and three trailing snapshot fields.", "status": "passed", "evidence": "feature-r1/SC-1.log: physical/logical and synthetic delta acceptance PASS."},
+    {"requirement": "AC-4 | user-spec", "criterion": "skip_age/skip_reason use the specified sources and preserve NULL outside diffing.", "status": "passed", "evidence": "feature-r1/SC-1.log: query/live acceptance PASS."},
+    {"requirement": "AC-5 | user-spec", "criterion": "retained,KiB DESC and real standby retained WAL behavior are preserved.", "status": "passed", "evidence": "feature-r1/SC-1.log and SC-7.log: TestReplicationSlotsStandby PASS with cleanup."},
+    {"requirement": "AC-6 | user-spec", "criterion": "Subscription layouts are 5 columns on PG15-17, 12 on PG18, and 14 on PG19; PG14 is unsupported.", "status": "passed", "evidence": "feature-r1/SC-2.log: all five live versions and named acceptance PASS."},
+    {"requirement": "AC-7 | user-spec", "criterion": "All versioned apply/sync/conflict counters and PG19 sync_seq_errors/update_deleted are present.", "status": "passed", "evidence": "feature-r1/SC-2.log: TestAcceptanceSubscriptionStats PASS."},
+    {"requirement": "AC-8 | user-spec", "criterion": "sync_table_errors keeps one display name across version-specific catalog sources.", "status": "passed", "evidence": "feature-r1/SC-2.log: exact live layouts PASS."},
+    {"requirement": "AC-9 | user-spec", "criterion": "Only apply/sync/conflict counters are deltas; stats_age is a trailing nullable snapshot.", "status": "passed", "evidence": "feature-r1/SC-2.log: stats and sort/filter named evidence PASS."},
+    {"requirement": "AC-10 | user-spec", "criterion": "All subscription rows remain visible with deterministic apply_errors/subname ordering and subname filtering.", "status": "passed", "evidence": "feature-r1/SC-2.log: rows=2 on every version, synthetic sort and terminal filter PASS."},
+    {"requirement": "AC-11 | user-spec", "criterion": "Subscription identity survives rename through stable subid.", "status": "passed", "evidence": "feature-r1/SC-2.log: oid_stable=true on PG15-19."},
+    {"requirement": "AC-12 | user-spec", "criterion": "Ordinary roles can execute subscription queries without pg_monitor.", "status": "passed", "evidence": "feature-r1/SC-2.log: ordinary_role=pass on PG15-19."},
+    {"requirement": "AC-13 | user-spec", "criterion": "Privileged PG19 standby recovery returns one exact ten-column no-diff row.", "status": "passed", "evidence": "feature-r1/SC-3.log: TestAcceptanceRecoveryQuery and TestPgStatRecoveryStandby PASS."},
+    {"requirement": "AC-14 | user-spec", "criterion": "Live recovery values and deterministic per-field/all NULL and boolean rendering are correct.", "status": "passed", "evidence": "feature-r1/SC-3.log and SC-10.log: nine rows, seven individual NULLs, all NULL, both booleans, three pause states PASS."},
+    {"requirement": "AC-15 | user-spec", "criterion": "Primary and unprivileged standby recovery queries return zero rows without SQL errors.", "status": "passed", "evidence": "feature-r1/SC-3.log: live recovery acceptance PASS."},
+    {"requirement": "AC-16 | user-spec", "criterion": "Every recovery entry through o and O emits exactly one visibility caption without a persistent renderer.", "status": "passed", "evidence": "manual-sc4-r2.log: pg19-o-recovery and pg19-menu-recovery caption_once=true."},
+    {"requirement": "AC-17 | user-spec", "criterion": "Real standby pause/resume transitions work and final state is resumed.", "status": "passed", "evidence": "feature-r1/SC-3.log: standby_final_state observation and strict named PASS."},
+    {"requirement": "AC-18 | user-spec", "criterion": "The o key follows the PG14, PG15-18, and PG19 version-aware cycle matrix.", "status": "passed", "evidence": "manual-sc4-r2.log: all cycle checks on PG14/15/18/19 PASS."},
+    {"requirement": "AC-19 | user-spec", "criterion": "O lists three entries with the correct availability per PostgreSQL version.", "status": "passed", "evidence": "manual-sc4-r2.log: menu checks on PG14/15/18/19 PASS."},
+    {"requirement": "AC-20 | user-spec", "criterion": "Disabled entries explain the version requirement without switching, lifting pause, or generic errors.", "status": "passed", "evidence": "manual-sc4-r2.log: disabled_preserve_view_pause=true on PG14/15/18."},
+    {"requirement": "AC-21 | user-spec", "criterion": "Each successful hotkey/menu entry emits one caption.", "status": "passed", "evidence": "manual-sc4-r2.log: every o and O path reports caption_once=true or menu_caption_once=true."},
+    {"requirement": "AC-22 | user-spec", "criterion": "Built-in help matches the registered o/O bindings.", "status": "passed", "evidence": "manual-sc4-r2.log: help_matches_bindings=true on PG14/15/18/19."},
+    {"requirement": "AC-23 | user-spec", "criterion": "subscription and recovery are excluded as live-only before version filtering and query attempts with sorted named INFO.", "status": "passed", "evidence": "feature-r1/SC-5.log: auto and feature record contracts PASS on PG14/PG19."},
+    {"requirement": "AC-24 | user-spec", "criterion": "Recordings omit subscription/recovery entries, retain replslots, and add no report flags.", "status": "passed", "evidence": "feature-r1/SC-5.log: replslots=2 and exact live_only set on PG14/PG19."},
+    {"requirement": "AC-25 | user-spec", "criterion": "Legacy PG14-18 replslots archives replay unchanged.", "status": "passed", "evidence": "feature-r1/SC-6.log: old-14 replay PASS with eight deltas, verified order and widths."},
+    {"requirement": "AC-26 | user-spec", "criterion": "Old-only PG19 archives use the legacy layout and eight-counter diff interval safely.", "status": "passed", "evidence": "feature-r1/SC-6.log: old-19 replay PASS with eight deltas, verified order and widths."},
+    {"requirement": "AC-27 | user-spec", "criterion": "New-only PG19 archives use the 19-column layout and ten deltas.", "status": "passed", "evidence": "feature-r1/SC-6.log: new-19 replay PASS with ten deltas, verified order and widths."},
+    {"requirement": "AC-28 | user-spec", "criterion": "Both mixed directions reset baseline, headers, widths, and sort state at layout boundaries.", "status": "passed", "evidence": "feature-r1/SC-6.log: old-to-new and new-to-old boundary=baseline_only with rows/headers/widths verified."},
+    {"requirement": "AC-29 | user-spec", "criterion": "mem_exceeded, skip_reason, and stats_age sorts re-resolve by name in both mixed directions.", "status": "passed", "evidence": "feature-r1/SC-6.log: all six mixed sort cases PASS with actual rows/order/widths verified."},
+    {"requirement": "AC-30 | user-spec", "criterion": "report -d -L documents all four new fields and delta/snapshot semantics.", "status": "passed", "evidence": "feature-r1/SC-6.log: describe feature=True four_new_fields=True."},
+    {"requirement": "AC-31 | user-spec", "criterion": "The image provides a valid separate PG19 standby without changing primary endpoints.", "status": "passed", "evidence": "feature-r1/SC-7.log: six identity controls, four named tests, and final readiness/cleanup PASS; quality.log independently observed recovery=true and received_wal=true."},
+    {"requirement": "AC-32 | user-spec", "criterion": "Standby physical slot, non-NULL restart_lsn, replslots execution/scan, and cleanup are verified.", "status": "passed", "evidence": "feature-r1/SC-7.log: TestReplicationSlotsStandby RUN/PASS/no-SKIP and final slot count zero."},
+    {"requirement": "AC-33 | user-spec", "criterion": "Both verbose replication aggregates execute and scan on standby.", "status": "passed", "evidence": "feature-r1/SC-7.log: TestOverviewReplicationStandby RUN/PASS/no-SKIP."},
+    {"requirement": "AC-34 | user-spec", "criterion": "CI evidence contains all four exact named standby RUN/PASS results and no SKIP.", "status": "passed", "evidence": "feature-r1/SC-7.log: local and CI strict go_test_evidence=pass for all four names; run 46253331370."},
+    {"requirement": "AC-35 | user-spec", "criterion": "Published 0.0.12 digest, stable PG19 packages, absent beta source, and identical workflow pins are proven.", "status": "passed", "evidence": "feature-r1/SC-7.log and SC-8.log: registry_evidence=pass, apt_evidence=pass, workflow_pins=pass."},
+    {"requirement": "AC-36 | user-spec", "criterion": "Full quality/E2E/targeted/Docker gate is green on the approved digest and release depends on both jobs.", "status": "passed", "evidence": "feature-r1/SC-8.log: full_ci=pass, release_dependencies=pass, production Docker build/version PASS; fresh quality.log also passed local quality/E2E."},
+    {"requirement": "AC-37 | user-spec", "criterion": "Help, describe, feature catalog, release notes, roadmap, and Project Knowledge are updated.", "status": "passed", "evidence": "manual-sc9.log plus manual-sc4-r2.log help checks and feature-r1/SC-6.log describe check."},
+    {"requirement": "AC-38 | user-spec", "criterion": "Roadmap and deployment knowledge state actual GA image and standby facts, not future beta work.", "status": "passed", "evidence": "manual-sc9.log: roadmap and Project Knowledge PASS; no current 0.0.11/pgdg-testing/PG19-beta claims in scoped sweep."},
+    {"requirement": "AC-39 | user-spec", "criterion": "Debts 029/035 cover new strings and late values without claiming shared renderer changes.", "status": "passed", "evidence": "manual-sc9.log: extended_debt=pass and active_debt_boundaries=pass."},
+    {"requirement": "AC-40 | user-spec", "criterion": "Uninduced nonzero events and promotion are explicitly documented as coverage limits.", "status": "passed", "evidence": "manual-sc9.log: coverage_limits=pass; no live-fault coverage is claimed."}
+  ],
+  "findings": [],
+  "deferredToPostDeploy": [
+    {
+      "criterion": "Optional operational validation, not an acceptance blocker: assess delta-only subscription behavior with real logical-replication faults.",
+      "reason": "The approved contract deliberately excludes induced nonzero subscription errors/conflicts and mem_exceeded events; synthetic deltas and zero/NULL live fixtures are not live-fault coverage.",
+      "verificationSteps": "On an isolated publisher/subscriber cluster, induce an approved apply/sync conflict and observe the relevant per-interval delta; separately exercise logical_decoding_work_mem pressure and compare mem_exceeded with PostgreSQL statistics/logs."
+    },
+    {
+      "criterion": "Optional operational validation, not an acceptance blocker: compare a natural slot-sync skip with server evidence.",
+      "reason": "The shared fixture does not create a synchronized standby or induce slot-sync skips; promotion is also deliberately excluded.",
+      "verificationSteps": "On a real synchronized standby, when a natural skip occurs, compare slotsync_skips, skip_age, and skip_reason with pg_replication_slots, pg_stat_replication_slots, and PostgreSQL logs. Do not promote the shared fixture."
+    }
+  ]
+}

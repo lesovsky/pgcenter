@@ -1,0 +1,158 @@
+{
+  "reviewer": "dev-security-auditor",
+  "status": "changes_required",
+  "verdict": "changes_required",
+  "summary": "The Task 07 workflow delta correctly binds both test jobs to the identical maintainer-approved 0.0.12 tag@digest, preserves the exact targeted standby command, adds the required host Docker build/--version smoke, and makes release depend on both test and docker-smoke. No new hardcoded credential, secret exposure, command-injection path, release-artifact handoff, or mutable substitution of the pinned test image was found. Acceptance remains blocked because the supplied evidence explicitly records CI as pending with no run URL; local validators and coder-reported local smoke do not satisfy Decision 9/SC-7/SC-8's post-pin same-run CI gate.",
+  "selection_metadata": {
+    "selection": "inherited-model",
+    "requested_tier": "strong",
+    "routing_claim": false,
+    "review_round": 1,
+    "review_date": "2026-11-29"
+  },
+  "reviewed_range": {
+    "base": "9918026118893a5234e1053d6e1a7918ad3106b1",
+    "head": "9918026118893a5234e1053d6e1a7918ad3106b1",
+    "head_subject": "test(acceptance): finalize 019 harness re-freeze",
+    "range": "9918026118893a5234e1053d6e1a7918ad3106b1 plus the uncommitted working-tree diff; HEAD equals task_start",
+    "worktree": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "changed_files_reviewed": [
+      ".github/workflows/default.yml",
+      ".github/workflows/release.yml",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json"
+    ],
+    "planning_artifacts": [
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07.md",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-tech-spec.md#decision-9",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-tech-spec.md#acceptance-ci-and-release-safety",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-decisions.md#phase-image-0012-publication",
+      "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/SC-7.sh",
+      "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/SC-8.sh",
+      "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py",
+      "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/common.sh",
+      "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/sanitize.py",
+      "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/gotest.py"
+    ],
+    "context_only_unchanged_files": [
+      "Dockerfile",
+      ".goreleaser.yml"
+    ]
+  },
+  "findings": [
+    {
+      "severity": "major",
+      "scope": "in_scope",
+      "category": "release gating / CI evidence",
+      "title": "Required post-pin same-run CI evidence is absent",
+      "description": "The minimized infrastructure evidence records ci.status=pending and ci.run_url=null. Decision 9 and SC-7/SC-8 require a full green remote run after the digest pin is committed, four explicit non-skipped standby PASS results, and successful test and host Docker jobs in that same run. An operator who treats the static validator results or coder-reported local smoke as completion could bypass this external gate and miss an image-specific failure, skipped standby test, or Docker regression before release. This is an unmet mandatory gate, not a claim that remote CI failed or that a bypass was exploited.",
+      "location": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json:14-17; docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07.md:30-35,53-62; docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-tech-spec.md:275-287,299-304",
+      "verified": true,
+      "evidence": "Read-only Python JSON inspection returned evidence_json=valid, image_digest_fields_match_workflow=True, ci_status=pending, and ci_run_url_present=False. The user also states that remote CI was not run. No remote action was attempted.",
+      "recommendation": "After separate explicit owner confirmation for the outward action, commit/push the reviewed pins and run the required workflows. Save the canonical Actions run URL/attempt and raw logs outside Git, sanitize them with the frozen tooling, and bind a minimized summary to that run and exact digest. Require successful test and docker-smoke jobs; lint, vulnerability, race-enabled PG14-19 test, build, E2E, targeted standby, Docker build, and --version steps; and exactly one RUN/PASS with no SKIP for each of the four named standby tests. Complete SC-7/SC-8 only after that evidence passes; do not substitute local results or an umbrella-green status."
+    }
+  ],
+  "finding_counts": {
+    "total": 1,
+    "critical": 0,
+    "major": 1,
+    "minor": 0,
+    "in_scope": 1,
+    "out_of_scope": 0
+  },
+  "blocking_risks": [
+    "Remote post-pin CI has not run and no canonical run URL/log exists. SC-7, SC-8, AC-34/AC-35/AC-36, and Task 07 cannot be accepted from static/local evidence alone."
+  ],
+  "residual_risks": [
+    {
+      "title": "Registry provenance is attested but was not independently re-queried",
+      "scope": "in_scope",
+      "category": "artifact provenance / verification boundary",
+      "verified": false,
+      "description": "Local consistency is proven: both workflow references and the minimized evidence resolve to the same 0.0.12 tag and full SHA-256 digest, and the decision log records maintainer confirmation plus registry verification. This audit did not independently contact Docker Hub or inspect restricted raw evidence, so it does not add a second remote provenance observation.",
+      "attack_vector": "A stale or incorrect publication attestation could cause reviewers to approve a digest that does not name the intended maintainer-published manifest even though all local strings match.",
+      "location": ".github/workflows/default.yml:9; .github/workflows/release.yml:11; docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json:2-7; docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-decisions.md:141-147",
+      "recommendation": "During the externally authorized SC-8 evidence step, retain the maintainer-approved registry manifest/RepoDigests evidence for the exact tag@digest, keep raw restricted evidence outside Git, and publish only minimized sanitized facts. Do not replace the digest with a mutable tag or local image identifier."
+    },
+    {
+      "title": "Offline CI evidence validation relies on a trusted evidence provider",
+      "scope": "out_of_scope",
+      "category": "pre-existing acceptance provenance",
+      "verified": true,
+      "description": "The frozen offline validators check canonical run-URL syntax, a matching URL/digest in the supplied summary, named job/step outcomes, required log tokens, and named Go test results. They do not themselves authenticate downloaded artifacts or bind a run head SHA to the reviewed commit. No fabricated evidence is present or alleged, and the current pending CI state already blocks acceptance; stronger resistance to a malicious evidence provider would be separate harness hardening rather than a regression in this two-workflow diff.",
+      "attack_vector": "If the evidence provider itself is hostile, a self-authored summary/log could be paired with an unrelated canonical run URL because the offline checker does not fetch run metadata or compare head_sha.",
+      "location": "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py:68-70,90-110 (pre-existing frozen harness)",
+      "recommendation": "Preserve independent reviewer inspection of the Actions run and commit. If acceptance must resist a malicious evidence provider, separately authorize harness hardening that retrieves authenticated run/job metadata and logs, records run ID/attempt/head_sha/workflow identity, and verifies them against the exact reviewed commit. Do not alter the frozen harness as part of this workflow-only delta."
+    },
+    {
+      "title": "Coder-reported Docker smoke was not independently reproduced",
+      "scope": "in_scope",
+      "category": "verification boundary",
+      "verified": false,
+      "description": "The exact static commands and Dockerfile CMD override are compatible, and the coder reports local smoke PASS. Per the audit constraint, no Docker command was run and no daemon state was inspected or changed. Local success is supplementary only and does not reduce the missing same-run CI blocker.",
+      "attack_vector": "A host-specific cached image or local toolchain state could produce a local result that differs from a clean hosted runner, leading to an incorrect generalization from local smoke to CI health.",
+      "location": ".github/workflows/default.yml:86-96; .github/workflows/release.yml:88-98; Dockerfile:9-13 (unchanged context)",
+      "recommendation": "Use the required clean same-run host CI job as authoritative Docker evidence. Preserve its exact build and --version commands and save sanitized successful step/log evidence."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "git status --short && git rev-parse HEAD && git diff --stat 9918026118893a5234e1053d6e1a7918ad3106b1 && git diff --name-status 9918026118893a5234e1053d6e1a7918ad3106b1",
+        "result": "PASS: HEAD equals task_start. The tracked delta is confined to default.yml and release.yml; the only pre-existing untracked file is the Task 07 minimized infrastructure evidence. No unrelated tracked code or dependency changes were found."
+      },
+      {
+        "command": "python3 acceptance/scenarios/lib/infrastructure.py classify --repo . && python3 acceptance/scenarios/lib/infrastructure.py pins --repo . --digest <approved-sha256> && python3 acceptance/scenarios/lib/infrastructure.py release --repo . && git diff --check 9918026118893a5234e1053d6e1a7918ad3106b1",
+        "result": "PASS: feature classification returned the approved digest; workflow_pins=pass with tag 0.0.12 and exact targeted step; release_dependencies=pass with needs=test,docker-smoke; diff whitespace validation passed. The digest placeholder here only minimizes report text and was not a validator input.",
+        "actual_working_directory_note": "Commands were run from the repository root using the full docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py path."
+      },
+      {
+        "command": "Read-only PyYAML BaseLoader structural assertions for both workflows",
+        "result": "PASS: both YAML files parsed; each test container uses 0.0.12@sha256; each docker-smoke job contains the exact docker build --tag pgcenter:ci-smoke . and docker run --rm pgcenter:ci-smoke pgcenter --version strings; release needs equals [test, docker-smoke]."
+      },
+      {
+        "command": "Read-only Python JSON consistency/status inspection of 019-feat-replication-recovery-area-task-07-infrastructure-evidence.json",
+        "result": "PASS for local binding and FAIL-CLOSED for completion: evidence JSON is valid; image plus digest exactly matches the workflows; maintainer_confirmed and registry_digest_verified are attested true; ci_status=pending and ci_run_url_present=False."
+      },
+      {
+        "command": "python3 docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/sanitize.py check --input docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json",
+        "result": "PASS: minimized_evidence_sanitization=pass. No credential value was printed or copied into this report."
+      },
+      {
+        "command": "git diff --quiet 9918026118893a5234e1053d6e1a7918ad3106b1 -- Dockerfile .goreleaser.yml",
+        "result": "PASS: release_build_context_unchanged=true. The production Dockerfile and GoReleaser configuration are unchanged by this range."
+      }
+    ],
+    "source_checks": [
+      {
+        "area": "Registry tag@digest binding and mutable substitution",
+        "result": "Both test containers use the identical fully qualified 0.0.12@sha256 reference, and the minimized evidence's image/digest fields reconstruct that exact reference. The acceptance classifier also rejects differing or non-0.0.12 feature refs. No mutable tag-only test-container substitution remains in the delta."
+      },
+      {
+        "area": "Workflow trust boundaries and CI bypass",
+        "result": "The new run steps are fixed strings with no event-controlled interpolation, shell construction, deserialization, SSRF, or new network endpoint. The default workflow runs on push; release runs only on pushes to release. docker-smoke is a separate host job with no conditional bypass. release uses needs: [test, docker-smoke], so normal GitHub Actions needs semantics prevent release after failure or skip of either required job. No evidence of a workflow bypass was found; missing external evidence remains the blocker."
+      },
+      {
+        "area": "Docker build/smoke and release artifact boundary",
+        "result": "The required commands are exact in both workflows. Dockerfile has CMD [\"pgcenter\"] and no ENTRYPOINT, so the supplied pgcenter --version command validly replaces CMD. The pgcenter:ci-smoke tag is local to an ephemeral job, is rebuilt before use, is not pushed, and is not imported into release. GoReleaser independently builds the existing release artifacts; no smoke artifact or mutable local tag becomes a release input."
+      },
+      {
+        "area": "Secret handling and sanitized evidence",
+        "result": "No hardcoded credential, private key, token value, password value, or sensitive connection URI was found in the changed workflows or minimized evidence. Existing release-only Docker Hub and GitHub secret expressions are unchanged; the new docker-smoke job adds no registry login or secret environment. External raw evidence is required outside Git, and SC-7/SC-8 sanitize and check it before validation/hashing. The supplied minimized JSON passes the sanitizer. No secret values are reproduced in this report."
+      },
+      {
+        "area": "Dependencies and explicitly excluded hardening",
+        "result": "The diff adds no Go/package dependency and leaves Dockerfile and .goreleaser.yml unchanged. Existing third-party action version pinning, token permissions, primary networking, mutable tool installation, and GoReleaser versioning were not reclassified; no diff-created worsening of their approved trust model was identified."
+      },
+      {
+        "area": "Targeted test evidence controls",
+        "result": "The exact anchored four-test -race -v command appears in both workflows. The frozen Go test checker requires process success, package success, exactly one top-level RUN and PASS for every required name, no corresponding SKIP, and no failure markers. Those controls are appropriate, but there is not yet a remote CI log to which they can be applied."
+      }
+    ],
+    "evidence_limitations": [
+      "No Docker build/run/inspect command, registry query, network request, push, publication, release, or other remote action was performed.",
+      "Coder-reported validators/local smoke are recorded as reports, not independently reproduced Docker evidence. The local static validators were independently rerun.",
+      "The maintainer/registry assertions in the supplied decision log and minimized JSON were checked for internal consistency, not independently re-proven against the registry.",
+      "No reviewed code or planning artifact was edited. Only the requested round-1 security report was written."
+    ]
+  }
+}

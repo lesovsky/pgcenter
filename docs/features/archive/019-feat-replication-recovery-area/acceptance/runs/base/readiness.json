@@ -1,0 +1,54 @@
+{
+  "run": "base",
+  "sha": "3051d1e8d8fc225a844279baede902a8c120f48f",
+  "created": "2026-11-28T12:38:56Z",
+  "verdict": "ready",
+  "dirty": false,
+  "manifest": {
+    "path": "docs/features/019-feat-replication-recovery-area/acceptance/scenario-manifest.sha256",
+    "valid": true,
+    "entries": 17,
+    "sha256": "977f9f667b8c109f57527edef64f37ed4318da6a406dd5e7a4802731b58a16ef"
+  },
+  "scenarios": [
+    {"id": "SC-1", "kind": "new", "exit": 1, "origin": "feature_missing", "checkpoint": "pg19_replslots_extensions_missing", "contractValid": true},
+    {"id": "SC-2", "kind": "new", "exit": 1, "origin": "feature_missing", "checkpoint": "subscription_screen_unavailable", "contractValid": true},
+    {"id": "SC-3", "kind": "new", "exit": 1, "origin": "feature_missing", "checkpoint": "recovery_screen_and_standby_unavailable", "contractValid": true},
+    {"id": "SC-5", "kind": "new", "exit": 1, "origin": "feature_missing", "checkpoint": "new_live_only_exclusions_missing", "contractValid": true},
+    {"id": "SC-6", "kind": "new", "exit": 1, "origin": "feature_missing", "checkpoint": "pg19_new_layout_and_requested_new_sort_missing", "contractValid": true},
+    {"id": "SC-7", "kind": "new", "exit": 1, "origin": "feature_missing", "checkpoint": "standby_fixture_and_named_tests_missing", "contractValid": true},
+    {"id": "SC-8", "kind": "regression", "exit": 0, "origin": "pass", "checkpoint": "complete", "contractValid": true},
+    {"id": "SC-10", "kind": "new", "exit": 1, "origin": "feature_missing", "checkpoint": "recovery_fixture_renderer_unavailable", "contractValid": true}
+  ],
+  "positiveControls": {
+    "status": "pass",
+    "productionClient": "All scenarios use the real ./cmd binary or named tests through production query/stat/render paths. Exact RUN/PASS checks reject empty filters, compile-only output, partial matches, failures, and targeted SKIP.",
+    "livePostgresql": "SC-1 passed the existing real PG14–19 replslots test; SC-2 created/renamed/read/cleaned two publisher-independent subscriptions on each PG15–19 primary with ordinary-role and stable-OID evidence; SC-3 proved PG19 primary recovery visibility; SC-5 recorded real PG14/PG19 archives; SC-7 verified all six primary identities.",
+    "replay": "SC-6 independently generated/reopened every archive and passed known-delta old PG14 and exact legacy PG19 reports plus legacy describe before feature-missing classification.",
+    "renderer": "SC-10 validated nine deterministic recovery rows with seven individual NULLs, all NULL, both booleans and three pause states, then passed the existing real renderer control.",
+    "baseRegression": "SC-8 completed temporary tool installation, race-enabled make test on PG14–19, make lint, make vuln, make build, existing testing/e2e.sh, production Docker build and explicit pgcenter --version smoke.",
+    "ciSkipSemantics": "A focused control accepted an unrelated CI SKIP with --allow-other-skips and rejected a targeted standby SKIP; local targeted logs still reject every SKIP.",
+    "providers": "Not applicable: no external provider, DTO, public UUID, or recorded provider baseline exists.",
+    "sanitization": "Every final base log passed sanitize.py; raw archives, terminal transcripts, external evidence and build output remain outside Git in restrictive temporary storage and are trap-deleted."
+  },
+  "recorded_baselines": [],
+  "repairAttempts": [
+    {
+      "run": "acceptance/runs/base-attempt-1/result.json",
+      "findings": "SC-5 argparse --help conflict and SC-8 VCS-less archived-source build failure",
+      "resolution": "Renamed the parser option and used a temporary local git clone; standard make build was independently verified."
+    },
+    {
+      "run": "acceptance/runs/base-attempt-2/result.json",
+      "findings": "SC-8 passed the full regression; SC-5 incorrectly required pre-existing custom report help to list -L although report -L itself works",
+      "resolution": "Kept new-flag rejection but removed the unrelated custom-help assumption; actual -L/-d -L remain exercised by SC-6. Targeted SC-5 then reached its approved base checkpoint on both PG14/PG19."
+    }
+  ],
+  "manualChecks": {
+    "SC-4": "Post-implementation fresh-binary PG14/15/18/19 navigation/caption/help matrix with deterministic tmux and master A/B where needed.",
+    "SC-9": "Post-documentation review of final behavior, published image/CI evidence, debts and uninduced-event limitations."
+  },
+  "externalFeatureGates": "SC-7/SC-8 cannot pass without maintainer-supplied 0.0.12 registry digest, stable apt evidence and named full-CI/Docker evidence. No publication or push is claimed by this freeze.",
+  "reviewerReport": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-acceptance-freeze-review.json",
+  "reviewerVerdict": "approved"
+}

@@ -1,0 +1,587 @@
+{
+  "schemaVersion": 1,
+  "feature": "019-feat-replication-recovery-area",
+  "mode": "freeze",
+  "requested_tier": "strong",
+  "selection_mode": "inherited-model",
+  "status": "approved",
+  "verdict": "approved",
+  "freezeAllowed": true,
+  "reviewedBaseSha": "3051d1e8d8fc225a844279baede902a8c120f48f",
+  "reviewScope": {
+    "scriptedScenarios": [
+      "SC-1",
+      "SC-2",
+      "SC-3",
+      "SC-5",
+      "SC-6",
+      "SC-7",
+      "SC-8",
+      "SC-10"
+    ],
+    "manualScenarios": [
+      "SC-4",
+      "SC-9"
+    ],
+    "newScriptedScenariosRequiringFeatureMissingBase": 7,
+    "regressionScenariosRequiringBasePass": 1,
+    "featureImplementationExecutedByThisReview": false,
+    "productOrHarnessFilesModifiedByThisReview": false
+  },
+  "finding_counts": {
+    "total": 0,
+    "blocking": 0,
+    "unresolved": 0,
+    "semantic": 0,
+    "readiness": 0,
+    "manifest": 0,
+    "sanitization": 0,
+    "repair": 0
+  },
+  "findings": [],
+  "blocking_actions": [],
+  "requirement_mapping": {
+    "US-1": {
+      "acceptanceCriteria": ["AC-1", "AC-2", "AC-3"],
+      "scenarios": ["SC-1", "SC-6"],
+      "verdict": "covered",
+      "note": "PG19 mem_exceeded layout and delta behavior are reachable through the named replslots acceptance test and new/mixed replay fixtures. No real memory-exceeded event is claimed."
+    },
+    "US-2": {
+      "acceptanceCriteria": ["AC-2", "AC-3", "AC-4", "AC-5"],
+      "scenarios": ["SC-1", "SC-7"],
+      "verdict": "covered",
+      "note": "Slotsync counter, second-precision age, pg_replication_slots reason source, NULL snapshots, and real standby retained-WAL execution are mapped. No natural slotsync skip is claimed."
+    },
+    "US-3": {
+      "acceptanceCriteria": ["AC-6", "AC-7", "AC-8", "AC-9", "AC-10", "AC-11", "AC-12"],
+      "scenarios": ["SC-2"],
+      "verdict": "covered",
+      "note": "Three version layouts, all counters, subid identity, ordinary-role access, deterministic delta/tie sorting, and fresh-binary tmux filtering are reachable. Nonzero errors/conflicts are synthetic only."
+    },
+    "US-4": {
+      "acceptanceCriteria": ["AC-13", "AC-14", "AC-15", "AC-16", "AC-17"],
+      "scenarios": ["SC-3", "SC-4", "SC-10"],
+      "verdict": "covered",
+      "note": "Live recovery/standby behavior, deterministic NULL/boolean rendering, and manual navigation/caption checks are distinct and non-substitutable."
+    },
+    "US-5": {
+      "acceptanceCriteria": ["AC-25", "AC-26", "AC-27", "AC-28", "AC-29", "AC-30"],
+      "scenarios": ["SC-6"],
+      "verdict": "covered",
+      "note": "Old-only, new-only, both mixed directions, all requested sorts, actual row order, describe semantics, and controlled invalid controls are covered."
+    },
+    "US-6": {
+      "acceptanceCriteria": ["AC-18", "AC-19", "AC-20", "AC-21", "AC-22"],
+      "scenarios": ["SC-4"],
+      "verdict": "covered_by_approved_manual_contract",
+      "note": "SC-4 is intentionally manual and is not represented by a scripted base result."
+    }
+  },
+  "scenario_reviews": [
+    {
+      "id": "SC-1",
+      "kind": "scripted_new",
+      "acceptanceCriteria": ["AC-1", "AC-2", "AC-3", "AC-4", "AC-5"],
+      "semanticVerdict": "approved",
+      "positiveControls": [
+        "The six primary endpoints are started with bounded readiness checks.",
+        "Test_StatReplicationSlotsQueries is required exactly once with top-level PASS and no SKIP anywhere in its acceptance log; on the frozen base it executes the existing real PG14-PG19 selector path.",
+        "The control was reached and passed before feature absence was classified."
+      ],
+      "featureReachability": [
+        "Exact anchored filter requires TestAcceptanceReplicationSlots and TestReplicationSlotsStandby.",
+        "Final mode requires exactly one RUN and PASS for each name and rejects any SKIP, compile-only output, partial output, failure, or timeout.",
+        "Task-owned named tests cover exact legacy/PG19 fields, ten deltas, zero-filled physical rows, NULL snapshot fields, retained DESC ordering, and real standby retained-WAL scanning."
+      ],
+      "baseObservation": {
+        "exit": 1,
+        "origin": "feature_missing",
+        "expectedCheckpoint": "pg19_replslots_extensions_missing",
+        "observedCheckpoint": "pg19_replslots_extensions_missing",
+        "contractValid": true,
+        "controlEvidence": "go_test_evidence=pass tests=Test_StatReplicationSlotsQueries"
+      },
+      "evidence": [
+        "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/SC-1.sh",
+        "docs/features/019-feat-replication-recovery-area/acceptance/runs/base/SC-1.log",
+        "internal/query/replication_slots_test.go"
+      ]
+    },
+    {
+      "id": "SC-2",
+      "kind": "scripted_new",
+      "acceptanceCriteria": ["AC-6", "AC-7", "AC-8", "AC-9", "AC-10", "AC-11", "AC-12"],
+      "semanticVerdict": "approved",
+      "positiveControls": [
+        "Real PG15, PG16, PG17, PG18, and PG19 catalogs each receive two differently named connect=false, slot_name=NONE subscriptions.",
+        "The ordinary role is proven not to inherit pg_monitor and successfully reads both real subscription rows on every version.",
+        "Subscription A is renamed and its PostgreSQL OID is compared before and after; cleanup is publisher-independent and restores the original name.",
+        "All five base fixture observations precede the feature-missing checkpoint."
+      ],
+      "featureReachability": [
+        "TestAcceptanceSubscriptionStats covers live configured-screen layouts, sources, deltas, identity, rows, and ordinary-role behavior.",
+        "TestAcceptanceSubscriptionSortFilter covers the discriminating equal-delta/unequal-cumulative-base tie and other sort behavior.",
+        "A freshly built ./cmd binary is bind-mounted into the disposable container and driven through deterministic 190x52 tmux navigation to subscription.",
+        "The terminal assertion requires both rows before filtering, a matching pgcenter_019_sub_a row after '/', and absence of pgcenter_019_sub_b after filtering."
+      ],
+      "baseObservation": {
+        "exit": 1,
+        "origin": "feature_missing",
+        "expectedCheckpoint": "subscription_screen_unavailable",
+        "observedCheckpoint": "subscription_screen_unavailable",
+        "contractValid": true,
+        "fixtureVersionsPassed": [15, 16, 17, 18, 19]
+      },
+      "evidence": [
+        "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/SC-2.sh",
+        "docs/features/019-feat-replication-recovery-area/acceptance/runs/base/SC-2.log"
+      ]
+    },
+    {
+      "id": "SC-3",
+      "kind": "scripted_new",
+      "acceptanceCriteria": ["AC-13", "AC-14", "AC-15", "AC-17"],
+      "semanticVerdict": "approved",
+      "positiveControls": [
+        "A real PG19 primary query must return exactly 19|f|0 for server major, pg_is_in_recovery, and pg_stat_recovery row count before feature absence can be classified.",
+        "Primary output and errors are checked for sanitization.",
+        "The approved standby named test owns bounded pause/resume and failure-safe cleanup rather than substituting deterministic rows for live recovery."
+      ],
+      "featureReachability": [
+        "Exact anchored filter requires TestAcceptanceRecoveryQuery and TestPgStatRecoveryStandby with named RUN/PASS and no SKIP.",
+        "The standby test contract covers ten no-diff fields, privileged standby one-row visibility, primary/plain-role empty results, and not paused to paused to not paused.",
+        "SC-3 independently queries the real standby after the tests and requires exactly t|not paused, making final cleanup observable outside the test process."
+      ],
+      "baseObservation": {
+        "exit": 1,
+        "origin": "feature_missing",
+        "expectedCheckpoint": "recovery_screen_and_standby_unavailable",
+        "observedCheckpoint": "recovery_screen_and_standby_unavailable",
+        "contractValid": true,
+        "primaryControlReached": true
+      },
+      "evidence": [
+        "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/SC-3.sh",
+        "docs/features/019-feat-replication-recovery-area/acceptance/runs/base/SC-3.log"
+      ]
+    },
+    {
+      "id": "SC-4",
+      "kind": "manual_by_approved_contract",
+      "acceptanceCriteria": ["AC-16", "AC-18", "AC-19", "AC-20", "AC-21", "AC-22"],
+      "semanticVerdict": "approved_manual_contract_only",
+      "positiveControls": [
+        "The approved manual contract requires a fresh make build, deterministic 190x52 and narrow tmux passes on PG14/15/18/19, and master A/B for differing behavior."
+      ],
+      "featureReachability": [
+        "Manual coverage includes the o cycle matrix, three-item O menu, disabled suffix/refusal without switch or pause lift, exactly one caption per successful path, recovery visibility text, and help/keybinding agreement."
+      ],
+      "baseObservation": {
+        "scriptedResultExpected": false,
+        "checkpoint": "version_aware_replication_menu_unavailable",
+        "note": "No scripted base result is required or claimed; final execution remains a later manual acceptance gate."
+      },
+      "evidence": [
+        "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-tech-spec.md",
+        "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-decomposition.md"
+      ]
+    },
+    {
+      "id": "SC-5",
+      "kind": "scripted_new",
+      "acceptanceCriteria": ["AC-23", "AC-24"],
+      "semanticVerdict": "approved",
+      "positiveControls": [
+        "The fresh binary successfully records real PG14 and PG19 archives before feature absence is classified.",
+        "Base validation requires the existing sorted autovacuum_scores live-only INFO, exactly two replslots samples, no subscription/recovery tar entries, safe flat file members, readable report help, and no new subscription/recovery report surface.",
+        "SC-6 independently invokes report -L and report -d -L, so the corrected custom-help control does not stop exercising the existing replslots report flags."
+      ],
+      "featureReachability": [
+        "Feature mode requires exactly the sorted set autovacuum_scores, recovery, subscription on both PG14 and PG19.",
+        "The named INFO lines are checked for duplicates, false version attribution, and live-only query-attempt failure diagnostics.",
+        "Both recovery and subscription INFO must appear on both versions; one-sided or partial implementation cannot pass."
+      ],
+      "baseObservation": {
+        "exit": 1,
+        "origin": "feature_missing",
+        "expectedCheckpoint": "new_live_only_exclusions_missing",
+        "observedCheckpoint": "new_live_only_exclusions_missing",
+        "contractValid": true,
+        "pg14Control": "record_contract=pass mode=auto pg=14 replslots=2 live_only=autovacuum_scores",
+        "pg19Control": "record_contract=pass mode=auto pg=19 replslots=2 live_only=autovacuum_scores"
+      },
+      "evidence": [
+        "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/SC-5.sh",
+        "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/recordings.py",
+        "docs/features/019-feat-replication-recovery-area/acceptance/runs/base/SC-5.log"
+      ]
+    },
+    {
+      "id": "SC-6",
+      "kind": "scripted_new_regression",
+      "acceptanceCriteria": ["AC-25", "AC-26", "AC-27", "AC-28", "AC-29", "AC-30"],
+      "semanticVerdict": "approved",
+      "positiveControls": [
+        "Every generated archive is reopened and compared with the deterministic model for exact members, PGresult shape, ordered columns, row widths, timestamps, identities, and nonzero counter values.",
+        "Old PG14 and exact legacy PG19 replay must both print the second sample with eight correct deltas, retained snapshot values, stats_age snapshot values, actual retained-DESC order, and recomputed widths before the base checkpoint.",
+        "Legacy describe must succeed without the four new descriptions on base."
+      ],
+      "featureReachability": [
+        "New-only PG19 replay requires all ten distinct deltas and exact new headers/order/widths.",
+        "Both old-to-new and new-to-old archives contain two samples per layout; only ticks 1 and 3 may print, proving both initial and boundary samples are baselines.",
+        "mem_exceeded, skip_reason, and stats_age sorts run in both directions with actual row-order assertions after each boundary.",
+        "The old/new retained values reverse seed order; new-only names reverse between present-name and fallback layouts; stats_age values reverse between layouts, discriminating index 14 versus 18 and stale-index behavior.",
+        "Describe assertions require exact source names and delta/snapshot semantics for all four new fields.",
+        "Near-miss name/order, inflated/understated Ncols, and PG14/PG18 new-layout controls require a controlled replslots diagnostic, no panic, no timeout, and no report sample or rows.",
+        "Controlled invalid replay deliberately accepts exit 0 or 1 and relies on output semantics, preserving rather than hiding existing report exit-code debt [034]."
+      ],
+      "baseObservation": {
+        "exit": 1,
+        "origin": "feature_missing",
+        "expectedCheckpoint": "pg19_new_layout_and_requested_new_sort_missing",
+        "observedCheckpoint": "pg19_new_layout_and_requested_new_sort_missing",
+        "contractValid": true,
+        "legacyPg14Replay": "pass",
+        "legacyPg19Replay": "pass",
+        "legacyDescribe": "pass"
+      },
+      "evidence": [
+        "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/SC-6.sh",
+        "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/replslots_fixtures.py",
+        "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/replslots_reports.py",
+        "docs/features/019-feat-replication-recovery-area/acceptance/runs/base/SC-6.log",
+        "docs/tech-debt.md"
+      ]
+    },
+    {
+      "id": "SC-7",
+      "kind": "scripted_new",
+      "acceptanceCriteria": ["AC-5", "AC-31", "AC-32", "AC-33", "AC-34"],
+      "semanticVerdict": "approved",
+      "positiveControls": [
+        "All six primary endpoints must report their exact server major and pg_is_in_recovery=false before feature absence is classified.",
+        "The local four-test command uses the exact AC-34 anchored filter with -race -v and -count=1.",
+        "Local final acceptance forbids every SKIP; CI evidence permits unrelated SKIP only while requiring exact named RUN/PASS and no SKIP for each targeted test."
+      ],
+      "featureReachability": [
+        "Exactly four local runs are required: TestStandbyFixtureReady, TestPgStatRecoveryStandby, TestReplicationSlotsStandby, TestOverviewReplicationStandby.",
+        "Both workflow files must have the same maintainer-approved 0.0.12 tag@sha256 digest and exact targeted step.",
+        "External registry, stable apt/no-beta, canonical CI run URL, and saved CI log evidence are mandatory after local PASS; local execution cannot replace them.",
+        "A final direct standby query requires recovery=true, pause_state=not paused, non-NULL received LSN, and zero feature-prefixed standby slots."
+      ],
+      "baseObservation": {
+        "exit": 1,
+        "origin": "feature_missing",
+        "expectedCheckpoint": "standby_fixture_and_named_tests_missing",
+        "observedCheckpoint": "standby_fixture_and_named_tests_missing",
+        "contractValid": true,
+        "primaryIdentityControlsReached": true,
+        "externalPublicationOrCiEvidenceClaimed": false
+      },
+      "evidence": [
+        "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/SC-7.sh",
+        "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/gotest.py",
+        "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py",
+        "docs/features/019-feat-replication-recovery-area/acceptance/runs/base/SC-7.log"
+      ]
+    },
+    {
+      "id": "SC-8",
+      "kind": "scripted_regression",
+      "acceptanceCriteria": ["AC-35", "AC-36"],
+      "semanticVerdict": "approved",
+      "positiveControls": [
+        "The scenario clones the exact reviewed HEAD with .git present and checks out that commit detached, avoiding the earlier archive-without-.git build defect.",
+        "Base mode starts the real six-primary environment and executes make test, make lint, make vuln, make build, existing testing/e2e.sh, production Docker build, and docker run --rm IMAGE pgcenter --version sequentially.",
+        "Makefile test is race-enabled. Every gate is bounded by timeout and any nonzero result emits sanitized diagnostics and stops with an environment failure rather than pass.",
+        "E2E uses the just-built binary, refuses a pre-existing /tmp/pgcenter-e2e path, and owns cleanup only after that check."
+      ],
+      "featureReachability": [
+        "Feature mode requires identical approved digest pins, stable apt evidence, registry evidence, canonical same-run CI summary/log binding, green test and docker-smoke jobs, all named quality/E2E/targeted/Docker steps, and exact Docker commands.",
+        "The release job must need both test and docker-smoke.",
+        "Supplementary local production Docker build/version smoke remains mandatory and cannot substitute for CI evidence."
+      ],
+      "baseObservation": {
+        "exit": 0,
+        "origin": "pass",
+        "expectedCheckpoint": "complete",
+        "observedCheckpoint": "complete",
+        "contractValid": true,
+        "gatesRecorded": [
+          "install-golangci-lint",
+          "install-gosec",
+          "install-govulncheck",
+          "make-test",
+          "make-lint",
+          "make-vuln",
+          "make-build",
+          "testing-e2e",
+          "production_docker_build",
+          "production_docker_version"
+        ],
+        "allRequiredBaseQualityE2eDockerGatesExecuted": true,
+        "featurePublicationOrCiCompletionClaimed": false
+      },
+      "evidence": [
+        "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/SC-8.sh",
+        "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/infrastructure.py",
+        "docs/features/019-feat-replication-recovery-area/acceptance/runs/base/SC-8.log",
+        "Makefile"
+      ]
+    },
+    {
+      "id": "SC-9",
+      "kind": "manual_by_approved_contract",
+      "acceptanceCriteria": ["AC-37", "AC-38", "AC-39", "AC-40"],
+      "semanticVerdict": "approved_manual_contract_only",
+      "positiveControls": [
+        "Final manual review must reconcile documentation with observed behavior and saved artifacts only after implementation and external evidence exist."
+      ],
+      "featureReachability": [
+        "Coverage includes built-in help/describe, catalog/release/roadmap/Project Knowledge, actual GA tag and standby endpoint, corrected PG18 conflicts, live-only recordability, debts [029]/[035], and explicit uninduced-event/promotion limitations."
+      ],
+      "baseObservation": {
+        "scriptedResultExpected": false,
+        "checkpoint": "feature_documentation_missing",
+        "note": "No scripted base result is required or claimed; final execution remains a later manual acceptance gate."
+      },
+      "evidence": [
+        "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area.md",
+        "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-tech-spec.md",
+        "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-decomposition.md"
+      ]
+    },
+    {
+      "id": "SC-10",
+      "kind": "scripted_new",
+      "acceptanceCriteria": ["AC-14"],
+      "semanticVerdict": "approved",
+      "positiveControls": [
+        "The frozen fixture is independently validated as a production-shaped PGresult with ten exact columns, Ncols=10, Nrows=9, Valid=true, and sql.NullString-shaped cells.",
+        "It contains each of seven nullable LSN/TI/age fields NULL individually, all seven NULL together, both boolean strings, and all three pause states.",
+        "Existing Test_printStatData_emptyResult must RUN/PASS without SKIP before feature absence is classified."
+      ],
+      "featureReachability": [
+        "ACC019_RECOVERY_FIXTURE passes the validated fixture to exact top-level TestAcceptanceRecoveryRender.",
+        "The task contract requires this test to use the existing io.Writer render core and assert empty cells, exact true/false text, pause passthrough, and no diffing; nonzero-diff mutation must redden it.",
+        "Exactly one named RUN/PASS is required and compile-only, duplicate, partial, failed, timed-out, or skipped evidence is rejected."
+      ],
+      "baseObservation": {
+        "exit": 1,
+        "origin": "feature_missing",
+        "expectedCheckpoint": "recovery_fixture_renderer_unavailable",
+        "observedCheckpoint": "recovery_fixture_renderer_unavailable",
+        "contractValid": true,
+        "fixtureValidation": "rows=9 individual_nulls=7 all_null=true booleans=true,false pause_states=3",
+        "rendererControl": "go_test_evidence=pass tests=Test_printStatData_emptyResult"
+      },
+      "evidence": [
+        "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/SC-10.sh",
+        "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/recovery_render.py",
+        "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/fixtures/recovery-render.json",
+        "docs/features/019-feat-replication-recovery-area/acceptance/runs/base/SC-10.log"
+      ]
+    }
+  ],
+  "go_test_evidence_review": {
+    "semanticVerdict": "approved",
+    "requirements": [
+      "Package success requires status 0, no failure marker, and an actual ok package line.",
+      "Each required top-level name needs exactly one RUN and exactly one PASS.",
+      "Without --allow-other-skips, any SKIP is rejected.",
+      "With --allow-other-skips, unrelated SKIP is allowed but every targeted SKIP is still rejected.",
+      "The probe may count absent tests for base classification, but final acc_named_tests cannot accept absence, compile-only output, or partial output."
+    ],
+    "directReadOnlyCasesRun": [
+      {
+        "case": "unrelated_skip_allowed",
+        "expectedExit": 0,
+        "observedExit": 0
+      },
+      {
+        "case": "targeted_skip_rejected",
+        "expectedExit": 1,
+        "observedExit": 1
+      },
+      {
+        "case": "compile_only_rejected",
+        "expectedExit": 1,
+        "observedExit": 1
+      },
+      {
+        "case": "partial_output_rejected",
+        "expectedExit": 1,
+        "observedExit": 1
+      }
+    ],
+    "evidence": [
+      "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/gotest.py",
+      "docs/features/019-feat-replication-recovery-area/acceptance/scenarios/lib/common.sh"
+    ]
+  },
+  "readiness_and_integrity": {
+    "baseResult": {
+      "path": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base/result.json",
+      "label": "base",
+      "sha": "3051d1e8d8fc225a844279baede902a8c120f48f",
+      "dirty": false,
+      "manifestValid": true,
+      "scenarioResults": 8,
+      "allContractValid": true,
+      "featureMissingAtApprovedCheckpoint": 7,
+      "regressionPass": 1
+    },
+    "manifest": {
+      "path": "docs/features/019-feat-replication-recovery-area/acceptance/scenario-manifest.sha256",
+      "expectedFiles": 17,
+      "actualFiles": 17,
+      "missingFiles": 0,
+      "unmanifestedFiles": 0,
+      "sha256Check": "pass",
+      "manifestLog": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base/manifest.log"
+    },
+    "resultMarkers": {
+      "expectedPerScenarioLog": 1,
+      "observedTotal": 8,
+      "observedPerScenarioLog": 1,
+      "unexpectedOrMissingMarkers": 0
+    },
+    "sanitization": {
+      "finalBaseLogsChecked": 9,
+      "credentialLikeOrUnsafeControlFindings": 0,
+      "rawEvidencePolicy": "Raw archives/transcripts and external evidence remain outside Git and are minimized or deleted by the restrictive temporary-directory cleanup.",
+      "secretSanitizationReachability": "Command output, external evidence, build/prepare output, terminal captures, and direct SQL observations pass through sanitization or fail-closed sanitization checks before publication."
+    },
+    "boundedExecutionAndCleanup": {
+      "verdict": "approved",
+      "details": [
+        "PostgreSQL preparation and readiness, Go commands, psql, tmux operations, Docker operations, and report runs are bounded.",
+        "Standby success requires recovery and received WAL; pause requested is only a transient state in the named test contract, with paused and final not paused required.",
+        "Common EXIT cleanup invokes scenario-owned database cleanup, kills only the owned tmux session, removes only the owned container/tag, removes owned E2E temporary state, and deletes the restrictive temporary directory.",
+        "SC-8 refuses to delete a pre-existing E2E path; standby pause/slot ownership and independent cleanup are required by Task 06."
+      ]
+    },
+    "publicVersusDbOnlyEvidence": {
+      "verdict": "approved",
+      "details": "Public behavior is observed through PGresult, CLI report/record output, tar members, and terminal captures. Direct SQL is limited to fixture readiness, identity/OID stability, roles, pause/readiness state, restart/slot cleanup, and final standby state as approved. Recovery is a display literal, subid is a PostgreSQL OID, and no provider DTO or public UUID exists."
+    },
+    "providerAndProtocolApplicability": {
+      "networkProvider": false,
+      "providerDto": false,
+      "externalProviderHostTlsMetadataMethod": "not_applicable",
+      "productionClientConformance": "Real PostgreSQL catalogs, pgcenter ./cmd builds, production query/stat/render paths, record/report archives, and tmux are used; no reference-provider substitute is needed."
+    },
+    "uninducedEvents": {
+      "realNonzeroSubscriptionErrorsOrConflictsClaimed": false,
+      "realMemExceededClaimed": false,
+      "realSlotsyncSkipClaimed": false,
+      "promotionClaimed": false,
+      "note": "Zero/NULL/live catalog and synthetic nonzero fixtures are not mislabeled as induced incident coverage."
+    }
+  },
+  "repair_history_review": {
+    "verdict": "all_repairs_resolved_and_history_preserved",
+    "attempts": [
+      {
+        "label": "base-attempt-1",
+        "sha": "c49596c33ff5f99b943bbe3525f36337e8b8bd0e",
+        "preserved": true,
+        "findings": [
+          "SC-5 argparse --help conflict produced a traceback and invalid contract result.",
+          "SC-8 source archive lacked .git and make build failed during VCS stamping."
+        ],
+        "evidence": [
+          "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-attempt-1/result.json",
+          "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-attempt-1/SC-5.log",
+          "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-attempt-1/SC-8.log"
+        ]
+      },
+      {
+        "label": "base-attempt-2",
+        "sha": "82d8452e305bb1a3ba00c6c450a6fbee8e7f1e84",
+        "preserved": true,
+        "findings": [
+          "SC-8 complete base gate passed after checkout repair.",
+          "SC-5 retained an overstrict custom-help assertion for -L even though existing report -L works and custom help omits it."
+        ],
+        "evidence": [
+          "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-attempt-2/result.json",
+          "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-attempt-2/SC-5.log",
+          "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-attempt-2/SC-8.log"
+        ]
+      },
+      {
+        "label": "base",
+        "sha": "3051d1e8d8fc225a844279baede902a8c120f48f",
+        "preserved": true,
+        "findings": [],
+        "resolution": "The help control now checks readability and absence of new surfaces while SC-6 directly exercises -L and -d -L. Final SC-5 and SC-8 both reach their approved outcomes."
+      }
+    ],
+    "unresolvedRepairFindings": 0
+  },
+  "static_checks_actually_run": [
+    {
+      "check": "Approved contract and mapping inspection",
+      "method": "Read the user spec, tech spec, approved decomposition, decisions, Tasks 01/02/03/04/06/07, Makefile, workflows, debt [034], all eight scenarios, all libraries/fixtures, manifest, final logs, and repair logs.",
+      "result": "pass"
+    },
+    {
+      "check": "Manifest SHA-256 verification",
+      "method": "sha256sum -c scenario-manifest.sha256 from the acceptance directory.",
+      "result": "pass: 17 of 17 entries matched"
+    },
+    {
+      "check": "Shell and Python syntax",
+      "method": "bash -n on every SC-*.sh and common.sh; ast.parse on every scenarios/lib/*.py with bytecode writing disabled.",
+      "result": "pass"
+    },
+    {
+      "check": "Base JSON/checkpoint/marker/manifest-set validation",
+      "method": "Read-only Python assertions over result.json, every final SC log, and the manifest/filesystem set.",
+      "result": "pass: dirty=false, manifestValid=true, eight contractValid results, exact seven checkpoints plus SC-8 pass, one marker per SC log, and no manifest set difference"
+    },
+    {
+      "check": "Final base log sanitization",
+      "method": "sanitize.py check over every runs/base/*.log.",
+      "result": "pass"
+    },
+    {
+      "check": "Hidden final-base failure scan",
+      "method": "Case-insensitive search for traceback, argparse error, panic, runtime error, fatal, SQL ERROR/FATAL, DNS/TLS, and unexpected/missing result markers.",
+      "result": "no matches"
+    },
+    {
+      "check": "Targeted Go evidence behavior",
+      "method": "Piped synthetic logs through gotest.py using /dev/stdin without creating files.",
+      "result": "pass: unrelated SKIP allowed; targeted SKIP, compile-only, and partial named output rejected"
+    },
+    {
+      "check": "Phase file ownership",
+      "method": "git diff --name-only c49596c^..3051d1e and commit stats for c49596c, 82d8452, and 3051d1e.",
+      "result": "pass: zero non-acceptance files changed by the three harness/setup/control commits"
+    },
+    {
+      "check": "Base SHA and tracked worktree state",
+      "method": "git rev-parse HEAD and git status --short --untracked-files=no.",
+      "result": "pass: HEAD equals the final base SHA and no tracked worktree modification was present before this report"
+    },
+    {
+      "check": "Race-enabled base test confirmation",
+      "method": "Read Makefile test target and SC-8 gate invocation.",
+      "result": "pass: make test executes go test -race -p 1 -timeout 300s over ./..."
+    }
+  ],
+  "publication_and_change_safety": {
+    "productCodeChangedByHarnessPhase": false,
+    "acceptanceHarnessOrFixturesChangedByThisReview": false,
+    "pushPerformedOrClaimed": false,
+    "imagePublicationPerformedOrClaimed": false,
+    "featureCiRunClaimed": false,
+    "debt006010017ClosureClaimed": false,
+    "baseWorkflowImageStillPreFeature": "lesovsky/pgcenter-testing:0.0.11",
+    "featureExternalEvidenceGate": "SC-7 and SC-8 still require maintainer-supplied registry digest, stable apt evidence, canonical CI URL, and same-run full CI/Docker evidence during feature acceptance."
+  },
+  "freeze_conclusion": "The complete scripted harness is semantically discriminating, reachable through production paths, positively controlled, manifest-complete, sanitized, bounded, and correctly exercised on the final clean base. All seven new scripted scenarios stop at their exact approved feature-missing checkpoints for the intended reason, SC-8 executes and passes the complete pre-feature regression gate, SC-4/SC-9 remain intentionally manual, and no unresolved finding blocks harness freeze."
+}

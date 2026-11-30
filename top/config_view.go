@@ -228,12 +228,18 @@ func clearFilters(config *config) func(g *gocui.Gui, _ *gocui.View) error {
 	}
 }
 
+type cmdlinePrinter func(g *gocui.Gui, format string, s ...any)
+
 // switchViewTo switches from current view to requested using high-level logic.
 func switchViewTo(app *app, c string) func(g *gocui.Gui, _ *gocui.View) error {
+	return switchViewToWithCmdline(app, c, printCmdline)
+}
+
+func switchViewToWithCmdline(app *app, c string, printMessage cmdlinePrinter) func(g *gocui.Gui, _ *gocui.View) error {
 	return func(g *gocui.Gui, _ *gocui.View) error {
 		// in case of switching to pg_stat_statements and it isn't available - keep current view
 		if app.postgresProps.ExtPGSSSchema == "" && c == "statements" {
-			printCmdline(g, "NOTICE: pg_stat_statements is not available in this database")
+			printMessage(g, "NOTICE: pg_stat_statements is not available in this database")
 			return nil
 		}
 
@@ -247,6 +253,9 @@ func switchViewTo(app *app, c string) func(g *gocui.Gui, _ *gocui.View) error {
 			viewSwitchHandler(app.config, progressNextView(app.config.view.Name))
 		case "statio":
 			viewSwitchHandler(app.config, statioNextView(app.config.view.Name))
+		// Keep "replslots" as the group name used by dispatch, report and tar entries.
+		case "replslots":
+			viewSwitchHandler(app.config, replslotsNextView(app.config.view.Name, app.postgresProps.VersionNum))
 		// Like "wal", "tables" is simultaneously the group name, the first view's name, the
 		// 'report -T' report type and the tar entry prefix. Keep the cycle at this dispatch point
 		// rather than inventing a separate group name.
@@ -264,7 +273,7 @@ func switchViewTo(app *app, c string) func(g *gocui.Gui, _ *gocui.View) error {
 			viewSwitchHandler(app.config, c)
 		}
 
-		printCmdline(g, "%s", app.config.view.Msg)
+		printMessage(g, "%s", app.config.view.Msg)
 		return nil
 	}
 }
@@ -312,6 +321,24 @@ func walNextView(current string) string {
 		next = "wal"
 	}
 	return next
+}
+
+// replslotsNextView depending on current replication view and Postgres version returns next view.
+func replslotsNextView(current string, version int) string {
+	switch current {
+	case "replslots":
+		if version >= query.PostgresV15 {
+			return "subscription"
+		}
+	case "subscription":
+		if version >= query.PostgresV19 {
+			return "recovery"
+		}
+		return "replslots"
+	case "recovery":
+		return "replslots"
+	}
+	return "replslots"
 }
 
 // tablesNextView depending on current tables view and Postgres version returns next view.

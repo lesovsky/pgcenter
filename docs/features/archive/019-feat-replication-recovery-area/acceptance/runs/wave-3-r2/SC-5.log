@@ -1,0 +1,7 @@
+record_contract=pass mode=auto pg=14 replslots=2 live_only=autovacuum_scores,recovery,subscription
+ACC_OBSERVATION name=record_pg14 sha256=b0d2f204cb13454a27711a777e8a91d6a4ae377d3c2638369aea34d7a5bf7883
+record_contract=pass mode=auto pg=19 replslots=2 live_only=autovacuum_scores,recovery,subscription
+ACC_OBSERVATION name=record_pg19 sha256=b86fddb3faa7733ffefe96bc5a250a5e589c27b828861e3fce74b9bfeb45b9f3
+record_contract=pass mode=feature pg=14 replslots=2 live_only=autovacuum_scores,recovery,subscription
+record_contract=pass mode=feature pg=19 replslots=2 live_only=autovacuum_scores,recovery,subscription
+ACC_RESULT origin=pass checkpoint=complete

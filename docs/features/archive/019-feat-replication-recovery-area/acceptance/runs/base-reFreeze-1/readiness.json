@@ -1,0 +1,32 @@
+{
+  "run": "base-reFreeze-1",
+  "sha": "d0cab5367b2623e1bcdb62dd233b50ed36ca9e80",
+  "created": "2026-11-29T05:56:24Z",
+  "verdict": "ready",
+  "dirty": false,
+  "manifest": {
+    "path": "docs/features/019-feat-replication-recovery-area/acceptance/scenario-manifest.sha256",
+    "valid": true,
+    "entries": 17,
+    "sha256": "cbf87126705cb17d5f9ccbcccebb93845984bb75c539949c9048025ec0455cd3"
+  },
+  "scenarios": [
+    {"id": "SC-1", "kind": "new", "exit": 1, "origin": "feature_missing", "checkpoint": "pg19_replslots_extensions_missing", "contractValid": true},
+    {"id": "SC-2", "kind": "new", "exit": 1, "origin": "feature_missing", "checkpoint": "subscription_screen_unavailable", "contractValid": true},
+    {"id": "SC-3", "kind": "new", "exit": 1, "origin": "feature_missing", "checkpoint": "recovery_screen_and_standby_unavailable", "contractValid": true},
+    {"id": "SC-5", "kind": "new", "exit": 1, "origin": "feature_missing", "checkpoint": "new_live_only_exclusions_missing", "contractValid": true},
+    {"id": "SC-6", "kind": "new", "exit": 1, "origin": "feature_missing", "checkpoint": "pg19_new_layout_and_requested_new_sort_missing", "contractValid": true},
+    {"id": "SC-7", "kind": "new", "exit": 1, "origin": "feature_missing", "checkpoint": "standby_fixture_and_named_tests_missing", "contractValid": true},
+    {"id": "SC-8", "kind": "regression", "exit": 0, "origin": "pass", "checkpoint": "complete", "contractValid": true},
+    {"id": "SC-10", "kind": "new", "exit": 1, "origin": "feature_missing", "checkpoint": "recovery_fixture_renderer_unavailable", "contractValid": true}
+  ],
+  "positiveControls": {
+    "status": "pass",
+    "summary": "All required live PostgreSQL, renderer, record/replay, subscription, and primary identity controls completed before feature-missing classification. Every final log passed sanitization and hidden-failure review."
+  },
+  "baseRegression": "SC-8 passed make test/lint/vuln/build, existing testing/e2e.sh, production Docker build, and pgcenter --version smoke, with tool-installation gates recorded.",
+  "featureReview": "wave-4-r2 passed all eligible scripted scenarios; SC-8 remained base-mode only and noneligible SC-7 stopped at the expected Task 07 external-evidence gate.",
+  "externalFeatureGates": "Task 07 publication/digest/CI evidence and manual SC-4/SC-9 remain open; this ready verdict applies to the re-frozen base, not full external feature acceptance.",
+  "reviewerReport": "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-acceptance-refreeze-review.json",
+  "reviewerVerdict": "approved"
+}

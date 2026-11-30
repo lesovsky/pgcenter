@@ -1,0 +1,656 @@
+QA_COMMAND git_sha=11baab4ceddc5d0a1fe9b660eeeb9d906016e719
+QA_IMAGE lesovsky/pgcenter-testing:0.0.12@sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2
+568690bffa1959a9c441b6b5b402a56a3ec49fc01b030be80cb71fcfd95895a3
+Creating new PostgreSQL cluster 14/main ...
+/usr/lib/postgresql/14/bin/initdb -D /var/lib/postgresql/14/main --auth-local peer --auth-host scram-sha-256 --no-instructions
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+fixing permissions on existing directory /var/lib/postgresql/14/main ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default max_connections ... 100
+selecting default shared_buffers ... 128MB
+selecting default time zone ... Etc/UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+Ver Cluster Port Status Owner    Data directory              Log file
+14  main    5433 down   postgres /var/lib/postgresql/14/main /var/log/postgresql/postgresql-14-main.log
+Creating new PostgreSQL cluster 15/main ...
+/usr/lib/postgresql/15/bin/initdb -D /var/lib/postgresql/15/main --auth-local peer --auth-host scram-sha-256 --no-instructions
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+fixing permissions on existing directory /var/lib/postgresql/15/main ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default max_connections ... 100
+selecting default shared_buffers ... 128MB
+selecting default time zone ... Etc/UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+Ver Cluster Port Status Owner    Data directory              Log file
+15  main    5434 down   postgres /var/lib/postgresql/15/main /var/log/postgresql/postgresql-15-main.log
+Creating new PostgreSQL cluster 16/main ...
+/usr/lib/postgresql/16/bin/initdb -D /var/lib/postgresql/16/main --auth-local peer --auth-host scram-sha-256 --no-instructions
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+fixing permissions on existing directory /var/lib/postgresql/16/main ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default max_connections ... 100
+selecting default shared_buffers ... 128MB
+selecting default time zone ... Etc/UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+Ver Cluster Port Status Owner    Data directory              Log file
+16  main    5435 down   postgres /var/lib/postgresql/16/main /var/log/postgresql/postgresql-16-main.log
+Creating new PostgreSQL cluster 17/main ...
+/usr/lib/postgresql/17/bin/initdb -D /var/lib/postgresql/17/main --auth-local peer --auth-host scram-sha-256 --no-instructions
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+fixing permissions on existing directory /var/lib/postgresql/17/main ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... Etc/UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+Ver Cluster Port Status Owner    Data directory              Log file
+17  main    5436 down   postgres /var/lib/postgresql/17/main /var/log/postgresql/postgresql-17-main.log
+Creating new PostgreSQL cluster 18/main ...
+/usr/lib/postgresql/18/bin/initdb -D /var/lib/postgresql/18/main --auth-local peer --auth-host scram-sha-256 --no-instructions
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/lib/postgresql/18/main ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... Etc/UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+Ver Cluster Port Status Owner    Data directory              Log file
+18  main    5437 down   postgres /var/lib/postgresql/18/main /var/log/postgresql/postgresql-18-main.log
+CREATE DATABASE
+CREATE DATABASE
+You are now connected to database "pgcenter_fixtures" as user "postgres".
+CREATE EXTENSION
+CREATE EXTENSION
+CREATE SCHEMA
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+You are now connected to database "pgcenter_fixtures_config" as user "postgres".
+CREATE EXTENSION
+CREATE EXTENSION
+CREATE DATABASE
+CREATE DATABASE
+You are now connected to database "pgcenter_fixtures" as user "postgres".
+CREATE EXTENSION
+CREATE EXTENSION
+CREATE SCHEMA
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+You are now connected to database "pgcenter_fixtures_config" as user "postgres".
+CREATE EXTENSION
+CREATE EXTENSION
+CREATE DATABASE
+CREATE DATABASE
+You are now connected to database "pgcenter_fixtures" as user "postgres".
+CREATE EXTENSION
+CREATE EXTENSION
+CREATE SCHEMA
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+You are now connected to database "pgcenter_fixtures_config" as user "postgres".
+CREATE EXTENSION
+CREATE EXTENSION
+CREATE DATABASE
+CREATE DATABASE
+You are now connected to database "pgcenter_fixtures" as user "postgres".
+CREATE EXTENSION
+CREATE EXTENSION
+CREATE SCHEMA
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+You are now connected to database "pgcenter_fixtures_config" as user "postgres".
+CREATE EXTENSION
+CREATE EXTENSION
+CREATE DATABASE
+CREATE DATABASE
+You are now connected to database "pgcenter_fixtures" as user "postgres".
+CREATE EXTENSION
+CREATE EXTENSION
+CREATE SCHEMA
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+You are now connected to database "pgcenter_fixtures_config" as user "postgres".
+CREATE EXTENSION
+CREATE EXTENSION
+CREATE DATABASE
+CREATE DATABASE
+You are now connected to database "pgcenter_fixtures" as user "postgres".
+CREATE EXTENSION
+CREATE EXTENSION
+CREATE SCHEMA
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+You are now connected to database "pgcenter_fixtures_config" as user "postgres".
+CREATE EXTENSION
+CREATE EXTENSION
+DO
+GRANT ROLE
+Creating new PostgreSQL cluster 19/standby ...
+/usr/lib/postgresql/19/bin/initdb -D /var/lib/postgresql/19/standby --auth-local peer --auth-host scram-sha-256 --no-instructions
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/lib/postgresql/19/standby ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... Etc/UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+Ver Cluster Port  Status Owner    Data directory                 Log file
+19  standby 22919 down   postgres /var/lib/postgresql/19/standby /var/log/postgresql/postgresql-19-standby.log
+127.0.0.1:21914 - accepting connections
+127.0.0.1:21915 - accepting connections
+127.0.0.1:21916 - accepting connections
+127.0.0.1:21917 - accepting connections
+127.0.0.1:21918 - accepting connections
+127.0.0.1:21919 - accepting connections
+QA_ENV primary_21914=healthy
+QA_ENV primary_21915=healthy
+QA_ENV primary_21916=healthy
+QA_ENV primary_21917=healthy
+QA_ENV primary_21918=healthy
+QA_ENV primary_21919=healthy
+QA_ENV standby_22919=healthy recovery=true received_wal=true
+QA_COMMAND go install golangci-lint gosec govulncheck
+QA_COMMAND make test
+go mod download
+go test -race -p 1 -timeout 300s -coverprofile=.test_coverage.txt ./... && \
+    	go tool cover -func=.test_coverage.txt | tail -n1 | awk '{print "Total test coverage: " $3}'
+	github.com/lesovsky/pgcenter/cmd		coverage: 0.0% of statements
+ok  	github.com/lesovsky/pgcenter/cmd/config	(cached)	coverage: 61.5% of statements
+ok  	github.com/lesovsky/pgcenter/cmd/profile	(cached)	coverage: 57.1% of statements
+	github.com/lesovsky/pgcenter/cmd/record		coverage: 0.0% of statements
+ok  	github.com/lesovsky/pgcenter/cmd/report	(cached)	coverage: 94.5% of statements
+	github.com/lesovsky/pgcenter/cmd/top		coverage: 0.0% of statements
+ok  	github.com/lesovsky/pgcenter/config	(cached)	coverage: 67.7% of statements
+ok  	github.com/lesovsky/pgcenter/internal/align	(cached)	coverage: 100.0% of statements
+ok  	github.com/lesovsky/pgcenter/internal/math	(cached)	coverage: 100.0% of statements
+ok  	github.com/lesovsky/pgcenter/internal/postgres	(cached)	coverage: 68.1% of statements
+ok  	github.com/lesovsky/pgcenter/internal/pretty	(cached)	coverage: 100.0% of statements
+ok  	github.com/lesovsky/pgcenter/internal/query	(cached)	coverage: 100.0% of statements
+ok  	github.com/lesovsky/pgcenter/internal/stat	4.920s	coverage: 87.8% of statements
+	github.com/lesovsky/pgcenter/internal/version		coverage: 0.0% of statements
+ok  	github.com/lesovsky/pgcenter/internal/view	(cached)	coverage: 98.1% of statements
+ok  	github.com/lesovsky/pgcenter/profile	(cached)	coverage: 81.0% of statements
+ok  	github.com/lesovsky/pgcenter/record	9.282s	coverage: 76.3% of statements
+ok  	github.com/lesovsky/pgcenter/report	(cached)	coverage: 86.0% of statements
+ok  	github.com/lesovsky/pgcenter/top	9.532s	coverage: 57.2% of statements
+Total test coverage: 74.2%
+QA_COMMAND make lint
+go mod download
+golangci-lint run --timeout 5m
+0 issues.
+gosec -quiet ./...
+QA_COMMAND make vuln
+go mod download
+govulncheck ./...
+=== Symbol Results ===
+
+No vulnerabilities found.
+
+Your code is affected by 0 vulnerabilities.
+This scan also found 0 vulnerabilities in packages you import and 1
+vulnerability in modules you require, but your code doesn't appear to call these
+vulnerabilities.
+Use '-show verbose' for more details.
+QA_COMMAND make build
+go mod download
+mkdir -p ./bin
+CGO_ENABLED=0 GOOS=linux GOARCH= go build -ldflags "-X github.com/lesovsky/pgcenter/internal/version.gitTag=v0.11.0 -X github.com/lesovsky/pgcenter/internal/version.gitCommit=11baab4 -X github.com/lesovsky/pgcenter/internal/version.gitBranch=feature/019-feat-replication-recovery-area" -o bin/pgcenter ./cmd
+QA_COMMAND testing/e2e.sh
++ rm -rf /tmp/pgcenter-e2e
++ mkdir /tmp/pgcenter-e2e
++ for port in 21914 21915 21916 21917 21918 21919
++ pgcenter record -i 1s -c 5 -h 127.0.0.1 -p 21914 -U postgres -d pgcenter_fixtures -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
+INFO: autovacuum_scores is not recordable (live TUI only), skip recording it
+INFO: recovery is not recordable (live TUI only), skip recording it
+INFO: subscription is not recordable (live TUI only), skip recording it
+INFO: some statistics is not supported by the current version of Postgres and will be skipped
+INFO: recording to /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for port in 21914 21915 21916 21917 21918 21919
++ pgcenter record -i 1s -c 5 -h 127.0.0.1 -p 21915 -U postgres -d pgcenter_fixtures -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
+INFO: autovacuum_scores is not recordable (live TUI only), skip recording it
+INFO: recovery is not recordable (live TUI only), skip recording it
+INFO: subscription is not recordable (live TUI only), skip recording it
+INFO: some statistics is not supported by the current version of Postgres and will be skipped
+INFO: recording to /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for port in 21914 21915 21916 21917 21918 21919
++ pgcenter record -i 1s -c 5 -h 127.0.0.1 -p 21916 -U postgres -d pgcenter_fixtures -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
+INFO: autovacuum_scores is not recordable (live TUI only), skip recording it
+INFO: recovery is not recordable (live TUI only), skip recording it
+INFO: subscription is not recordable (live TUI only), skip recording it
+INFO: recording to /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for port in 21914 21915 21916 21917 21918 21919
++ pgcenter record -i 1s -c 5 -h 127.0.0.1 -p 21917 -U postgres -d pgcenter_fixtures -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
+INFO: autovacuum_scores is not recordable (live TUI only), skip recording it
+INFO: recovery is not recordable (live TUI only), skip recording it
+INFO: subscription is not recordable (live TUI only), skip recording it
+INFO: recording to /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for port in 21914 21915 21916 21917 21918 21919
++ pgcenter record -i 1s -c 5 -h 127.0.0.1 -p 21918 -U postgres -d pgcenter_fixtures -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
+INFO: autovacuum_scores is not recordable (live TUI only), skip recording it
+INFO: recovery is not recordable (live TUI only), skip recording it
+INFO: subscription is not recordable (live TUI only), skip recording it
+INFO: recording to /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for port in 21914 21915 21916 21917 21918 21919
++ pgcenter record -i 1s -c 5 -h 127.0.0.1 -p 21919 -U postgres -d pgcenter_fixtures -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
+INFO: autovacuum_scores is not recordable (live TUI only), skip recording it
+INFO: recovery is not recordable (live TUI only), skip recording it
+INFO: subscription is not recordable (live TUI only), skip recording it
+INFO: recording to /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for port in 21914 21915 21916 21917 21918 21919
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -A -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -R -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -D -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -T -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -I -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -S -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -F -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xm -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xg -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xi -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xt -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xl -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xw -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pv -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pc -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pi -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pa -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pb -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pz -f /tmp/pgcenter-e2e/pgcenter.stat.21914.tar
++ for port in 21914 21915 21916 21917 21918 21919
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -A -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -R -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -D -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -T -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -I -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -S -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -F -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xm -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xg -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xi -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xt -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xl -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xw -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pv -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pc -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pi -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pa -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pb -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pz -f /tmp/pgcenter-e2e/pgcenter.stat.21915.tar
++ for port in 21914 21915 21916 21917 21918 21919
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -A -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -R -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -D -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -T -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -I -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -S -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -F -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xm -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xg -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xi -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xt -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xl -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xw -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pv -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pc -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pi -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pa -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pb -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pz -f /tmp/pgcenter-e2e/pgcenter.stat.21916.tar
++ for port in 21914 21915 21916 21917 21918 21919
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -A -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -R -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -D -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -T -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -I -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -S -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -F -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xm -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xg -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xi -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xt -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xl -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xw -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pv -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pc -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pi -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pa -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pb -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pz -f /tmp/pgcenter-e2e/pgcenter.stat.21917.tar
++ for port in 21914 21915 21916 21917 21918 21919
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -A -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -R -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -D -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -T -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -I -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -S -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -F -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xm -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xg -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xi -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xt -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xl -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xw -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pv -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pc -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pi -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pa -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pb -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pz -f /tmp/pgcenter-e2e/pgcenter.stat.21918.tar
++ for port in 21914 21915 21916 21917 21918 21919
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -A -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -R -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -D -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -T -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -I -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -S -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -F -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xm -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xg -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xi -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xt -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xl -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Xw -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pv -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pc -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pi -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pa -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pb -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
++ for arg in -A -R -D -T -I -S -F -Xm -Xg -Xi -Xt -Xl -Xw -Pv -Pc -Pi -Pa -Pb -Pz
++ pgcenter report -Pz -f /tmp/pgcenter-e2e/pgcenter.stat.21919.tar
+QA_COMMAND make build fresh_for_manual_SC4
+go mod download
+mkdir -p ./bin
+CGO_ENABLED=0 GOOS=linux GOARCH= go build -ldflags "-X github.com/lesovsky/pgcenter/internal/version.gitTag=v0.11.0 -X github.com/lesovsky/pgcenter/internal/version.gitCommit=11baab4 -X github.com/lesovsky/pgcenter/internal/version.gitBranch=feature/019-feat-replication-recovery-area" -o bin/pgcenter ./cmd
+pgcenter v0.11.0 11baab4-feature/019-feat-replication-recovery-area
+QA_COMMAND bash /tmp/pgcenter-019-sc4-manual.sh acc019-final-quality-20127
+Get:1 http://security.ubuntu.com/ubuntu jammy-security InRelease [129 kB]
+Get:2 http://archive.ubuntu.com/ubuntu jammy InRelease [270 kB]
+Get:3 https://apt.postgresql.org/pub/repos/apt jammy-pgdg InRelease [189 kB]
+Get:4 http://security.ubuntu.com/ubuntu jammy-security/restricted amd64 Packages [8158 kB]
+Get:5 http://archive.ubuntu.com/ubuntu jammy-updates InRelease [128 kB]
+Get:6 https://apt.postgresql.org/pub/repos/apt jammy-pgdg/main amd64 Packages [1551 kB]
+Get:7 http://archive.ubuntu.com/ubuntu jammy-backports InRelease [127 kB]
+Get:8 http://archive.ubuntu.com/ubuntu jammy/main amd64 Packages [1792 kB]
+Get:9 http://security.ubuntu.com/ubuntu jammy-security/universe amd64 Packages [1331 kB]
+Get:10 http://security.ubuntu.com/ubuntu jammy-security/multiverse amd64 Packages [96.7 kB]
+Get:11 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages [4573 kB]
+Get:12 http://archive.ubuntu.com/ubuntu jammy/universe amd64 Packages [17.5 MB]
+Get:13 http://archive.ubuntu.com/ubuntu jammy/multiverse amd64 Packages [266 kB]
+Get:14 http://archive.ubuntu.com/ubuntu jammy/restricted amd64 Packages [164 kB]
+Get:15 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages [4909 kB]
+Get:16 http://archive.ubuntu.com/ubuntu jammy-updates/restricted amd64 Packages [8464 kB]
+Get:17 http://archive.ubuntu.com/ubuntu jammy-updates/multiverse amd64 Packages [104 kB]
+Get:18 http://archive.ubuntu.com/ubuntu jammy-updates/universe amd64 Packages [1632 kB]
+Get:19 http://archive.ubuntu.com/ubuntu jammy-backports/universe amd64 Packages [35.6 kB]
+Get:20 http://archive.ubuntu.com/ubuntu jammy-backports/main amd64 Packages [82.9 kB]
+Fetched 51.5 MB in 5s (10.4 MB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  libevent-core-2.1-7 libutempter0
+The following NEW packages will be installed:
+  libevent-core-2.1-7 libutempter0 tmux
+0 upgraded, 3 newly installed, 0 to remove and 4 not upgraded.
+Need to get 532 kB of archives.
+After this operation, 1366 kB of additional disk space will be used.
+Get:1 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libevent-core-2.1-7 amd64 2.1.12-stable-1ubuntu0.2 [94.8 kB]
+Get:2 http://archive.ubuntu.com/ubuntu jammy/main amd64 libutempter0 amd64 1.2.1-2build2 [8848 B]
+Get:3 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 tmux amd64 3.2a-4ubuntu0.3 [428 kB]
+debconf: delaying package configuration, since apt-utils is not installed
+Fetched 532 kB in 2s (215 kB/s)
+Selecting previously unselected package libevent-core-2.1-7:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 32697 files and directories currently installed.)
+Preparing to unpack .../libevent-core-2.1-7_2.1.12-stable-1ubuntu0.2_amd64.deb ...
+Unpacking libevent-core-2.1-7:amd64 (2.1.12-stable-1ubuntu0.2) ...
+Selecting previously unselected package libutempter0:amd64.
+Preparing to unpack .../libutempter0_1.2.1-2build2_amd64.deb ...
+Unpacking libutempter0:amd64 (1.2.1-2build2) ...
+Selecting previously unselected package tmux.
+Preparing to unpack .../tmux_3.2a-4ubuntu0.3_amd64.deb ...
+Unpacking tmux (3.2a-4ubuntu0.3) ...
+Setting up libevent-core-2.1-7:amd64 (2.1.12-stable-1ubuntu0.2) ...
+Setting up libutempter0:amd64 (1.2.1-2build2) ...
+Setting up tmux (3.2a-4ubuntu0.3) ...
+Processing triggers for libc-bin (2.35-0ubuntu3.18) ...
+SC4_CHECK pg14-o-replslots caption_once=true header=true
+SC4_CHECK pg14-o-stays-replslots caption_once=true header=true

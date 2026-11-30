@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 1,
+  "feature": "019-feat-replication-recovery-area",
+  "mode": "freeze",
+  "reviewType": "final_independent_HARNESS-001_refreeze_evidence_review",
+  "requested_tier": "strong",
+  "selection_mode": "inherited-model",
+  "status": "approved",
+  "verdict": "approved",
+  "readinessVerdict": "ready",
+  "reviewedHarnessCommit": "5d7872b2c9856c05d22c0786a5389e3c2a25ddee",
+  "reviewedBaseSha": "d0cab5367b2623e1bcdb62dd233b50ed36ca9e80",
+  "reviewedFeatureSha": "a01dc5bc843ce91554510f7319f3ef51fb07bbc8",
+  "baseRun": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-reFreeze-1/result.json",
+  "featureRun": "docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-4-r2/result.json",
+  "readiness": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-reFreeze-1/readiness.json",
+  "baseRefreezeValidated": true,
+  "eligibleFeatureScenariosPassed": true,
+  "fullFeatureAcceptanceComplete": false,
+  "finding_counts": {
+    "total": 0,
+    "blocking": 0,
+    "base_checkpoint": 0,
+    "feature_eligible": 0,
+    "manifest_or_integrity": 0,
+    "sanitization_or_hidden_failure": 0,
+    "cleanup": 0,
+    "new_harness": 0
+  },
+  "findings": [],
+  "blocking_actions": [],
+  "manifest": {
+    "path": "docs/features/019-feat-replication-recovery-area/acceptance/scenario-manifest.sha256",
+    "sha256": "cbf87126705cb17d5f9ccbcccebb93845984bb75c539949c9048025ec0455cd3",
+    "entries": 17,
+    "valid": true,
+    "exactFileSet": true,
+    "allHashesMatched": true,
+    "baseResultManifestValid": true,
+    "featureResultManifestValid": true,
+    "unchangedSinceReviewedHarnessCommit": true
+  },
+  "base_review": {
+    "label": "base-reFreeze-1",
+    "sha": "d0cab5367b2623e1bcdb62dd233b50ed36ca9e80",
+    "started": "2026-11-29T05:56:24Z",
+    "dirty": false,
+    "scenarioResults": 8,
+    "newFeatureMissingAtExactCheckpoint": 7,
+    "regressionPass": 1,
+    "allContractValid": true,
+    "verdict": "ready",
+    "preFeatureScopeVerified": "Diffing original pre-feature base 3051d1e8d8fc225a844279baede902a8c120f48f to d0cab5367b2623e1bcdb62dd233b50ed36ca9e80 shows only the seven approved harness/manifest changes. No product implementation was introduced into the base evidence.",
+    "scenarios": [
+      {
+        "id": "SC-1",
+        "acceptanceCriteria": ["AC-1", "AC-2", "AC-3", "AC-4", "AC-5"],
+        "observed": {"exit": 1, "origin": "feature_missing", "checkpoint": "pg19_replslots_extensions_missing", "contractValid": true},
+        "expectedCheckpoint": "pg19_replslots_extensions_missing",
+        "verdict": "pass",
+        "positiveControl": "Test_StatReplicationSlotsQueries has strict go_test_evidence=pass and a sanitized evidence hash before feature absence is classified.",
+        "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-reFreeze-1/SC-1.log"
+      },
+      {
+        "id": "SC-2",
+        "acceptanceCriteria": ["AC-6", "AC-7", "AC-8", "AC-9", "AC-10", "AC-11", "AC-12"],
+        "observed": {"exit": 1, "origin": "feature_missing", "checkpoint": "subscription_screen_unavailable", "contractValid": true},
+        "expectedCheckpoint": "subscription_screen_unavailable",
+        "verdict": "pass",
+        "positiveControl": "PG15, PG16, PG17, PG18, and PG19 each record rows=2, ordinary_role=pass, and oid_stable=true before classification.",
+        "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-reFreeze-1/SC-2.log"
+      },
+      {
+        "id": "SC-3",
+        "acceptanceCriteria": ["AC-13", "AC-14", "AC-15", "AC-17"],
+        "observed": {"exit": 1, "origin": "feature_missing", "checkpoint": "recovery_screen_and_standby_unavailable", "contractValid": true},
+        "expectedCheckpoint": "recovery_screen_and_standby_unavailable",
+        "verdict": "pass",
+        "positiveControl": "The unchanged fail-closed scenario requires the exact PG19 primary 19|f|0 control before the approved absence checkpoint; no error or diagnostic is present.",
+        "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-reFreeze-1/SC-3.log"
+      },
+      {
+        "id": "SC-5",
+        "acceptanceCriteria": ["AC-23", "AC-24"],
+        "observed": {"exit": 1, "origin": "feature_missing", "checkpoint": "new_live_only_exclusions_missing", "contractValid": true},
+        "expectedCheckpoint": "new_live_only_exclusions_missing",
+        "verdict": "pass",
+        "positiveControl": "Real PG14 and PG19 record contracts pass with two replslots samples and only autovacuum_scores live-only before feature classification; both sanitized outputs are hashed.",
+        "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-reFreeze-1/SC-5.log"
+      },
+      {
+        "id": "SC-6",
+        "acceptanceCriteria": ["AC-25", "AC-26", "AC-27", "AC-28", "AC-29", "AC-30"],
+        "observed": {"exit": 1, "origin": "feature_missing", "checkpoint": "pg19_new_layout_and_requested_new_sort_missing", "contractValid": true},
+        "expectedCheckpoint": "pg19_new_layout_and_requested_new_sort_missing",
+        "verdict": "pass",
+        "positiveControl": "All fixtures validate; old PG14 and legacy PG19 replay pass with eight deltas, verified order and widths, and legacy describe has feature=False/four_new_fields=False.",
+        "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-reFreeze-1/SC-6.log"
+      },
+      {
+        "id": "SC-7",
+        "acceptanceCriteria": ["AC-5", "AC-31", "AC-32", "AC-33", "AC-34"],
+        "observed": {"exit": 1, "origin": "feature_missing", "checkpoint": "standby_fixture_and_named_tests_missing", "contractValid": true},
+        "expectedCheckpoint": "standby_fixture_and_named_tests_missing",
+        "verdict": "pass",
+        "positiveControl": "The unchanged scenario reaches feature absence only after all six primary identity controls; no external evidence is required or claimed for this base checkpoint.",
+        "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-reFreeze-1/SC-7.log"
+      },
+      {
+        "id": "SC-8",
+        "acceptanceCriteria": ["AC-35", "AC-36"],
+        "observed": {"exit": 0, "origin": "pass", "checkpoint": "complete", "contractValid": true},
+        "expectedCheckpoint": "complete",
+        "verdict": "pass",
+        "baseRegression": "All ten recorded gates completed: golangci-lint/gosec/govulncheck installation, make test, make lint, make vuln, make build, testing/e2e.sh, production Docker build, and production pgcenter --version smoke.",
+        "featurePublicationClaimed": false,
+        "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-reFreeze-1/SC-8.log"
+      },
+      {
+        "id": "SC-10",
+        "acceptanceCriteria": ["AC-14"],
+        "observed": {"exit": 1, "origin": "feature_missing", "checkpoint": "recovery_fixture_renderer_unavailable", "contractValid": true},
+        "expectedCheckpoint": "recovery_fixture_renderer_unavailable",
+        "verdict": "pass",
+        "positiveControl": "The nine-row fixture passes all NULL/boolean/pause-state validation and Test_printStatData_emptyResult has strict non-skipped PASS evidence before classification.",
+        "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-reFreeze-1/SC-10.log"
+      }
+    ]
+  },
+  "feature_review": {
+    "label": "wave-4-r2",
+    "sha": "a01dc5bc843ce91554510f7319f3ef51fb07bbc8",
+    "started": "2026-11-29T06:17:36Z",
+    "dirty": false,
+    "imageContext": {
+      "reference": "pgcenter-testing:0.0.12-candidate",
+      "kind": "local_candidate",
+      "publicationOrRegistryDigestClaimed": false,
+      "note": "The supplied local-candidate context is not external AC-35/AC-36 evidence."
+    },
+    "scenarioResults": 8,
+    "eligiblePass": ["SC-1", "SC-2", "SC-3", "SC-5", "SC-6", "SC-10"],
+    "baseModeRegressionPass": ["SC-8"],
+    "noneligibleExternalGateStops": ["SC-7"],
+    "scenarios": [
+      {
+        "id": "SC-1",
+        "acceptanceCriteria": ["AC-1", "AC-2", "AC-3", "AC-4", "AC-5"],
+        "eligible": true,
+        "observed": {"exit": 0, "origin": "pass", "checkpoint": "complete", "contractValid": true},
+        "verdict": "pass",
+        "namedEvidence": "Strict validator output accepts TestAcceptanceReplicationSlots and TestReplicationSlotsStandby together after the existing Test_StatReplicationSlotsQueries positive control. The unchanged validator requires exactly one top-level RUN and PASS per name, status 0, package success, and no SKIP. Both sanitized evidence sets are hashed.",
+        "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-4-r2/SC-1.log"
+      },
+      {
+        "id": "SC-2",
+        "acceptanceCriteria": ["AC-6", "AC-7", "AC-8", "AC-9", "AC-10", "AC-11", "AC-12"],
+        "eligible": true,
+        "observed": {"exit": 0, "origin": "pass", "checkpoint": "complete", "contractValid": true},
+        "verdict": "pass",
+        "namedEvidence": "TestAcceptanceSubscriptionStats and TestAcceptanceSubscriptionSortFilter each have strict go_test_evidence=pass. Five versioned fixture controls pass, the final PG19 fixture passes again, and stats, sort/filter, and terminal-filter evidence are hashed.",
+        "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-4-r2/SC-2.log"
+      },
+      {
+        "id": "SC-3",
+        "acceptanceCriteria": ["AC-13", "AC-14", "AC-15", "AC-17"],
+        "eligible": true,
+        "observed": {"exit": 0, "origin": "pass", "checkpoint": "complete", "contractValid": true},
+        "verdict": "pass",
+        "namedEvidence": "TestAcceptanceRecoveryQuery and TestPgStatRecoveryStandby have strict joint RUN/PASS/no-SKIP validator evidence. Recovery evidence and the independent final standby state are hashed; the unchanged assertion requires t|not paused.",
+        "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-4-r2/SC-3.log"
+      },
+      {
+        "id": "SC-5",
+        "acceptanceCriteria": ["AC-23", "AC-24"],
+        "eligible": true,
+        "observed": {"exit": 0, "origin": "pass", "checkpoint": "complete", "contractValid": true},
+        "verdict": "pass",
+        "namedEvidence": "PG14 and PG19 auto contracts retain two replslots samples and the sorted autovacuum_scores,recovery,subscription live-only set; both explicit feature-mode validations also pass.",
+        "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-4-r2/SC-5.log"
+      },
+      {
+        "id": "SC-6",
+        "acceptanceCriteria": ["AC-25", "AC-26", "AC-27", "AC-28", "AC-29", "AC-30"],
+        "eligible": true,
+        "observed": {"exit": 0, "origin": "pass", "checkpoint": "complete", "contractValid": true},
+        "verdict": "pass",
+        "namedEvidence": "New PG19 replay passes ten deltas/order/widths; both mixed directions pass mem_exceeded, skip_reason, and stats_age with baseline-only boundaries and verified rows/headers/widths. Describe exposes all four fields, and every invalid control has a pre-row diagnostic without assuming an exit code.",
+        "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-4-r2/SC-6.log"
+      },
+      {
+        "id": "SC-7",
+        "acceptanceCriteria": ["AC-5", "AC-31", "AC-32", "AC-33", "AC-34"],
+        "eligible": false,
+        "observed": {"exit": 2, "origin": "environment", "checkpoint": "missing_ACC019_TEST_IMAGE_DIGEST", "contractValid": false},
+        "verdict": "expected_noneligible_external_gate_stop",
+        "namedEvidence": "Before the external gate, strict local evidence accepts TestStandbyFixtureReady, TestPgStatRecoveryStandby, TestReplicationSlotsStandby, and TestOverviewReplicationStandby with exact RUN/PASS/no-SKIP semantics.",
+        "classification": "Task 07 external evidence is incomplete, so the missing digest is expected. The uppercase checkpoint makes the existing runner mark contractValid=false; this pre-existing noneligible behavior is not a second HARNESS-001 failure and requires no harness repair.",
+        "cleanupEvidence": "All four local tests completed under their owned cleanup contracts. The later independent final SQL cleanup query was not reached after the missing-digest stop and is not claimed. No residual acc019 container was present during read-only review.",
+        "externalEvidenceComplete": false,
+        "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-4-r2/SC-7.log"
+      },
+      {
+        "id": "SC-8",
+        "acceptanceCriteria": ["AC-35", "AC-36"],
+        "eligible": false,
+        "observed": {"exit": 0, "origin": "pass", "checkpoint": "complete", "contractValid": true},
+        "verdict": "base_mode_regression_pass",
+        "namedEvidence": "The same ten quality/build/E2E/production-Docker gates recorded on base completed on the feature SHA.",
+        "featurePublicationClaimed": false,
+        "note": "This is explicitly base-mode regression evidence only and does not satisfy AC-35 or AC-36.",
+        "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-4-r2/SC-8.log"
+      },
+      {
+        "id": "SC-10",
+        "acceptanceCriteria": ["AC-14"],
+        "eligible": true,
+        "observed": {"exit": 0, "origin": "pass", "checkpoint": "complete", "contractValid": true},
+        "verdict": "pass",
+        "namedEvidence": "The deterministic fixture and existing Test_printStatData_emptyResult control pass before TestAcceptanceRecoveryRender receives strict non-skipped RUN/PASS evidence and a sanitized hash.",
+        "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/wave-4-r2/SC-10.log"
+      }
+    ],
+    "manualScenariosUnchanged": ["SC-4", "SC-9"]
+  },
+  "verification": {
+    "harnessIntegrity": {
+      "result": "pass",
+      "method": "git diff --exit-code compared the scenarios and manifest from 5d7872b2 to both recorded run SHAs and from the feature SHA to the current worktree.",
+      "details": "All comparisons are empty. The reviewed in-container client correction is exactly the harness used by both runs."
+    },
+    "resultAndMarkerConsistency": {
+      "result": "pass",
+      "method": "Read-only Python assertions over both result.json files and every referenced scenario log.",
+      "details": "Both SHAs match, dirty=false, manifestValid=true, each run has exactly eight scenarios and eight SC logs, every outcome matches the approved expectation, and each scenario log has exactly one matching ACC_RESULT marker. The sole contractValid=false is the expected noneligible feature SC-7 external-gate stop."
+    },
+    "namedGoEvidence": {
+      "result": "pass",
+      "details": "Raw scenario logs retain the approved minimized go_test_evidence=pass lines and sanitized content hashes rather than complete Go transcripts. Those lines are emitted only after the unchanged strict gotest.py parser observes package success and exactly one top-level RUN/PASS for every listed name with no SKIP. Direct synthetic controls passed for valid named RUN/PASS and rejected targeted SKIP, compile-only output, partial output, and duplicate RUN. No SKIP or rejection diagnostic appears in either fresh run."
+    },
+    "positiveControlsAndProductionPaths": {
+      "result": "pass",
+      "details": "Required base controls precede absence classification. Fresh feature evidence exercises the same production query/stat/render, record/report, replay, and tmux paths approved in the original freeze. No provider substitute or DB-only replacement was introduced."
+    },
+    "sanitization": {
+      "result": "pass",
+      "method": "Ran the frozen sanitize.py check over every .log in base-reFreeze-1 and wave-4-r2, including both manifest logs.",
+      "logsChecked": 18,
+      "credentialLikeOrUnsafeControlFindings": 0
+    },
+    "hiddenFailureScan": {
+      "result": "pass",
+      "method": "Case-insensitive scan of both fresh run directories for traceback, panic, runtime/fatal errors, SQLSTATE, connection reset, TLS receive failures, permission/space errors, unexpected or missing results, evidence rejection, diagnostics, SKIP/FAIL, and SQL ERROR.",
+      "matches": 0,
+      "expectedSc7Stop": "missing_ACC019_TEST_IMAGE_DIGEST is explicitly recorded as the noneligible external gate, not concealed or reclassified as a pass."
+    },
+    "cleanupAndResidue": {
+      "result": "pass",
+      "details": "SC-2 fixture controls and final terminal evidence complete; SC-3 final standby resumed state is hashed; SC-5/SC-6 controlled record/replay paths complete; SC-8's owned Docker gates complete. SC-7 local tests pass their internal owned cleanup but do not claim the unreached post-gate SQL check. Read-only docker ps -a with name filter acc019- returned no residual containers. The review did not start or stop containers."
+    },
+    "staticChecks": [
+      {"check": "sha256sum -c scenario-manifest.sha256", "result": "pass: 17/17"},
+      {"check": "independent manifest hash/file-set recomputation", "result": "pass: 17 entries, exact set, expected manifest SHA"},
+      {"check": "required evidence snippets and absence of SKIP/diagnostics per scenario", "result": "pass"},
+      {"check": "strict gotest.py synthetic positive and negative controls", "result": "pass: 5/5 expected exits"},
+      {"check": "base pre-feature scope and harness unchanged at both SHAs", "result": "pass"}
+    ],
+    "reviewSideEffects": "No product, harness, task status, decision, telemetry, container, or preserved-run content was modified. Only this final review and the requested concise readiness file were written."
+  },
+  "remaining_external_gates": [
+    "Task 07 remains incomplete: maintainer-approved 0.0.12 publication/digest, stable apt evidence, matching workflow pins, canonical CI URL/log with all four named standby PASS results, full CI quality/E2E/Docker evidence, and release dependency remain mandatory.",
+    "SC-7's final external evidence path and SC-8's feature-mode AC-35/AC-36 checks remain open. The local candidate and base-mode SC-8 pass cannot close them.",
+    "Manual SC-4 and SC-9 remain governed by their approved later acceptance contracts."
+  ],
+  "conclusion": "Fresh complete base and feature evidence supports the approved HARNESS-001 re-freeze. The base is ready at d0cab5367b2623e1bcdb62dd233b50ed36ca9e80 with manifest cbf87126705cb17d5f9ccbcccebb93845984bb75c539949c9048025ec0455cd3. All eligible feature scenarios pass, SC-8 is base-mode regression only, and SC-7 is an expected noneligible external-gate stop rather than a new harness failure. There are no re-freeze blockers; full external feature acceptance remains pending Task 07 and the approved manual gates."
+}

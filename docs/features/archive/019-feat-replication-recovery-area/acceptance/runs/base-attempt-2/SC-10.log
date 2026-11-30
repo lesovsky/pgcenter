@@ -1,0 +1,3 @@
+recovery_fixture=valid rows=9 individual_nulls=7 all_null=true booleans=true,false pause_states=3
+go_test_evidence=pass tests=Test_printStatData_emptyResult
+ACC_RESULT origin=feature_missing checkpoint=recovery_fixture_renderer_unavailable

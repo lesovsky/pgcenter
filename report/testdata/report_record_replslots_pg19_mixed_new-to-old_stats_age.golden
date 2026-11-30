@@ -1,0 +1,8 @@
+[37;1mslot_name     [0m[37;1mslot_type  [0m[37;1mactive    [0m[37;1mwal_status  [0m[37;1mretained,KiB  [0m[37;1msafe,KiB  [0m[37;1mspill_txns  [0m[37;1mspill_count  [0m[37;1mspill,KiB  [0m[37;1mstream_txns  [0m[37;1mstream_count  [0m[37;1mstream,KiB  [0m[37;1mtotal_txns  [0m[37;1mtotal,KiB  [0m[37;1mmem_exceeded  [0m[37;1mslotsync_skips  [0m[37;1mskip_age  [0m[37;1mskip_reason     [0m[37;1mstats_age                         [0m
+2026/05/19 10:00:01, rate: 1s
+task04_zulu   logical    true      reserved    3072          0         11          21           31         41           51            61          71          81         91            101             00:00:41  alpha_reason_1  1 day 00:00:21
+task04_alpha  logical    true      reserved    4096          0         10          20           30         40           50            60          70          80         190           100             00:00:31  zulu_reason_1   00:00:11
+[37;1mslot_name     [0m[37;1mslot_type  [0m[37;1mactive    [0m[37;1mwal_status  [0m[37;1mretained,KiB  [0m[37;1msafe,KiB  [0m[37;1mspill_txns  [0m[37;1mspill_count  [0m[37;1mspill,KiB  [0m[37;1mstream_txns  [0m[37;1mstream_count  [0m[37;1mstream,KiB  [0m[37;1mtotal_txns  [0m[37;1mtotal,KiB  [0m[37;1mstats_age                         [0m
+2026/05/19 10:00:03, rate: 1s
+task04_alpha  logical    true      reserved    1024          0         10          20           30         40           50            60          70          80         1 day 00:00:13
+task04_zulu   logical    true      reserved    2048          0         11          21           31         41           51            61          71          81         00:00:23

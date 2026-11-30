@@ -1,0 +1,101 @@
+{
+  "reviewer": "dev-code-reviewer",
+  "status": "approved",
+  "summary": "Task 04 satisfies Decision 6 and AC-25 through AC-30. Replay validates the exact replslots layouts and declared dimensions before sample consumption, applies the PG19 legacy override on initial and boundary samples, resets baseline/render/sort state, re-resolves requested sort names, and documents the new fields without adding live-only report surfaces or expanding into debts [020]/[034]. No substantive findings remain.",
+  "findings": [],
+  "finding_counts": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0,
+    "total": 0
+  },
+  "blocking_themes": [],
+  "reviewed_range": {
+    "base": "c9157e1129056f9452a15047e45db20d3452a56e",
+    "head": "0c67f345a903c6540f327f9defec70675f9f59f4",
+    "project_root": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "worktree": "/home/lesovsky/Git/github.com/lesovsky/pgcenter/.worktrees/019-task-04",
+    "changed_files": 13,
+    "production_files": [
+      "report/report.go",
+      "report/describe.go"
+    ],
+    "test_files": [
+      "report/report_record_replslots_pg19_test.go",
+      "report/report_record_replslots_test.go",
+      "report/report_test.go",
+      "report/testdata/report_record_replslots_pg19_*.golden"
+    ]
+  },
+  "selection": {
+    "model": "inherited-model",
+    "requested_reviewer_tier": "strong",
+    "routing_claim": "none"
+  },
+  "coverage": {
+    "task": "019 Task 04",
+    "requirements": [
+      "AC-25",
+      "AC-26",
+      "AC-27",
+      "AC-28",
+      "AC-29",
+      "AC-30"
+    ],
+    "technical_contracts": [
+      "Tech-spec Decision 6",
+      "SC-6",
+      "Project Knowledge patterns.md report replay boundary guidance",
+      "Project Knowledge architecture.md report/view configuration contracts"
+    ],
+    "inspected_behaviors": [
+      "Exact ordered 15/19-column list validation, Ncols/list agreement, and PG19+ gating before baseline, diff, alignment, or row output",
+      "Legacy PG19 query/Ncols/DiffIntvl override on both first and changed samples",
+      "Baseline suppression and header/width/sort resets in both mixed-layout directions",
+      "Name-based re-resolution of mem_exceeded, skip_reason, and stats_age, including retained,KiB DESC fallback and stats_age index 14/18 movement",
+      "Actual post-boundary row ordering with two samples per layout and discriminating values",
+      "Ten nonzero new-layout deltas and eight legacy deltas",
+      "Describe delta/snapshot semantics and absence of subscription/recovery describe entries",
+      "Controlled invalid-input diagnostics without panic, report rows, or hang",
+      "No general malformed-archive [020], report exit-code [034], shared diff/alignment, or live-only report scope expansion"
+    ],
+    "test_quality": "The added tests drive real tar/readTar/processData behavior and assert timestamps, headers, widths, counter values, snapshot passthrough, and row order independently of goldens. Invalid controls assert pre-row rejection. Existing app.doReport error-drain coverage plus the independent real CLI matrix confirms termination behavior."
+  },
+  "verification": [
+    {
+      "command": "go test -race ./report ./cmd/report -count=1",
+      "result": "PASS",
+      "evidence": "ok github.com/lesovsky/pgcenter/report 10.393s; ok github.com/lesovsky/pgcenter/cmd/report 1.018s"
+    },
+    {
+      "command": "make test",
+      "result": "PASS",
+      "evidence": "Race-enabled repository suite passed; total test coverage 73.5%."
+    },
+    {
+      "command": "go build ./...",
+      "result": "PASS",
+      "evidence": "All packages compiled successfully."
+    },
+    {
+      "command": "git diff --check c9157e1129056f9452a15047e45db20d3452a56e...0c67f345a903c6540f327f9defec70675f9f59f4",
+      "result": "PASS",
+      "evidence": "No whitespace errors."
+    },
+    {
+      "command": "Fresh temporary ./cmd binary plus frozen replslots fixture/report validators for describe, old PG14, old PG19, new PG19, both mixed directions x three requested sorts, and six invalid controls",
+      "result": "PASS",
+      "evidence": "describe four_new_fields=True; same old deltas=8 (twice), same new deltas=10; all six mixed cases reported boundary=baseline_only and rows/headers/widths=verified; all six invalid controls reported pre_row_diagnostic=true with no timeout. Temporary directory was removed by trap."
+    },
+    {
+      "command": "make lint",
+      "result": "NOT_RUN",
+      "evidence": "Lint tooling was not independently available/verified and is not counted as a passing gate."
+    }
+  ],
+  "mutation_review": {
+    "independently_rerun": false,
+    "reason": "Review was non-mutating; product and harness sources were left untouched.",
+    "inspection": "The old-only/new-only golden-independent value assertions, mixed boundary/header/width/order assertions, and invalid-control tests directly exercise the legacy override, guards, resets, and name re-resolution named by the task. The coder-reported compiling RED mutations were not treated as a substitute for the independent green and real CLI checks above."
+  }
+}

@@ -1,0 +1,275 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "dev-security-auditor",
+  "feature": "019-feat-replication-recovery-area",
+  "mode": "feature",
+  "status": "approved",
+  "verdict": "approved",
+  "acceptance_status": "implementation_security_approved_final_acceptance_pending",
+  "summary": "Whole-feature strong security review found no in-scope vulnerability, cross-task control gap, false-proof acceptance defect, credential exposure, or evidence-provenance blocker. Static version-gated SQL, PostgreSQL-enforced recovery visibility, ordinary-role subscription reads, exact pre-consumer replslots replay validation, owned/serialized standby mutation, and digest-bound CI/Docker evidence are consistent with the approved specifications. All eight scripted wave-5-r1 scenarios and the independent base re-freeze artifacts are internally consistent. Manual SC-4/SC-9 and final freeze-qa remain acceptance-owner work and are outside this implementation-security verdict.",
+  "selection_metadata": {
+    "selection": "inherited-model",
+    "requested_tier": "strong",
+    "routing_claim": false,
+    "review_date": "2026-11-29",
+    "final_qa_executed_by_this_review": false
+  },
+  "reviewed_range": {
+    "project_root": "/home/lesovsky/Git/github.com/lesovsky/pgcenter",
+    "base": "93275956c8cecbf9b36099fe1cffe9248b146852",
+    "head": "896fc9cf7228643d43b80e103fbb3c8f27e0dea3",
+    "range": "93275956c8cecbf9b36099fe1cffe9248b146852...896fc9cf7228643d43b80e103fbb3c8f27e0dea3",
+    "scope": "Complete committed diff plus approved specifications, final task security/code reviews, acceptance/re-freeze artifacts, restricted CI evidence, registry metadata, and final residual-risk documentation.",
+    "planning_artifacts": [
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area.md",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-tech-spec.md",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-decomposition.md",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-security-audit.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-decisions.md",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-feature-code-review.json"
+    ],
+    "task_security_reports": [
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-04-dev-security-auditor-round1.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-06-dev-security-auditor-round1.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-06-dev-security-auditor-round2.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-06-dev-security-auditor-round3.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-06-dev-security-auditor-round4.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-dev-security-auditor-round1.json",
+      "docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-dev-security-auditor-round2.json"
+    ],
+    "ci": {
+      "run_id": 46253331370,
+      "run_url": "https://github.com/lesovsky/pgcenter/actions/runs/46253331370",
+      "run_attempt": 1,
+      "head_sha": "81310f3d7aed862d9fda0f194e7fc6a8158a90e9",
+      "workflow": ".github/workflows/default.yml",
+      "conclusion": "success",
+      "post_ci_delta": "Only documentation, review/acceptance evidence, and metadata changed after the CI head. Production code, test code, workflows, test-image inputs, Go dependency manifests, and build inputs are unchanged through the reviewed head."
+    },
+    "acceptance": {
+      "base_refreeze_sha": "d0cab5367b2623e1bcdb62dd233b50ed36ca9e80",
+      "base_refreeze_run": "base-reFreeze-1",
+      "base_refreeze_verdict": "ready",
+      "feature_run": "wave-5-r1",
+      "feature_run_sha": "43e0826c54a8d31e295e6b021928ad4aa3ff12c7",
+      "manifest_sha256": "cbf87126705cb17d5f9ccbcccebb93845984bb75c539949c9048025ec0455cd3",
+      "manifest_entries": 17,
+      "scripted_scenarios_passed": ["SC-1", "SC-2", "SC-3", "SC-5", "SC-6", "SC-7", "SC-8", "SC-10"],
+      "manual_scenarios_outside_implementation_verdict": ["SC-4", "SC-9"]
+    }
+  },
+  "findings": [],
+  "finding_counts": {
+    "total": 0,
+    "critical": 0,
+    "major": 0,
+    "minor": 0,
+    "in_scope": 0,
+    "out_of_scope": 0,
+    "blocking": 0
+  },
+  "blocking_risks": [],
+  "verified_controls": [
+    {
+      "area": "Replay archive trust boundary",
+      "result": "report/report.go:260-277,298-301 requires Ncols == len(Cols), an exact ordered 15- or 19-name replslots layout, and PG19+ metadata for the new layout before baseline selection, Configure, diff, alignment, sorting, or row output. NewPGresultFile independently caps each entry and validates row widths/Nrows. Legacy PG19 replay restores 15/{6,13}; layout/version boundaries reset baseline, alignment, headers, and name-resolved sort state. The report race suite exercised valid old/new/mixed replay and all six controlled-rejection classes."
+    },
+    {
+      "area": "Server-controlled strings and rendering",
+      "result": "New subname, slot/skip reason, and recovery strings use existing rendering paths; no new format-string, SQL, shell, or deserialization sink was introduced. The inherited absence of terminal-control sanitization and first-sample width recomputation is explicitly retained and documented as [029]/[035], not falsely claimed as fixed."
+    },
+    {
+      "area": "Subscription fixtures, SQL injection, and privileges",
+      "result": "Production subscription SQL is static and selected at PG15/18/19 boundaries; it does not select subconninfo. Fixtures use constant identifiers, integer-derived no-secret loopback conninfo, connect=false, and slot_name=NONE, so cleanup does not require a publisher connection. Exact production queries are executed after SET ROLE with assertions for non-superuser status and no pg_monitor membership. Synthetic alpha/zeta fixtures prove secondary subname ordering for equal deltas with unequal cumulative bases."
+    },
+    {
+      "area": "Recovery visibility",
+      "result": "The PG19 query is a ten-column no-diff snapshot with nullable LSN/TI/age values preserved. Visibility remains PostgreSQL-enforced: monitor role inherits pg_read_all_stats, primary and plain role return zero rows without a capability probe or privilege bypass. NOLOGIN roles are prepared on the primary before basebackup; standby tests use SET/RESET ROLE rather than standby DDL. The nine-row deterministic fixture covers each/all nullable fields, both booleans, and all pause strings through the real renderer."
+    },
+    {
+      "area": "Standby networking and mutation ownership",
+      "result": "The separate PG19 standby uses container loopback listener/HBA and fail-closed recovery plus received-WAL readiness; primary port mappings are unchanged. Cooperating mutations are serialized by an advisory lock without t.Parallel. Pause requires initial not-paused state, slot names are anchored/per-run and collision-checked, and no unowned pre-drop or promotion occurs. Ordinary expected-failure children prove cleanup before supervisor recovery; watchdog recovery uses validated ownership markers and fresh connections. Ambient collision data without child mode is ignored."
+    },
+    {
+      "area": "Navigation and recording boundaries",
+      "result": "Version-aware o/O paths reject unavailable views without sending a view switch or lifting display pause. subscription and recovery are NotRecordable and are removed before version filtering/query attempts, while replslots retains its record/report surface. Exact navigation, binding/help, registry, subscription sort, and deterministic recovery-render tests passed."
+    },
+    {
+      "area": "Acceptance re-freeze provenance and false-proof resistance",
+      "result": "The 17 current harness inputs match the frozen manifest and expected manifest hash. base-reFreeze-1 has seven exact feature-missing checkpoints after positive controls plus SC-8 regression success. wave-5-r1 has eight pass/complete contract-valid results and one matching result marker per sanitized log. The HARNESS-001 correction changes client network namespace, not product assertions or standby exposure. Strict Go evidence rejects absent, duplicate top-level, skipped, failed, and compile-only results; supervised child RUN lines are indented and do not masquerade as additional top-level parent runs."
+    },
+    {
+      "area": "Registry, workflow CI, and release evidence",
+      "result": "Both workflows use the same approved 0.0.12 tag@sha256 digest and exact targeted standby command. Read-only registry inspection returned the same digest. GitHub run 46253331370 attempt 1 is bound to 81310f3 and is completed/success with green test and docker-smoke jobs and all required quality/E2E/targeted/Docker steps. The actual log contains the pinned image and Docker build/version commands. Each required standby parent test has exactly one top-level RUN/PASS and zero SKIP. release.yml statically requires [test, docker-smoke]."
+    },
+    {
+      "area": "Credentials, sensitive data, dependencies, and documentation",
+      "result": "A sanitized scan of all 162 changed files found no private key, credentialed URI, common token, or hardcoded assigned-secret pattern. Fixture conninfo contains no password; existing CI secret expressions remain expressions rather than embedded credentials. No dependency manifest changed. Published evidence is minimized and passes the frozen sanitizer. Documentation states corrected PG18 conflicts, GA/stable image facts, live-only behavior, narrow replay validation, zero-exit report debt, terminal/width debts, delta-only behavior, and uninduced nonzero-fault/promotion limitations."
+    }
+  ],
+  "accepted_residual_risks": [
+    {
+      "id": "[020]",
+      "scope": "out_of_scope",
+      "category": "unsafe deserialization / resource exhaustion",
+      "title": "General malformed-archive validation and aggregate resource budgets remain open",
+      "description": "The new exact validator protects replslots only. Other report types can still reach shared diff/alignment behavior with inconsistent dimensions, and the 256 MiB per-entry cap is not a total-archive/decoded-memory budget or an authenticity check.",
+      "attack_vector": "An attacker supplies a crafted non-replslots archive with inconsistent dimensions to trigger a pre-existing panic, or an archive with many large valid entries to exhaust memory.",
+      "location": "internal/stat/postgres.go:518-572,615-669; report/report.go:260-277; docs/tech-debt.md:288-312",
+      "verified": true,
+      "recommendation": "Resolve [020] with common pre-consumer shape/layout validation for every report type, explicit cross-sample compatibility checks, and total archive/decoded-resource budgets. Treat recordings as untrusted unless separately authenticated."
+    },
+    {
+      "id": "[034]",
+      "scope": "out_of_scope",
+      "category": "error propagation / auditability",
+      "title": "Controlled replay rejection can still exit successfully",
+      "description": "doReport prints processing errors, drains the pipeline to avoid a hang, and returns nil. The new controlled replslots rejection therefore prevents rows/panics but can retain exit status zero. This shared behavior is explicitly documented in release notes and debt [034].",
+      "attack_vector": "An attacker supplies an invalid replay archive to automation that treats pgcenter's zero exit status as proof of successful forensic analysis despite the printed rejection.",
+      "location": "report/report.go:122-165; docs/tech-debt.md:10-26; doc/release-notes/v0.12.0.md:50-61",
+      "verified": true,
+      "recommendation": "Resolve [034] by preserving and returning processing/reader errors after the channel drain, while retaining the no-hang behavior and adding real CLI exit-status tests."
+    },
+    {
+      "id": "[029]",
+      "scope": "out_of_scope",
+      "category": "terminal injection",
+      "title": "New server-controlled strings inherit unsanitized terminal output",
+      "description": "subname, skip_reason, slot identity/type/status, recovery state, and other row strings reach the existing raw terminal/report renderer. Display pause can extend the exposure window. The feature documents this enlarged shared attack surface rather than claiming a sanitizer fix.",
+      "attack_vector": "A database actor able to create or influence a displayed object/reason embeds terminal control sequences, manipulating a DBA's terminal display or misleading visual forensic review.",
+      "location": "top/stat.go:1222-1238; docs/tech-debt.md:108-135; doc/release-notes/v0.12.0.md:161-166",
+      "verified": true,
+      "recommendation": "Resolve [029] in a shared renderer change that removes or safely encodes control characters at every terminal/report sink, with crafted ESC/control-sequence tests including paused frames."
+    },
+    {
+      "id": "[035]",
+      "scope": "out_of_scope",
+      "category": "evidence visibility / rendering",
+      "title": "Late-arriving values can remain truncated",
+      "description": "First-sample widths are retained while a live screen stays open. Late skip_age, skip_reason, stats_age, subscription stats_age, and recovery LSN/TI/age values can therefore be truncated.",
+      "attack_vector": "A delayed or adversarially timed long reason/age value appears after narrow initial alignment, hiding diagnostic text that a DBA relies on during an incident.",
+      "location": "top/stat.go:1222-1238; docs/tech-debt.md:28-53; doc/release-notes/v0.12.0.md:154-166",
+      "verified": true,
+      "recommendation": "Resolve [035] with safe width recomputation or an explicit expansion mechanism for late values, covering horizontal scrolling and all new nullable fields."
+    },
+    {
+      "id": "FIXTURE-TRUST",
+      "scope": "out_of_scope",
+      "category": "insecure test defaults / CI supply chain",
+      "title": "Primary fixture trust networking and repository-wide CI hardening remain separate",
+      "description": "Existing primary fixtures retain wildcard listeners and trust HBA in a disposable test image; development publishes those ports only on host loopback. Existing workflows also retain tag-based third-party actions and mutable/latest tool installation patterns. The new standby is loopback-only and the test image itself is digest-pinned, so these pre-existing boundaries were not widened.",
+      "attack_vector": "Publishing primary ports beyond an isolated loopback exposes unauthenticated test superusers; separately, compromise of a mutable action/tool distribution path could affect CI.",
+      "location": "testing/prepare-test-environment.sh:18-44; doc/development.md:3-16; .github/workflows/default.yml; .github/workflows/release.yml",
+      "verified": true,
+      "recommendation": "Keep fixtures disposable and primary publications loopback-only; harden them separately with authenticated, least-privilege roles and narrow HBA/listeners. Pin actions/tools and verify downloaded toolchains in a repository-wide CI change."
+    },
+    {
+      "id": "STANDBY-COOPERATION",
+      "scope": "out_of_scope",
+      "category": "fixture concurrency / trusted test control",
+      "title": "Advisory serialization and supervisor recovery assume cooperating, available fixtures",
+      "description": "Advisory locks do not constrain unrelated local actors, observation/recovery are separate lock scopes, recognized child-mode variables are trusted test controls, and cleanup cannot complete if the database/host is unavailable. These are explicit disposable-fixture limits, not a production-safe standby management protocol.",
+      "attack_vector": "A non-cooperating local actor changes pause/slot state between observation and recovery, a test operator selects a child mode outside supervision, or infrastructure fails after mutation, invalidating attribution or preventing cleanup.",
+      "location": "internal/query/standby_test.go:153-305,357-566; testing/prepare-test-environment.sh:98-133",
+      "verified": true,
+      "recommendation": "Use isolated disposable fixtures, keep PGCENTER_019_TEST_* variables absent from parent CI, reset fixtures after ambiguous output/infrastructure failure, and rely on independent CI/state evidence rather than advisory locks as hostile-actor protection."
+    },
+    {
+      "id": "EVIDENCE-RETENTION",
+      "scope": "in_scope",
+      "category": "sensitive logging / release verification boundary",
+      "title": "Restricted raw evidence retention and unexecuted release job require continued handling discipline",
+      "description": "Minimized checked-in evidence is sanitized, while complete raw/normalized/sanitized logs remain in a restricted temporary directory outside Git. The Default workflow exercised test and docker-smoke; the release job itself was not triggered, so its dependency gate is statically rather than dynamically verified.",
+      "attack_vector": "A later contributor publishes unsanitized raw operational evidence, or a subsequent workflow edit weakens release dependencies after the verified CI run.",
+      "location": "/tmp/pgcenter-019-evidence.uscuXF; .github/workflows/release.yml:88-126; docs/features/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-standby-tests.log",
+      "verified": true,
+      "recommendation": "Retain raw evidence only under restricted handling, sanitize every future publication, preserve the minimized-excerpt/full-log distinction, and re-review any workflow delta. Do not infer that release credentials or a release publication were exercised."
+    },
+    {
+      "id": "COVERAGE-LIMITS",
+      "scope": "out_of_scope",
+      "category": "monitoring / verification limitations",
+      "title": "Delta-only monitoring and uninduced faults limit operational assurance",
+      "description": "Subscription and new replslots counters show only per-interval deltas, so one-shot events may disappear on the next refresh. Real nonzero subscription errors/conflicts, mem_exceeded, slot-sync skips, and promotion were not induced; zero/NULL live fixtures and synthetic deltas are not live fault coverage.",
+      "attack_vector": "A transient replication fault occurs between observed intervals and leaves no live-screen history, or a reviewer incorrectly treats synthetic numeric coverage as proof of real fault-path behavior.",
+      "location": "internal/view/view.go:181-222; doc/release-notes/v0.12.0.md:168-180; docs/roadmap-0.12.0.md:410-418",
+      "verified": true,
+      "recommendation": "Preserve recordings for replslots forensics and consider separately approved cumulative/history UX and isolated real-fault tests. Keep promotion and destructive/fault induction outside the shared fixture unless explicitly approved."
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "go test -race ./report -count=1",
+        "result": "PASS (14.931s). Full report suite, including old/new/mixed replay, requested sorts, dimension/version/list rejection, and no-hang/error-path tests."
+      },
+      {
+        "command": "go test -race -v ./internal/query -run '^(Test_SelectStatReplicationSlotsQuery|Test_SelectStatSubscriptionStatsQuery|Test_SelectStatRecoveryQuery)$' -count=1",
+        "result": "PASS with every named parent test observed; exact version selectors and query layouts passed."
+      },
+      {
+        "command": "go test -race ./internal/stat -run '^(TestAcceptanceSubscriptionSortFilter|TestSubscriptionAllLayoutDeltas|Test_NewPGresultFile_sizeCap|TestPGresult_validate|Test_sort_keyOutOfRange)$' -count=1 && go test -race -v ./internal/view -run '^(TestNew_RecoveryView|TestViews_ConfigureRecovery|TestNew_SubscriptionView|TestViews_ConfigureSubscription|TestNew_ReplslotsView)$' -count=1",
+        "result": "PASS. Secondary sorting, all subscription layouts, entry-cap/basic archive checks, registry gates, and exact new-view configuration passed with intended view tests observed."
+      },
+      {
+        "command": "ACC019_RECOVERY_FIXTURE=<frozen-fixture> go test -race -v ./top -run '^(Test_replslotsNextView|Test_switchViewToReplicationCaption|Test_menuReplicationVersionLabels|Test_menuSelectReplication|Test_keybindingsReplication|Test_keybindingsReplicationOpensMenu|Test_keybindingsReplicationCycles|Test_helpTemplate_replicationEntry|Test_helpTemplate_replicationNavigationEntry|TestAcceptanceRecoveryRender)$' -count=1",
+        "result": "PASS with all ten intended parent tests observed. Navigation, disabled behavior, captions, actual bindings/help, and deterministic recovery rendering passed without SKIP."
+      },
+      {
+        "command": "sha256sum -c scenario-manifest.sha256 && sha256sum scenario-manifest.sha256 && git diff --check 93275956c8cecbf9b36099fe1cffe9248b146852...896fc9cf7228643d43b80e103fbb3c8f27e0dea3",
+        "result": "PASS: 17/17 harness hashes matched; manifest SHA-256 matched the approved re-freeze value; no whitespace errors."
+      },
+      {
+        "command": "Read-only Python validation of base-reFreeze-1/result.json, wave-5-r1/result.json, referenced logs, result markers, and sanitize.py checks",
+        "result": "PASS: base had seven exact feature-missing checkpoints and one regression pass; wave-5-r1 had eight complete passes, eight matching markers, and eight sanitized scenario logs. A separate hidden-failure/SKIP/diagnostic scan returned no matches."
+      },
+      {
+        "command": "bash -n acceptance scenarios/common.sh and testing/prepare-test-environment.sh; ast.parse for seven acceptance Python libraries with bytecode disabled",
+        "result": "PASS: shell syntax and all seven Python parsers passed without repository writes."
+      },
+      {
+        "command": "infrastructure.py pins/release/registry/apt/full-ci and gotest.py require against approved artifacts and restricted full CI log",
+        "result": "PASS: identical digest pins, release dependencies, registry/stable apt evidence, full same-run CI/Docker evidence, and four named top-level RUN/PASS/no-SKIP results."
+      },
+      {
+        "command": "gh api repos/lesovsky/pgcenter/actions/runs/46253331370 and jobs?per_page=100; gh run view 46253331370 --log piped to an in-memory checker",
+        "result": "PASS: run attempt 1 at 81310f3 was completed/success with two green jobs and required green steps. Live log SHA-256 matched restricted raw evidence, contained the exact image pin and Docker commands, and had no anchored failure marker. Top-level parser counts were 1 RUN/1 PASS/0 SKIP for every required parent test; additional indented supervised-child RUN lines were not misclassified."
+      },
+      {
+        "command": "docker manifest inspect --verbose lesovsky/pgcenter-testing:0.0.12 with selected descriptor output",
+        "result": "PASS: read-only registry inspection returned the approved digest for linux/amd64. No pull, container, tag, push, or daemon mutation was performed."
+      },
+      {
+        "command": "Read-only credential-pattern scan of every file changed in the supplied range; frozen sanitizer over published acceptance evidence",
+        "result": "PASS: 162 files scanned, zero private-key, credentialed-URI, common-token, or assigned-secret matches. No discovered secret value was reproduced."
+      },
+      {
+        "command": "git diff --exit-code 81310f3...896fc9c -- .github internal report record top testing cmd go.mod go.sum Dockerfile Makefile; git diff --name-status 43e0826...896fc9c",
+        "result": "PASS: no product/test/workflow/test-image/dependency/build-input changes after CI; post-wave-5 changes are documentation/review metadata only."
+      }
+    ],
+    "not_run": [
+      "Final freeze-qa/feature acceptance and manual SC-4/SC-9 were deliberately not executed; they remain outside this implementation-security verdict.",
+      "No new full local PostgreSQL/Docker acceptance gate was run. Existing wave-5-r1 evidence and independently queried remote CI were used instead, as requested.",
+      "No product test that pauses recovery, creates/drops slots or subscriptions, or mutates a fixture was run by this audit. Those paths were source-inspected and checked against preserved/local and remote CI evidence.",
+      "No release, push, publication, container creation/removal, or product/harness/status/decision/telemetry edit was performed."
+    ]
+  },
+  "follow_ups": [
+    {
+      "priority": "acceptance_owner",
+      "items": [
+        "Run final freeze-qa/feature-r1 with the prescribed bound and preserve its verdict; wave-5-r1 is incremental evidence, not the final QA run.",
+        "Complete manual SC-4 fresh-binary navigation/caption/help/pause checks and formal manual SC-9 documentation acceptance. Their pending state does not block this implementation-security approval but does block final feature acceptance."
+      ]
+    },
+    {
+      "priority": "separate_security_work",
+      "items": [
+        "Resolve shared [020], [029], [034], and [035] rather than expanding feature 019's deliberately narrow controls.",
+        "Retain restricted raw CI evidence securely, preserve release needs [test, docker-smoke], and re-review future workflow or evidence changes.",
+        "Consider separately approved real-fault and history/cumulative monitoring coverage; do not represent current synthetic/zero/NULL checks as induced-fault coverage."
+      ]
+    }
+  ]
+}

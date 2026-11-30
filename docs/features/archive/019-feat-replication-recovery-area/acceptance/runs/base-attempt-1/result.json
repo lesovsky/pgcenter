@@ -1,0 +1,17 @@
+{
+  "label": "base-attempt-1",
+  "sha": "c49596c33ff5f99b943bbe3525f36337e8b8bd0e",
+  "dirty": false,
+  "manifestValid": true,
+  "started": "2026-11-28T12:06:02Z",
+  "scenarios": [
+    {"id": "SC-10", "kind": "new", "regressionBaseline": "", "covers": "AC-14", "exit": 1, "origin": "feature_missing", "checkpoint": "recovery_fixture_renderer_unavailable", "contractValid": true, "seconds": 4, "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-attempt-1/SC-10.log"},
+    {"id": "SC-1", "kind": "new", "regressionBaseline": "", "covers": "AC-1, AC-2, AC-3, AC-4, AC-5", "exit": 1, "origin": "feature_missing", "checkpoint": "pg19_replslots_extensions_missing", "contractValid": true, "seconds": 30, "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-attempt-1/SC-1.log"},
+    {"id": "SC-2", "kind": "new", "regressionBaseline": "", "covers": "AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12", "exit": 1, "origin": "feature_missing", "checkpoint": "subscription_screen_unavailable", "contractValid": true, "seconds": 37, "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-attempt-1/SC-2.log"},
+    {"id": "SC-3", "kind": "new", "regressionBaseline": "", "covers": "AC-13, AC-14, AC-15, AC-17", "exit": 1, "origin": "feature_missing", "checkpoint": "recovery_screen_and_standby_unavailable", "contractValid": true, "seconds": 32, "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-attempt-1/SC-3.log"},
+    {"id": "SC-5", "kind": "new", "regressionBaseline": "", "covers": "AC-23, AC-24", "exit": 1, "origin": "expectation", "checkpoint": "record_contract_pg14_violation", "contractValid": false, "seconds": 33, "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-attempt-1/SC-5.log"},
+    {"id": "SC-6", "kind": "new", "regressionBaseline": "", "covers": "AC-25, AC-26, AC-27, AC-28, AC-29, AC-30", "exit": 1, "origin": "feature_missing", "checkpoint": "pg19_new_layout_and_requested_new_sort_missing", "contractValid": true, "seconds": 2, "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-attempt-1/SC-6.log"},
+    {"id": "SC-7", "kind": "new", "regressionBaseline": "", "covers": "AC-5, AC-31, AC-32, AC-33, AC-34", "exit": 1, "origin": "feature_missing", "checkpoint": "standby_fixture_and_named_tests_missing", "contractValid": true, "seconds": 33, "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-attempt-1/SC-7.log"},
+    {"id": "SC-8", "kind": "regression", "regressionBaseline": "", "covers": "AC-35, AC-36", "exit": 2, "origin": "environment", "checkpoint": "make-build_failed", "contractValid": false, "seconds": 194, "log": "docs/features/019-feat-replication-recovery-area/acceptance/runs/base-attempt-1/SC-8.log"}
+  ]
+}

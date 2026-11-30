@@ -1,0 +1,3 @@
+go_test_evidence=pass tests=Test_StatReplicationSlotsQueries
+ACC_OBSERVATION name=existing_replslots_control sha256=4cb697b3b0a1aabb3c151a29a881c2bed47f60741444a4f12046243a4e8e2cbb
+ACC_RESULT origin=feature_missing checkpoint=pg19_replslots_extensions_missing

@@ -46,6 +46,12 @@ and `indexes` has the same failure mode. If the screen opens while the column is
 stays at the header width; once the age reaches one day, the longer interval text is truncated while
 the screen stays open. The shared alignment/rendering behavior is intentionally unchanged by 018.
 
+**Extended by 019-feat-replication-recovery-area (2026-11-29):** late-arriving `skip_age`,
+`skip_reason`, and `stats_age` values on PG 19 `replslots`, `stats_age` on `subscription`, and
+nullable recovery LSN/TI/age values have the same first-sample width risk. A screen that opens while
+these values are blank does not recompute their widths when timestamp/reason text appears later.
+The shared alignment/rendering behavior remains intentionally unchanged by 019.
+
 ### [037] Version-blind `x`/`p` cycles enter screens unsupported by the connected PostgreSQL version
 
 **Added:** 2026-11-26 (registered during feature: 018-feat-tables-autovacuum-area)
@@ -122,6 +128,11 @@ window is no longer one refresh interval.
 **Extended by 018-feat-tables-autovacuum-area (2026-11-26):** `autovacuum_scores` adds another
 reachable surface through its server-derived `relation` values. The feature deliberately changes
 neither `printDataCell` nor a shared TUI/report sanitizer, so this exposure remains open.
+
+**Extended by 019-feat-replication-recovery-area (2026-11-29):** new server-controlled strings such
+as `subname`, `skip_reason`, slot identity/type/status values, and recovery state values reach the
+same unsanitised row renderer. The feature deliberately changes neither `printDataCell` nor a shared
+TUI/report sanitizer, so this exposure remains open.
 
 ### [030] `profile.Test_profileLoop` is flaky
 
@@ -242,21 +253,6 @@ instead of skip.
 
 
 
-### [017] Beta apt channel left in the test image after PG 19 GA
-
-**Added:** 2026-07-25 (feature: 012-feat-pg19-compatibility-baseline)
-**Severity:** Low
-**Area:** `testing/Dockerfile`
-
-**What:** PG 19 is installed from the `jammy-pgdg-testing 19` channel because it is a beta. Package names
-are explicit, so no foreign major version can arrive on its own — but while that source file is present,
-PG 19 keeps coming from the beta channel on every rebuild, including the rebuild meant to verify GA.
-
-**Why deferred:** the removal only makes sense once GA packages exist in the stable channel. Action at
-that point: delete the source file and let PG 19 install from `jammy-pgdg main` alongside 14–18.
-
----
-
 ### [018] delay_time not exposed on the vacuum and analyze progress screens
 
 **Added:** 2026-07-25 (feature: 012-feat-pg19-compatibility-baseline)
@@ -328,30 +324,6 @@ third unsafe consumer alongside `diff`, so fixing `diff` alone would not close t
 
 ---
 
-### [010] verbose recovery-`t` WAL standby path verified by substitution only
-
-**Added:** 2026-06-25 (feature: 010-feat-overview-dashboard)
-**Severity:** Low
-**Area:** `internal/query/overview.go` (replication-lag/slots templates), integration tests
-
-**What:** The verbose replication aggregates use the recovery-aware `{{.WalFunction1/2}}` templates, whose standby branch resolves to `pg_last_wal_receive_lsn()`. The fixture clusters (21914–21918) are all primaries, so the standby branch is verified only by string substitution through `query.Format`, not by live execution (running a standby-only function on a primary errors). Direct sibling of [006] (replslots `retained,KiB` standby path).
-
-**Why deferred:** The test harness has no standby cluster; adding one is disproportionate for a path that reuses the already-proven `replication`-screen template. Manual standby check is the practical verification.
-
----
-
-### [006] replslots retained,KiB standby path not verified on a live standby
-
-**Added:** 2026-06-21 (feature: 005-feat-replication-slots)
-**Severity:** Low
-**Area:** `internal/query/replication_slots.go`, integration tests
-
-**What:** `retained,KiB` uses the recovery-aware `{{.WalFunction2}}()` template, which resolves to `pg_last_wal_receive_lsn()` on a standby. The integration tests (tier-1/2/3) run only against primaries, so the standby branch is correct-by-construction (same template the `replication` screen already uses on standbys) but not exercised by a dedicated live-standby test. Recorded as deferred-to-post-deploy in the QA report.
-
-**Why deferred:** The test harness has no standby cluster; adding one is disproportionate for a path that reuses an already-proven template. Manual standby check is the practical verification.
-
----
-
 ### [003] All task reviews were self-reviews — real reviewer agents not run
 
 **Added:** 2026-05-19 (feature: 001-feat-per-process-system-stats)
@@ -365,6 +337,64 @@ third unsafe consumer alongside `diff`, so fixing `diff` alone would not close t
 ---
 
 ## Resolved Debt
+
+### [017] Beta apt channel left in the test image after PG 19 GA
+
+**Added:** 2026-07-25 (feature: 012-feat-pg19-compatibility-baseline)
+**Resolved:** 2026-11-29 (feature: 019-feat-replication-recovery-area, Tasks 06–07)
+**Severity:** Low
+**Area:** `testing/Dockerfile`, `.github/workflows/{default,release}.yml`
+
+**What:** PG 19 was installed from `jammy-pgdg-testing 19` while it was beta, leaving every rebuild on
+the beta channel after GA.
+
+**Resolution:** PostgreSQL 19 was released on 2026-11-19. The published image is now
+`lesovsky/pgcenter-testing:0.0.12@sha256:841bfa54fc3c444532d5849043df130304b8d8ed11ce35229523f27d2d3860b2`;
+`testing/Dockerfile` installs PG 19 with the other majors from stable `jammy-pgdg main`, with no beta
+source. The [registry evidence](features/archive/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-registry-evidence.txt)
+confirms the exact published digest, and the [apt evidence](features/archive/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-apt-evidence.txt)
+records installed/candidate `postgresql-19` `19.0-2.pgdg22.04+1` and `beta_source_absent=true`.
+Both workflows use the identical tag@digest pin. The [CI summary](features/archive/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-ci-summary.json)
+and [run 46253331370](https://github.com/lesovsky/pgcenter/actions/runs/46253331370) prove the full
+quality/E2E/targeted gate and same-run Docker build/`--version` smoke on that artifact; release depends
+on both jobs.
+
+### [010] verbose recovery-`t` WAL standby path verified by substitution only
+
+**Added:** 2026-06-25 (feature: 010-feat-overview-dashboard)
+**Resolved:** 2026-11-29 (feature: 019-feat-replication-recovery-area, Task 07 named evidence)
+**Severity:** Low
+**Area:** `internal/query/overview.go` (replication-lag/slots templates), integration tests
+
+**What:** The verbose replication aggregates' standby branch resolved to
+`pg_last_wal_receive_lsn()` but was verified only by string substitution because every fixture was a
+primary.
+
+**Resolution:** the separate loopback-only PG 19 standby at `127.0.0.1:22919` executes and scans both
+`OverviewReplicationLag` and `OverviewReplicationSlots` with recovery-aware options. In
+[run 46253331370](https://github.com/lesovsky/pgcenter/actions/runs/46253331370),
+`TestOverviewReplicationStandby` has one top-level RUN/PASS and no SKIP; the exact excerpt is saved in
+the [Task 07 named standby log](features/archive/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-standby-tests.log),
+with machine-readable counts in the [infrastructure evidence](features/archive/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-infrastructure-evidence.json).
+The six primary endpoints and existing E2E sequence remain unchanged.
+
+### [006] replslots retained,KiB standby path not verified on a live standby
+
+**Added:** 2026-06-21 (feature: 005-feat-replication-slots)
+**Resolved:** 2026-11-29 (feature: 019-feat-replication-recovery-area, Task 07 named evidence)
+**Severity:** Low
+**Area:** `internal/query/replication_slots.go`, integration tests
+
+**What:** `retained,KiB` uses `pg_last_wal_receive_lsn()` on a standby, but primary-only integration
+fixtures could not execute that branch.
+
+**Resolution:** the loopback-only PG 19 standby creates an owned physical slot with non-NULL
+`restart_lsn`, executes and scans recovery-aware `replslots`, and drops the slot during cleanup. In
+[run 46253331370](https://github.com/lesovsky/pgcenter/actions/runs/46253331370),
+`TestReplicationSlotsStandby` has one top-level RUN/PASS and no SKIP, while `TestStandbyFixtureReady`
+independently proves recovery and non-NULL received WAL. The exact RUN/PASS lines are in the
+[Task 07 named standby log](features/archive/019-feat-replication-recovery-area/019-feat-replication-recovery-area-task-07-standby-tests.log);
+local SKIP was not used as acceptance evidence.
 
 ### [036] `go.mod` marks `spf13/pflag` as `// indirect` although a test imports it directly
 
